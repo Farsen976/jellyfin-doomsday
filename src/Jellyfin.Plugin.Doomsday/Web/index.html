@@ -20,7 +20,7 @@
       } catch { /* ignore */ }
       if (!token) { el.textContent = 'Not signed in. Sign in to Jellyfin in this browser first.'; return; }
       const res = await fetch('api/me', { headers: { Authorization: `MediaBrowser Client="Doomsday", Device="Browser", DeviceId="doomsday-web", Version="0.1.0", Token="${token}"` } });
-      el.textContent = res.ok ? `Signed in as ${(await res.json()).name}.` : `Session check failed (${res.status}).`;
+      el.textContent = res.ok ? `Signed in as ${(await res.json()).Name}.` : `Session check failed (${res.status}).`;
     })();
   </script>
 </body>
