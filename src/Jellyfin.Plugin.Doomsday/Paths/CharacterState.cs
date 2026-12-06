@@ -8,7 +8,12 @@ namespace Jellyfin.Plugin.Doomsday.Paths;
 /// <param name="PersonId">The actor's person item when the library has their photo; otherwise the
 /// client uses /Doomsday/api/art/person/{ActorSlug}.</param>
 /// <param name="ActorSlug">URL-safe actor key for the artwork endpoint.</param>
-public sealed record CharacterState(string Name, string Actor, Guid? PersonId, string ActorSlug);
+public sealed record CharacterState(string Name, string Actor, Guid? PersonId, string ActorSlug)
+{
+    /// <summary>Gets a curated TMDB image (served by /Doomsday/api/art/tmdb/{Image}) that replaces the
+    /// actor's headshot, e.g. Doctor Doom in his mask.</summary>
+    public string? Image { get; init; }
+}
 
 /// <summary>Helpers for actor keys.</summary>
 public static partial class Actors

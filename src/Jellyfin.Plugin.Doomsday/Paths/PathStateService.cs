@@ -213,7 +213,7 @@ public sealed class PathStateService
     /// client falls back to the artwork endpoint. Lookups are cached for an hour per actor.
     /// </summary>
     private List<CharacterState> ResolveCharacters(IReadOnlyList<PackCharacter> characters) =>
-        characters.Select(c => new CharacterState(c.Name, c.Actor, PersonWithPhoto(c.Actor), Actors.Slug(c.Actor))).ToList();
+        characters.Select(c => new CharacterState(c.Name, c.Actor, c.Image is null ? PersonWithPhoto(c.Actor) : null, Actors.Slug(c.Actor)) { Image = c.Image }).ToList();
 
     private Guid? PersonWithPhoto(string actor)
     {

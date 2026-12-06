@@ -104,6 +104,30 @@ public class PackTests
         Assert.Contains(mcu.Finale!.Introduces!, c => c.Name == "Doctor Doom");
     }
 
+    [Theory]
+    [InlineData("https://evil.example/x.jpg")]
+    [InlineData("../art/x.jpg")]
+    [InlineData("abc.gif")]
+    public void CuratedImagesMustBeTmdbFileNames(string file)
+    {
+        var pack = Parse("""
+            {"id":"t","name":"T","version":1,
+             "finale":{"title":"F","type":"movie","releaseDate":"2030-01-01","backdrop":"FILE"},
+             "nodes":[{"key":"a","tmdb":1,"type":"movie","title":"A","year":2000}],
+             "routes":{"r":{"name":"R","keys":["a"]}}}
+            """.Replace("FILE", file, StringComparison.Ordinal), validate: false);
+        Assert.Contains(PackValidator.Validate(pack), e => e.Contains("invalid TMDB image", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void CuratedImagesAreTheOnlyOnesServed()
+    {
+        var mcu = Registry.Get("mcu")!;
+        Assert.True(Registry.HasTmdbImage(mcu.Finale!.Backdrop!));
+        Assert.True(Registry.HasTmdbImage(mcu.Finale.Introduces!.Single(c => c.Name == "Doctor Doom").Image!));
+        Assert.False(Registry.HasTmdbImage("aaaaaaaaaaaaaaaa.jpg"));
+    }
+
     [Fact]
     public void ParseRejectsInvalidPack()
     {

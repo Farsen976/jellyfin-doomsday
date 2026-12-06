@@ -50,6 +50,13 @@ public sealed class PackRegistry
     public bool HasTitle(NodeType type, int tmdb) =>
         _packs.Values.Any(p => p.Nodes.Any(n => n.Type == type && n.Tmdb == tmdb));
 
+    /// <summary>Whether any pack curates this TMDB image (keeps the artwork endpoint bounded).</summary>
+    /// <param name="file">TMDB image file name, e.g. "abc.jpg".</param>
+    /// <returns>True if a pack uses it.</returns>
+    public bool HasTmdbImage(string file) =>
+        _packs.Values.Any(p => p.Finale?.Backdrop == file
+            || p.Nodes.SelectMany(n => n.Introduces ?? []).Concat(p.Finale?.Introduces ?? []).Any(c => c.Image == file));
+
     /// <summary>Parses and validates one pack.</summary>
     /// <param name="json">Pack JSON.</param>
     /// <returns>The pack.</returns>

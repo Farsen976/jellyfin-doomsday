@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { characterPhotoUrl } from './art';
+  import { characterPhotoUrl, curatedArtUrl } from './art';
   import { daysUntil, formatDate } from './phases';
   import type { Character, Finale } from './types';
 
@@ -9,7 +9,10 @@
   const released = $derived(days <= 0);
 </script>
 
-<section class="finale" aria-label="{finale.Title}, {days} days away">
+<section class="finale" class:has-art={!!finale.Backdrop} aria-label="{finale.Title}, {days} days away">
+  {#if finale.Backdrop}
+    <img class="bg" src={curatedArtUrl(finale.Backdrop)} alt="" loading="lazy" />
+  {/if}
   <p class="kicker">The road ends here</p>
   <p class="title">{finale.Title}</p>
   <p class="when">
@@ -20,7 +23,7 @@
       <p class="label">Introducing</p>
       <ul>
         {#each characters as c (c.Name)}
-          <li class:released>
+          <li class:released class:costume={!!c.Image}>
             <span class="face"><img src={characterPhotoUrl(c, 240)} alt="" loading="lazy" /></span>
             <span class="name">{c.Name}</span>
             <span class="actor">{c.Actor}</span>
@@ -33,6 +36,9 @@
 
 <style>
   .finale {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
     display: grid;
     justify-items: center;
     gap: 6px;
@@ -44,6 +50,36 @@
       var(--halftone) 0 0 / 7px 7px,
       #07130d;
     border: 1px solid rgba(92, 227, 154, 0.3);
+  }
+  /* Doom on his throne, sunk into the dark so the title still reads. */
+  .bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 0%;
+    opacity: 0.78;
+    mask-image: radial-gradient(130% 100% at 50% 30%, #000 45%, transparent 100%);
+  }
+  /* Leave Doom's face clear above the title. */
+  .has-art {
+    padding-top: clamp(56px, 24vw, 360px);
+  }
+  .has-art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(60% 30% at 50% 62%, rgba(7, 19, 13, 0.6), transparent 100%),
+      linear-gradient(180deg, rgba(7, 19, 13, 0.1) 0%, rgba(7, 19, 13, 0.35) 45%, rgba(7, 19, 13, 0.9) 100%),
+      var(--halftone) 0 0 / 7px 7px;
+    pointer-events: none;
+  }
+  .title {
+    text-shadow: 0 4px 40px rgba(0, 0, 0, 0.7);
   }
   .kicker {
     margin: 0;
@@ -121,6 +157,16 @@
   }
   .released .face img {
     filter: none;
+  }
+  /* Curated art is already in character (Doom's green); show it as-is, a little larger. */
+  .costume .face {
+    width: 148px;
+    height: 148px;
+  }
+  .costume .face img {
+    object-position: center 35%;
+    transform: scale(1.35);
+    filter: contrast(1.08);
   }
   .name {
     margin-top: 6px;

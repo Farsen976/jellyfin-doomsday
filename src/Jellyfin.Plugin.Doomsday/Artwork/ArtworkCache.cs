@@ -54,6 +54,13 @@ public sealed class ArtworkCache
             return (list.FirstOrDefault(r => string.Equals(r.Name, actor, StringComparison.OrdinalIgnoreCase)) ?? list.FirstOrDefault())?.ImageUrl;
         }, ct);
 
+    /// <summary>Gets a cached copy of a TMDB image file a pack curates (e.g. the finale's backdrop).</summary>
+    /// <param name="file">Bare TMDB file name; callers check it's one a pack lists.</param>
+    /// <param name="ct">Cancellation.</param>
+    /// <returns>Path to the image, or null if it couldn't be downloaded.</returns>
+    public Task<string?> GetTmdbImageAsync(string file, CancellationToken ct) =>
+        GetAsync("tmdb-" + Path.GetFileNameWithoutExtension(file), TmdbImageSize.Backdrop, () => Task.FromResult<string?>(TmdbImages.FileUrl(file, TmdbImageSize.Backdrop)), ct);
+
     private async Task<string?> LookupPoster(NodeType type, int tmdb, CancellationToken ct)
     {
         var ids = new Dictionary<string, string> { [MetadataProvider.Tmdb.ToString()] = tmdb.ToString(System.Globalization.CultureInfo.InvariantCulture) };

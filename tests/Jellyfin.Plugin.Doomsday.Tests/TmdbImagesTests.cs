@@ -16,4 +16,8 @@ public class TmdbImagesTests
         const string Url = "https://assets.fanart.tv/fanart/movies/1726/movieposter/x.jpg";
         Assert.Equal(Url, TmdbImages.Resize(Url, TmdbImageSize.Poster));
     }
+
+    [Fact]
+    public void BuildsFileUrls() =>
+        Assert.Equal("https://image.tmdb.org/t/p/w1280/abc.jpg", TmdbImages.FileUrl("abc.jpg", TmdbImageSize.Backdrop));
 }
