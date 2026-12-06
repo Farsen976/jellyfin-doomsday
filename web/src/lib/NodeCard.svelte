@@ -1,5 +1,6 @@
 <script lang="ts">
   import { itemUrl, posterUrl } from './api';
+  import { lockedPosterUrl } from './art';
   import type { NodeState } from './types';
 
   let { node, onclose }: { node: NodeState; onclose: () => void } = $props();
@@ -29,8 +30,9 @@
     {#if owned}
       <img src={posterUrl(node.ItemId!, 320)} alt="" />
     {:else}
+      <img class="locked-art" src={lockedPosterUrl(node.Type, node.Tmdb)} alt="" />
       <div class="locked" aria-hidden="true">
-        <svg viewBox="0 0 40 40" width="40" height="40"><path d="M12 18v-5a8 8 0 0 1 16 0v5M9 18h22v16H9z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" /></svg>
+        <svg viewBox="0 0 40 40" width="34" height="34"><path d="M12 18v-5a8 8 0 0 1 16 0v5M9 18h22v16H9z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" /></svg>
       </div>
     {/if}
   </div>
@@ -115,13 +117,19 @@
     object-fit: cover;
     display: block;
   }
+  .art {
+    position: relative;
+  }
+  .locked-art {
+    filter: grayscale(1) brightness(0.72) contrast(1.05);
+  }
   .locked {
-    height: 100%;
+    position: absolute;
+    inset: 0;
     display: grid;
     place-items: center;
-    color: var(--dim);
-    border: 1px dashed var(--line-strong);
-    border-radius: 14px;
+    color: #fff;
+    background: var(--halftone) 0 0 / 6px 6px;
   }
   .body {
     grid-area: body;
