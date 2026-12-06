@@ -6,6 +6,8 @@
   import NodeCard from './lib/NodeCard.svelte';
   import PathMap from './lib/PathMap.svelte';
   import PlaylistButton from './lib/PlaylistButton.svelte';
+  import Hero from './lib/Hero.svelte';
+  import Emblem from './lib/Emblem.svelte';
   import type { NodeState, PackSummary, PathState, Session } from './lib/types';
 
   let { embedded = false }: { embedded?: boolean } = $props();
@@ -22,7 +24,7 @@
   let selected = $state<NodeState | null>(null);
 
   const pack = $derived(packs.find((p) => p.Id === packId) ?? packs[0]);
-  const pct = $derived(path && path.Progress.Total ? Math.round((path.Progress.Watched / path.Progress.Total) * 100) : 0);
+  const nextUp = $derived(path?.Nodes.find((n) => n.Key === path?.NextUpKey));
 
   function readRoute(): string {
     try {
@@ -101,178 +103,229 @@
   }
 </script>
 
-{#if phase === 'login'}
-  <Login onsignedin={onSignedIn} />
-{:else if phase === 'error'}
-  <section class="message">
-    <h1>Something went wrong</h1>
-    <p>{error}</p>
-    <button class="btn" onclick={() => location.reload()}>Try again</button>
-  </section>
-{:else if phase === 'loading' || !path || !pack}
-  <section class="message" aria-busy="true"><p>Loading your path…</p></section>
-{:else}
-  <header>
-    <div class="top">
-      <div>
-        <p class="eyebrow">{pack.Name}</p>
-        <h1>{path.Route.Name}</h1>
-      </div>
-      {#if session?.userName && !embedded}
-        <button class="who" onclick={doSignOut} title="Sign out">{session.userName}</button>
-      {/if}
-    </div>
-
-    <nav class="routes" aria-label="Routes">
-      {#each pack.Routes as r (r.Id)}
-        <button class:active={r.Id === routeId} aria-pressed={r.Id === routeId} onclick={() => pickRoute(r.Id)}>
-          {r.Name}<span>{r.Count}</span>
-        </button>
-      {/each}
-    </nav>
-
-    <div class="progress" aria-label="{path.Progress.Watched} of {path.Progress.Total} watched">
-      <div class="bar"><div class="fill" style="width: {pct}%"></div></div>
-      <p>
-        <strong>{path.Progress.Watched}</strong> of {path.Progress.Total} watched ·
-        {path.Progress.Owned} in your library
-        {#if path.Route.Description}<span class="desc"> · {path.Route.Description}</span>{/if}
-      </p>
-    </div>
-
-    <PlaylistButton token={session!.token} {packId} {routeId} owned={path.Progress.Owned} />
-  </header>
-
-  <main>
-    <PathMap
-      nodes={path.Nodes}
-      nextUpKey={path.NextUpKey}
-      finale={path.Finale}
-      selectedKey={selected?.Key}
-      onselect={(n) => (selected = n)}
-    />
-  </main>
-
-  {#if selected}
-    <NodeCard node={selected} onclose={() => (selected = null)} />
+<div class="app" class:embedded>
+  {#if !embedded}
+    <div class="sky" aria-hidden="true"></div>
   {/if}
-{/if}
+
+  {#if phase === 'login'}
+    <Login onsignedin={onSignedIn} />
+  {:else if phase === 'error'}
+    <section class="message">
+      <Emblem size={72} />
+      <h1>Something went wrong</h1>
+      <p>{error}</p>
+      <button class="btn" onclick={() => location.reload()}>Try again</button>
+    </section>
+  {:else if phase === 'loading' || !path || !pack}
+    <section class="message" aria-busy="true">
+      <div class="loading-emblem"><Emblem size={72} /></div>
+      <p>Charting your path…</p>
+    </section>
+  {:else}
+    {#if !embedded}
+      <nav class="brandbar">
+        <span class="brand"><Emblem size={26} glow={false} /> Doomsday</span>
+        {#if session?.userName}
+          <button class="who" onclick={doSignOut} title="Sign out">{session.userName}</button>
+        {/if}
+      </nav>
+    {/if}
+
+    <div class="page">
+      <Hero packName={pack.Name} {path} {nextUp} onopen={(n) => (selected = n)} />
+
+      <div class="controls">
+        <div class="routes" role="tablist" aria-label="Routes">
+          {#each pack.Routes as r (r.Id)}
+            <button role="tab" class:active={r.Id === routeId} aria-selected={r.Id === routeId} onclick={() => pickRoute(r.Id)}>
+              <span class="r-name">{r.Name}</span>
+              <span class="r-count">{r.Count}</span>
+            </button>
+          {/each}
+        </div>
+        <PlaylistButton token={session!.token} {packId} {routeId} owned={path.Progress.Owned} />
+      </div>
+
+      <section class="board" aria-label="Map">
+        <PathMap
+          nodes={path.Nodes}
+          nextUpKey={path.NextUpKey}
+          finale={path.Finale}
+          selectedKey={selected?.Key}
+          onselect={(n) => (selected = n)}
+        />
+      </section>
+    </div>
+
+    {#if selected}
+      <NodeCard node={selected} onclose={() => (selected = null)} />
+    {/if}
+  {/if}
+</div>
 
 <style>
-  :global(.doomsday-embedded) header {
-    position: static;
+  .app {
+    position: relative;
+    min-height: 100vh;
+    isolation: isolate;
   }
-  header {
-    position: sticky;
-    top: 0;
-    z-index: 5;
-    padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left));
-    background: linear-gradient(var(--bg) 70%, transparent);
-    display: grid;
-    gap: 12px;
-    max-width: 800px;
-    margin: 0 auto;
+  .app.embedded {
+    min-height: 0;
   }
-  .top {
+  .sky {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(1px 1px at 12% 18%, rgba(255, 255, 255, 0.55), transparent 60%),
+      radial-gradient(1px 1px at 72% 9%, rgba(255, 255, 255, 0.45), transparent 60%),
+      radial-gradient(1.5px 1.5px at 38% 42%, rgba(255, 255, 255, 0.35), transparent 60%),
+      radial-gradient(1px 1px at 88% 56%, rgba(255, 255, 255, 0.4), transparent 60%),
+      radial-gradient(1px 1px at 22% 74%, rgba(255, 255, 255, 0.35), transparent 60%),
+      radial-gradient(1.5px 1.5px at 61% 83%, rgba(255, 255, 255, 0.3), transparent 60%),
+      radial-gradient(900px 520px at 85% -8%, rgba(66, 227, 155, 0.16), transparent 70%),
+      radial-gradient(800px 600px at -10% 30%, rgba(80, 120, 255, 0.1), transparent 70%),
+      linear-gradient(180deg, #0a1114 0%, #070b0d 55%, #050809 100%);
+    background-size: 340px 340px, 420px 420px, 380px 380px, 460px 460px, 400px 400px, 520px 520px, auto, auto, auto;
+  }
+  .brandbar {
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    align-items: flex-start;
-    gap: 12px;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: max(14px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left));
   }
-  .eyebrow {
-    margin: 0;
-    font-size: 12px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--green);
-  }
-  h1 {
-    margin: 2px 0 0;
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
     font-family: var(--display);
-    font-size: clamp(24px, 5vw, 34px);
-    line-height: 1.1;
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
   }
   .who {
-    border: 1px solid var(--line);
-    background: var(--panel);
+    border: 1px solid var(--line-strong);
+    background: rgba(255, 255, 255, 0.04);
     border-radius: 999px;
     padding: 6px 14px;
     color: var(--muted);
     cursor: pointer;
-    white-space: nowrap;
+    font-size: 13px;
+  }
+  .page {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 22px max(18px, env(safe-area-inset-right)) 64px max(18px, env(safe-area-inset-left));
+    display: grid;
+    gap: 22px;
+  }
+  .embedded .page {
+    padding-top: 24px;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 20px;
+    flex-wrap: wrap;
   }
   .routes {
-    display: flex;
-    gap: 8px;
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--line);
+    max-width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
   }
   .routes button {
     flex: none;
     display: inline-flex;
-    align-items: center;
+    align-items: baseline;
     gap: 8px;
-    min-height: 38px;
-    padding: 0 14px;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 0;
     border-radius: 999px;
-    border: 1px solid var(--line);
-    background: var(--bg-2);
+    background: transparent;
     color: var(--muted);
-    font-weight: 600;
     cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
   }
-  .routes button span {
+  .routes button:hover {
+    color: var(--fg);
+  }
+  .r-name {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 40px;
+  }
+  .r-count {
     font-size: 12px;
+    font-weight: 650;
     color: var(--dim);
     font-variant-numeric: tabular-nums;
   }
   .routes button.active {
     background: var(--fg);
-    color: var(--bg);
-    border-color: var(--fg);
+    color: #071012;
   }
-  .routes button.active span {
-    color: var(--bg);
-    opacity: 0.6;
+  .routes button.active .r-count {
+    color: rgba(7, 16, 18, 0.55);
   }
-  .progress p {
-    margin: 6px 0 0;
-    color: var(--muted);
-    font-size: 13px;
-  }
-  .progress strong {
-    color: var(--fg);
-  }
-  .bar {
-    height: 8px;
-    border-radius: 999px;
-    background: var(--bg-2);
+  .board {
+    border-radius: 28px;
+    padding: 18px 8px 8px;
+    background: linear-gradient(180deg, rgba(14, 22, 25, 0.75), rgba(9, 14, 16, 0.4));
     border: 1px solid var(--line);
     overflow: hidden;
   }
-  .fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--green-deep), var(--green));
-    transition: width 0.4s ease;
-  }
-  main {
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 0 max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left));
-  }
   .message {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
     max-width: 420px;
-    margin: 20vh auto 0;
-    padding: 0 16px;
+    margin: 18vh auto 0;
+    padding: 0 18px;
     text-align: center;
     color: var(--muted);
   }
   .message h1 {
+    margin: 6px 0 0;
+    font-family: var(--display);
+    font-weight: 800;
+    text-transform: uppercase;
     color: var(--fg);
   }
-  @media (max-width: 520px) {
-    .desc {
-      display: none;
+  .loading-emblem {
+    animation: breathe 1.6s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    50% {
+      opacity: 0.45;
+      transform: scale(0.96);
+    }
+  }
+  @media (max-width: 600px) {
+    .board {
+      border-radius: 20px;
+      padding: 12px 0 4px;
+      margin: 0 -6px;
+    }
+    .r-name {
+      font-size: 16px;
+    }
+    .routes button {
+      padding: 0 12px;
     }
   }
 </style>
