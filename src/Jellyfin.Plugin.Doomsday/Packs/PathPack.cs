@@ -34,7 +34,15 @@ public sealed record PathNode
     public required int Year { get; init; }
 
     public string? Group { get; init; }
+
+    /// <summary>Gets the characters who first appear in this title, by release.</summary>
+    public IReadOnlyList<PackCharacter>? Introduces { get; init; }
 }
+
+/// <summary>A character debut, curated in the pack.</summary>
+/// <param name="Name">The name fans know, e.g. "Iron Man".</param>
+/// <param name="Actor">Who plays them in the debut title; used for the portrait.</param>
+public sealed record PackCharacter(string Name, string Actor);
 
 /// <summary>An ordering of node keys.</summary>
 public sealed record PathRoute
@@ -56,6 +64,9 @@ public sealed record PackFinale
     public required NodeType Type { get; init; }
 
     public required DateOnly ReleaseDate { get; init; }
+
+    /// <summary>Gets the characters the finale introduces.</summary>
+    public IReadOnlyList<PackCharacter>? Introduces { get; init; }
 }
 
 /// <summary>Media kind, matching TMDB's and Seerr's "movie" / "tv".</summary>

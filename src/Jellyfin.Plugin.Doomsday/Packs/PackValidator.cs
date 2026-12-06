@@ -40,6 +40,22 @@ public static class PackValidator
             }
         }
 
+        // A character debuts once; listing them twice means one entry is wrong.
+        var debuts = pack.Nodes.SelectMany(n => (n.Introduces ?? []).Select(c => (c, where: n.Key)))
+            .Concat((pack.Finale?.Introduces ?? []).Select(c => (c, where: "finale")));
+        foreach (var dup in debuts.GroupBy(d => d.c.Name.Trim(), StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1))
+        {
+            errors.Add($"character '{dup.Key}' is introduced more than once ({string.Join(", ", dup.Select(d => d.where))})");
+        }
+
+        foreach (var (c, where) in debuts)
+        {
+            if (string.IsNullOrWhiteSpace(c.Name) || string.IsNullOrWhiteSpace(c.Actor))
+            {
+                errors.Add($"node '{where}' has a character without a name or actor");
+            }
+        }
+
         if (pack.Routes.Count == 0)
         {
             errors.Add("pack has no routes");

@@ -4,23 +4,66 @@
   "title": "Path pack",
   "description": "A franchise: its titles (nodes, keyed by TMDB id) and the routes through them.",
   "type": "object",
-  "required": ["id", "name", "version", "nodes", "routes"],
+  "required": [
+    "id",
+    "name",
+    "version",
+    "nodes",
+    "routes"
+  ],
   "additionalProperties": false,
   "properties": {
-    "$schema": { "type": "string" },
-    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
-    "name": { "type": "string", "minLength": 1 },
-    "version": { "type": "integer", "minimum": 1 },
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
     "finale": {
       "description": "An upcoming title the path builds toward. Shown as the last node with a countdown.",
       "type": "object",
-      "required": ["title", "type", "releaseDate"],
+      "required": [
+        "title",
+        "type",
+        "releaseDate"
+      ],
       "additionalProperties": false,
       "properties": {
-        "title": { "type": "string" },
-        "tmdb": { "type": ["integer", "null"] },
-        "type": { "enum": ["movie", "tv"] },
-        "releaseDate": { "type": "string", "format": "date" }
+        "title": {
+          "type": "string"
+        },
+        "tmdb": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "type": {
+          "enum": [
+            "movie",
+            "tv"
+          ]
+        },
+        "releaseDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "introduces": {
+          "type": "array",
+          "description": "Characters who first appear in this title (by release), in billing order.",
+          "items": {
+            "$ref": "#/$defs/character"
+          }
+        }
       }
     },
     "nodes": {
@@ -28,21 +71,56 @@
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": ["key", "tmdb", "type", "title", "year"],
+        "required": [
+          "key",
+          "tmdb",
+          "type",
+          "title",
+          "year"
+        ],
         "additionalProperties": false,
         "properties": {
-          "key": { "type": "string", "pattern": "^[a-z0-9-]+$" },
-          "tmdb": { "type": "integer", "minimum": 1 },
-          "type": { "enum": ["movie", "tv"] },
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "tmdb": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "type": {
+            "enum": [
+              "movie",
+              "tv"
+            ]
+          },
           "seasons": {
             "description": "TV only: which seasons this node covers.",
             "type": "array",
-            "items": { "type": "integer", "minimum": 0 },
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
             "minItems": 1
           },
-          "title": { "type": "string" },
-          "year": { "type": "integer", "minimum": 1900 },
-          "group": { "type": "string", "description": "Section on the map, e.g. a phase or era." }
+          "title": {
+            "type": "string"
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 1900
+          },
+          "group": {
+            "type": "string",
+            "description": "Section on the map, e.g. a phase or era."
+          },
+          "introduces": {
+            "type": "array",
+            "description": "Characters who first appear in this title (by release), in billing order.",
+            "items": {
+              "$ref": "#/$defs/character"
+            }
+          }
         }
       }
     },
@@ -51,12 +129,47 @@
       "minProperties": 1,
       "additionalProperties": {
         "type": "object",
-        "required": ["name", "keys"],
+        "required": [
+          "name",
+          "keys"
+        ],
         "additionalProperties": false,
         "properties": {
-          "name": { "type": "string" },
-          "description": { "type": "string" },
-          "keys": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "keys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "character": {
+      "type": "object",
+      "required": [
+        "name",
+        "actor"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The name fans know, e.g. \"Iron Man\"."
+        },
+        "actor": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Who plays them in this title; used for the portrait."
         }
       }
     }
