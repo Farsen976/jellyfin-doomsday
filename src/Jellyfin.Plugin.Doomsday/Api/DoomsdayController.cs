@@ -117,6 +117,45 @@ public class DoomsdayController : ControllerBase
     }
 
     /// <summary>Serves the web app. Unknown paths fall back to index.html for client-side routing.</summary>
+    /// <summary>
+    /// An HTML fragment that mounts the app inside Jellyfin's web client. Plugin Pages fetches it
+    /// and inserts it into its page; the inline script loads the app bundle and mounts it with the
+    /// web client's own session (window.ApiClient).
+    /// </summary>
+    /// <returns>HTML fragment.</returns>
+    [HttpGet("embed")]
+    [AllowAnonymous]
+    [ApiExplorerSettings(IgnoreApi = true)]
+    public ContentResult GetEmbed()
+    {
+        using var stream = PluginAssembly.GetManifestResourceStream(WebPrefix + "index.html");
+        var shell = stream is null ? string.Empty : new StreamReader(stream).ReadToEnd();
+        var script = AssetRefs(shell, "src").FirstOrDefault(s => s.EndsWith(".js", StringComparison.Ordinal)) ?? string.Empty;
+        var styles = AssetRefs(shell, "href").Where(s => s.EndsWith(".css", StringComparison.Ordinal)).ToList();
+        var hostId = "doomsday-" + Guid.NewGuid().ToString("N")[..8];
+
+        // Paths go through ApiClient.getUrl so a server base URL (e.g. /jellyfin) is respected.
+        var html = $$"""
+            <div id="{{hostId}}" class="doomsday-host"></div>
+            <script>
+            (function () {
+              var host = document.getElementById('{{hostId}}');
+              var url = function (p) { return ApiClient.getUrl('Doomsday/' + p); };
+              {{string.Join('\n', styles.Select(s => $"if (!document.querySelector('link[data-doomsday=\"{s}\"]')) {{ var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = url('{s}'); l.dataset.doomsday = '{s}'; document.head.appendChild(l); }}"))}}
+              var mount = function () { window.Doomsday.mount(host, { embedded: true }); };
+              if (window.Doomsday) { mount(); } else { import(url('{{script}}')).then(mount); }
+            })();
+            </script>
+            """;
+        Response.Headers.CacheControl = "no-cache";
+        return Content(html, MediaTypeNames.Text.Html);
+    }
+
+    private static IEnumerable<string> AssetRefs(string html, string attribute) =>
+        System.Text.RegularExpressions.Regex
+            .Matches(html, attribute + "=\"\\./(assets/[^\"]+)\"")
+            .Select(m => m.Groups[1].Value);
+
     /// <param name="path">Path below /Doomsday/.</param>
     /// <returns>The embedded file.</returns>
     [HttpGet("")]

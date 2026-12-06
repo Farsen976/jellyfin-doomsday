@@ -1,4 +1,4 @@
-import { api, HttpError, request, serverBase } from './api';
+import { api, HttpError, jellyfinApiClient, request, serverBase } from './api';
 import type { Session } from './types';
 
 const SAVED_KEY = 'doomsday_session';
@@ -42,6 +42,13 @@ function candidates(): Session[] {
 
 /** Returns a working session without user input, or null if the user needs to sign in. */
 export async function restoreSession(): Promise<Session | null> {
+  // Inside the web client (Plugin Pages): use its live session directly.
+  const client = jellyfinApiClient();
+  if (client?.accessToken()) {
+    const me = await api.me(client.accessToken());
+    return { token: client.accessToken(), userId: me.UserId, userName: me.Name, source: 'jellyfin-app' };
+  }
+
   for (const c of candidates()) {
     try {
       const me = await api.me(c.token);

@@ -8,6 +8,8 @@
   import PlaylistButton from './lib/PlaylistButton.svelte';
   import type { NodeState, PackSummary, PathState, Session } from './lib/types';
 
+  let { embedded = false }: { embedded?: boolean } = $props();
+
   const ROUTE_KEY = 'doomsday_route';
 
   let session = $state<Session | null>(null);
@@ -116,7 +118,7 @@
         <p class="eyebrow">{pack.Name}</p>
         <h1>{path.Route.Name}</h1>
       </div>
-      {#if session?.userName}
+      {#if session?.userName && !embedded}
         <button class="who" onclick={doSignOut} title="Sign out">{session.userName}</button>
       {/if}
     </div>
@@ -157,6 +159,9 @@
 {/if}
 
 <style>
+  :global(.doomsday-embedded) header {
+    position: static;
+  }
   header {
     position: sticky;
     top: 0;
