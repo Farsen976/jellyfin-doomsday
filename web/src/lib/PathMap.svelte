@@ -40,7 +40,8 @@
   }
 
   const layout = $derived.by(() => {
-    const w = Math.max(320, Math.min(width, 980));
+    // No floor above the smallest phones; the board must never be wider than its box.
+    const w = Math.max(240, Math.min(width, 980));
     const mobile = w < 600;
     const tw = mobile ? 74 : 104;
     const th = tw * 1.5;

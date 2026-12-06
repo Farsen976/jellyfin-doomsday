@@ -25,6 +25,7 @@
   }
 </script>
 
+<div class="hero-wrap">
 <section class="hero">
   <div class="intro">
     <p class="eyebrow">{packName}</p>
@@ -49,7 +50,7 @@
 
   {#if finale}
     <aside class="countdown">
-      <div class="emblem"><Emblem size={92} /></div>
+      <div class="emblem"><Emblem size={76} /></div>
       <div class="cd-body">
         <p class="eyebrow">Countdown to the finale</p>
         <Countdown date={finale.ReleaseDate} title={finale.Title} />
@@ -70,15 +71,15 @@
         {#if nextUp.Episodes && nextUp.Episodes.Owned > 0}
           <div class="bar"><span style="width: {(nextUp.Episodes.Watched / nextUp.Episodes.Owned) * 100}%"></span></div>
         {/if}
-        <div class="actions">
-          {#if nextUp.ItemId}
-            <a class="btn primary" href={itemUrl(nextUp.ItemId)} target="_top">
-              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor" /></svg>
-              Watch in Jellyfin
-            </a>
-          {/if}
-          <button class="btn" onclick={() => onopen(nextUp)}>Details</button>
-        </div>
+      </div>
+      <div class="actions">
+        {#if nextUp.ItemId}
+          <a class="btn primary" href={itemUrl(nextUp.ItemId)} target="_top">
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor" /></svg>
+            Watch in Jellyfin
+          </a>
+        {/if}
+        <button class="btn" onclick={() => onopen(nextUp)}>Details</button>
       </div>
     </article>
   {:else if path.Progress.Owned > 0}
@@ -90,11 +91,17 @@
     </article>
   {/if}
 </section>
+</div>
 
 <style>
+  /* The hero lays itself out by its own width (not the window's), so it also fits inside
+     Jellyfin's web client next to the side menu. */
+  .hero-wrap {
+    container: hero / inline-size;
+  }
   .hero {
     display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     grid-template-areas:
       'intro countdown'
       'next next';
@@ -196,6 +203,7 @@
   }
   .countdown {
     grid-area: countdown;
+    container: panel / inline-size;
     display: flex;
     align-items: center;
     gap: 18px;
@@ -211,6 +219,8 @@
     flex: none;
   }
   .cd-body {
+    /* Fill the panel; the clock inside sizes itself to this width. */
+    flex: 1 1 auto;
     display: grid;
     gap: 10px;
     min-width: 0;
@@ -225,8 +235,13 @@
   }
   .next {
     grid-area: next;
-    display: flex;
-    gap: 20px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'poster body'
+      'poster actions';
+    column-gap: 20px;
+    row-gap: 12px;
     align-items: center;
     padding: 16px;
     border-radius: var(--radius);
@@ -236,7 +251,7 @@
     min-width: 0;
   }
   .poster {
-    flex: none;
+    grid-area: poster;
     width: 92px;
     aspect-ratio: 2 / 3;
     padding: 0;
@@ -254,6 +269,8 @@
     display: block;
   }
   .next-body {
+    grid-area: body;
+    align-self: end;
     display: grid;
     gap: 4px;
     min-width: 0;
@@ -289,36 +306,58 @@
     background: var(--amber);
   }
   .actions {
+    grid-area: actions;
+    align-self: start;
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
-    margin-top: 10px;
   }
-  @media (max-width: 760px) {
+  /* Medium: stack the countdown under the title. */
+  @container hero (max-width: 860px) {
     .hero {
       grid-template-columns: minmax(0, 1fr);
       grid-template-areas: 'intro' 'countdown' 'next';
     }
-    .ring {
-      width: 88px;
-      height: 88px;
+  }
+  /* Countdown panel too narrow for the emblem and the clock side by side. */
+  @container panel (max-width: 420px) {
+    .emblem {
+      display: none;
     }
+  }
+  /* Phones. */
+  @container hero (max-width: 560px) {
+    .ring,
     .ring svg {
-      width: 88px;
-      height: 88px;
+      width: 84px;
+      height: 84px;
     }
     .pct {
-      font-size: 28px;
+      font-size: 26px;
+    }
+    .stats {
+      gap: 16px;
+    }
+    dl {
+      gap: 16px;
     }
     dd {
-      font-size: 30px;
+      font-size: 28px;
     }
     .countdown {
-      padding: 16px 18px;
+      padding: 16px;
     }
-    .emblem :global(svg) {
-      width: 64px;
-      height: 64px;
+    .next {
+      column-gap: 14px;
+      grid-template-areas:
+        'poster body'
+        'actions actions';
+    }
+    .poster {
+      width: 68px;
+    }
+    .actions .btn {
+      flex: 1 1 auto;
     }
   }
 </style>
