@@ -9,6 +9,7 @@
 ![Jellyfin 12.4+](https://img.shields.io/badge/Jellyfin-12.4%2B-00a4dc?style=for-the-badge&logo=jellyfin&logoColor=white)
 ![.NET 10](https://img.shields.io/badge/.NET-10-512bd4?style=for-the-badge&logo=dotnet&logoColor=white)
 ![Svelte 5](https://img.shields.io/badge/Svelte-5-ff3e00?style=for-the-badge&logo=svelte&logoColor=white)
+[![Sponsor](https://img.shields.io/badge/Sponsor-tjklint-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/tjklint)
 
 </div>
 
@@ -63,6 +64,10 @@ dev/up.sh                                    # Jellyfin 12.4 on :8097 with place
 ## Contributing
 
 Debut fixes, new titles and new franchises are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Sponsors
+
+If Doomsday made your rewatch better, you can [sponsor me on GitHub](https://github.com/sponsors/tjklint). ❤️
 
 ## License
 
