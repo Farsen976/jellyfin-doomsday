@@ -1,0 +1,64 @@
+import type { PackSummary, PathState } from './types';
+
+// The app is served at <jellyfin>/Doomsday/. Everything before /Doomsday is the server's base URL
+// (which may include a reverse-proxy prefix like /jellyfin). In `vite dev` it's the dev origin.
+export const serverBase: string = (() => {
+  const i = location.pathname.toLowerCase().indexOf('/doomsday');
+  return location.origin + (i >= 0 ? location.pathname.slice(0, i) : '');
+})();
+
+const CLIENT = 'Doomsday';
+const VERSION = '0.1.0';
+
+function deviceId(): string {
+  const key = 'doomsday_device_id';
+  try {
+    let id = localStorage.getItem(key);
+    if (!id) {
+      id = crypto.randomUUID();
+      localStorage.setItem(key, id);
+    }
+    return id;
+  } catch {
+    return 'doomsday-web';
+  }
+}
+
+export function authHeader(token?: string): string {
+  const parts = [`Client="${CLIENT}"`, `Device="Browser"`, `DeviceId="${deviceId()}"`, `Version="${VERSION}"`];
+  if (token) parts.push(`Token="${token}"`);
+  return `MediaBrowser ${parts.join(', ')}`;
+}
+
+export class HttpError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+  }
+}
+
+export async function request<T>(path: string, init: RequestInit & { token?: string } = {}): Promise<T> {
+  const headers = new Headers(init.headers);
+  headers.set('Authorization', authHeader(init.token));
+  if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+  const res = await fetch(serverBase + path, { ...init, headers });
+  if (!res.ok) throw new HttpError(res.status, `${init.method ?? 'GET'} ${path} failed (${res.status})`);
+  const text = await res.text();
+  return (text ? JSON.parse(text) : undefined) as T;
+}
+
+export const api = {
+  me: (token: string) => request<{ UserId: string; Name: string }>('/Doomsday/api/me', { token }),
+  packs: (token: string) => request<PackSummary[]>('/Doomsday/api/packs', { token }),
+  route: (token: string, pack: string, route: string) =>
+    request<PathState>(`/Doomsday/api/packs/${encodeURIComponent(pack)}/routes/${encodeURIComponent(route)}`, { token }),
+};
+
+/** Poster URL for an owned item. The image endpoint needs no auth, so plain <img> works. */
+export function posterUrl(itemId: string, width = 180): string {
+  return `${serverBase}/Items/${itemId}/Images/Primary?fillWidth=${width}&quality=85`;
+}
+
+/** Link to the item in Jellyfin's web client. */
+export function itemUrl(itemId: string): string {
+  return `${serverBase}/web/#/details?id=${itemId}`;
+}
