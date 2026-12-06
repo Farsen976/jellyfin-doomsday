@@ -20,6 +20,14 @@
                         <div class="fieldDescription checkboxFieldDescription">Needs the Plugin Pages plugin. Users find it in the web app's side menu.</div>
                     </div>
 
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="showInHeader" name="showInHeader" type="checkbox" is="emby-checkbox" />
+                            <span>Show a Doomsday button in the Jellyfin header</span>
+                        </label>
+                        <div class="fieldDescription checkboxFieldDescription">Needs the File Transformation plugin. Users may need to refresh the web app after changing this.</div>
+                    </div>
+
                     <h3>Seerr (optional)</h3>
                     <div class="inputContainer">
                         <label class="inputLabel inputLabelUnfocused" for="seerrUrl">Seerr URL</label>
@@ -57,6 +65,7 @@
                         page.querySelector('#seerrApiKey').value = config.SeerrApiKey || '';
                         page.querySelector('#enableRequests').checked = !!config.EnableRequests;
                         page.querySelector('#showInMenu').checked = config.ShowInJellyfinMenu !== false;
+                        page.querySelector('#showInHeader').checked = config.ShowInJellyfinHeader !== false;
                         Dashboard.hideLoadingMsg();
                     });
                 });
@@ -69,6 +78,7 @@
                         config.SeerrApiKey = page.querySelector('#seerrApiKey').value.trim();
                         config.EnableRequests = page.querySelector('#enableRequests').checked;
                         config.ShowInJellyfinMenu = page.querySelector('#showInMenu').checked;
+                        config.ShowInJellyfinHeader = page.querySelector('#showInHeader').checked;
                         ApiClient.updatePluginConfiguration(pluginId, config).then(Dashboard.processPluginConfigurationUpdateResult);
                     });
                     return false;

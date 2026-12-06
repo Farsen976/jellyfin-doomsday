@@ -1,6 +1,3 @@
-using System.Reflection;
-using System.Runtime.Loader;
-using System.Text.Json;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
@@ -27,6 +24,9 @@ public sealed class PluginPagesRegistration : IHostedService
         _logger = logger;
     }
 
+    /// <summary>Gets a value indicating whether the page is currently registered with Plugin Pages.</summary>
+    internal static bool Registered { get; private set; }
+
     /// <inheritdoc />
     public Task StartAsync(CancellationToken cancellationToken)
     {
@@ -46,7 +46,7 @@ public sealed class PluginPagesRegistration : IHostedService
     {
         try
         {
-            var api = FindPluginInterface();
+            var api = OptionalPlugins.FindType("Jellyfin.Plugin.PluginPages", "Jellyfin.Plugin.PluginPages.PluginInterface");
             if (api is null)
             {
                 _logger.LogInformation("Plugin Pages isn't installed; Doomsday is available at /Doomsday/ only");
@@ -55,22 +55,20 @@ public sealed class PluginPagesRegistration : IHostedService
 
             if (Plugin.Instance?.Configuration.ShowInJellyfinMenu ?? true)
             {
-                var register = api.GetMethod("RegisterPage")!;
-                var payloadType = register.GetParameters()[0].ParameterType;
-                var parse = payloadType.GetMethod("Parse", [typeof(string)])!;
-                var payload = parse.Invoke(null, [JsonSerializer.Serialize(new
+                OptionalPlugins.InvokeWithJson(api, "RegisterPage", new
                 {
                     Id = PageId,
                     Url = "/Doomsday/embed",
                     DisplayText = "Doomsday",
                     Icon = "route",
-                })]);
-                register.Invoke(null, [payload]);
+                });
+                Registered = true;
                 _logger.LogInformation("Added Doomsday to the Jellyfin menu via Plugin Pages");
             }
             else
             {
                 api.GetMethod("RemovePage")?.Invoke(null, [PageId]);
+                Registered = false;
             }
         }
 #pragma warning disable CA1031 // An optional integration must never break server startup.
@@ -80,10 +78,4 @@ public sealed class PluginPagesRegistration : IHostedService
             _logger.LogWarning(ex, "Couldn't register with Plugin Pages; Doomsday is still available at /Doomsday/");
         }
     }
-
-    private static Type? FindPluginInterface() =>
-        AssemblyLoadContext.All
-            .SelectMany(c => c.Assemblies)
-            .FirstOrDefault(a => a.GetName().Name == "Jellyfin.Plugin.PluginPages")
-            ?.GetType("Jellyfin.Plugin.PluginPages.PluginInterface");
 }

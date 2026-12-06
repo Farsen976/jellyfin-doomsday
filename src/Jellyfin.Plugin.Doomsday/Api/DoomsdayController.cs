@@ -208,6 +208,21 @@ public class DoomsdayController : ControllerBase
     }
 
     /// <summary>Serves the web app. Unknown paths fall back to index.html for client-side routing.</summary>
+    /// <summary>The script that adds the Doomsday button to Jellyfin's header (see HeaderButtonRegistration).</summary>
+    /// <returns>JavaScript.</returns>
+    [HttpGet("header.js")]
+    [AllowAnonymous]
+    [ApiExplorerSettings(IgnoreApi = true)]
+    public ContentResult GetHeaderScript()
+    {
+        using var stream = PluginAssembly.GetManifestResourceStream("integrations/header.js");
+        var script = stream is null ? string.Empty : new StreamReader(stream).ReadToEnd();
+        Response.Headers.CacheControl = "public, max-age=300";
+        return Content(
+            script.Replace("__IN_APP__", Integrations.PluginPagesRegistration.Registered ? "true" : "false", StringComparison.Ordinal),
+            "text/javascript");
+    }
+
     /// <summary>
     /// An HTML fragment that mounts the app inside Jellyfin's web client. Plugin Pages fetches it
     /// and inserts it into its page; the inline script loads the app bundle and mounts it with the

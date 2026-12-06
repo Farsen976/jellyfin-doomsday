@@ -16,6 +16,9 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Gets or sets a value indicating whether to add a Doomsday link to Jellyfin's menu (needs the Plugin Pages plugin).</summary>
     public bool ShowInJellyfinMenu { get; set; } = true;
 
+    /// <summary>Gets or sets a value indicating whether to add a Doomsday button to Jellyfin's header (needs the File Transformation plugin).</summary>
+    public bool ShowInJellyfinHeader { get; set; } = true;
+
     /// <summary>Gets or sets a value indicating whether users can request missing titles.</summary>
     public bool EnableRequests { get; set; } = true;
 }
