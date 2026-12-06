@@ -42,7 +42,9 @@ public sealed record PathNode
 /// <summary>A character debut, curated in the pack.</summary>
 /// <param name="Name">The name fans know, e.g. "Iron Man".</param>
 /// <param name="Actor">Who plays them in the debut title; used for the portrait.</param>
-public sealed record PackCharacter(string Name, string Actor);
+/// <param name="Image">Optional TMDB image file (e.g. "abc.jpg") to use instead of the actor's
+/// headshot, for characters better shown in costume.</param>
+public sealed record PackCharacter(string Name, string Actor, string? Image = null);
 
 /// <summary>An ordering of node keys.</summary>
 public sealed record PathRoute
@@ -67,6 +69,9 @@ public sealed record PackFinale
 
     /// <summary>Gets the characters the finale introduces.</summary>
     public IReadOnlyList<PackCharacter>? Introduces { get; init; }
+
+    /// <summary>Gets an optional TMDB image file (e.g. "abc.jpg") for the finale's background.</summary>
+    public string? Backdrop { get; init; }
 }
 
 /// <summary>Media kind, matching TMDB's and Seerr's "movie" / "tv".</summary>

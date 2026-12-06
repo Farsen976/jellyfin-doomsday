@@ -56,6 +56,16 @@ public static class PackValidator
             }
         }
 
+        // Curated artwork is a bare TMDB file name; anything else would make the art endpoint a proxy.
+        var images = debuts.Select(d => (file: d.c.Image, d.where)).Append((file: pack.Finale?.Backdrop, where: "finale"));
+        foreach (var (file, where) in images)
+        {
+            if (file is not null && !TmdbImageFile.IsValid(file))
+            {
+                errors.Add($"node '{where}' has an invalid TMDB image '{file}' (expected a file name like abc123.jpg)");
+            }
+        }
+
         if (pack.Routes.Count == 0)
         {
             errors.Add("pack has no routes");

@@ -63,6 +63,11 @@
           "items": {
             "$ref": "#/$defs/character"
           }
+        },
+        "backdrop": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{10,64}\\.(jpg|png)$",
+          "description": "Optional TMDB image file (e.g. \"abc.jpg\") for the finale's background."
         }
       }
     },
@@ -170,6 +175,11 @@
           "type": "string",
           "minLength": 1,
           "description": "Who plays them in this title; used for the portrait."
+        },
+        "image": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{10,64}\\.(jpg|png)$",
+          "description": "Optional TMDB image file (e.g. \"abc.jpg\") shown instead of the actor's headshot, for characters better shown in costume."
         }
       }
     }
