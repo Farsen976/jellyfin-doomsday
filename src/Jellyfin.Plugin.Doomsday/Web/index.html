@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Doomsday</title>
+</head>
+<body>
+  <h1>Doomsday</h1>
+  <p id="status">Checking your Jellyfin session…</p>
+  <script>
+    // Placeholder until the Svelte app lands. Reuses the web client's saved session (same origin).
+    (async () => {
+      const el = document.getElementById('status');
+      let token = null;
+      try {
+        const creds = JSON.parse(localStorage.getItem('jellyfin_credentials') || '{}');
+        const server = (creds.Servers || []).find(s => s.AccessToken);
+        token = server && server.AccessToken;
+      } catch { /* ignore */ }
+      if (!token) { el.textContent = 'Not signed in. Sign in to Jellyfin in this browser first.'; return; }
+      const res = await fetch('api/me', { headers: { Authorization: `MediaBrowser Client="Doomsday", Device="Browser", DeviceId="doomsday-web", Version="0.1.0", Token="${token}"` } });
+      el.textContent = res.ok ? `Signed in as ${(await res.json()).Name}.` : `Session check failed (${res.status}).`;
+    })();
+  </script>
+</body>
+</html>
