@@ -41,15 +41,15 @@
     {#if node.Episodes && node.Episodes.Owned > 0}
       <div class="bar" aria-hidden="true"><span style="width: {(node.Episodes.Watched / node.Episodes.Owned) * 100}%"></span></div>
     {/if}
-    <div class="actions">
-      {#if owned}
-        <a class="btn primary" href={itemUrl(node.ItemId!)} target="_top">
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor" /></svg>
-          {node.Status === 'watched' ? 'Watch again' : node.Status === 'inProgress' ? 'Continue' : 'Watch'} in Jellyfin
-        </a>
-      {/if}
-      <button class="btn" onclick={onclose}>Close</button>
-    </div>
+  </div>
+  <div class="actions">
+    {#if owned}
+      <a class="btn primary" href={itemUrl(node.ItemId!)} target="_top">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor" /></svg>
+        {node.Status === 'watched' ? 'Watch again' : node.Status === 'inProgress' ? 'Continue' : 'Watch'} in Jellyfin
+      </a>
+    {/if}
+    <button class="btn" onclick={onclose}>Close</button>
   </div>
 </div>
 
@@ -69,8 +69,15 @@
     transform: translateX(-50%);
     width: min(600px, calc(100% - 28px));
     z-index: 1001;
-    display: flex;
-    gap: 20px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'art body'
+      'art actions';
+    column-gap: 20px;
+    row-gap: 12px;
+    max-height: calc(100dvh - 36px);
+    overflow-y: auto;
     padding: 18px;
     border-radius: 22px;
     background: linear-gradient(160deg, #15232a, #0c1417);
@@ -93,7 +100,8 @@
     }
   }
   .art {
-    flex: none;
+    grid-area: art;
+    align-self: start;
     width: 128px;
     aspect-ratio: 2 / 3;
     border-radius: 14px;
@@ -116,6 +124,7 @@
     border-radius: 14px;
   }
   .body {
+    grid-area: body;
     min-width: 0;
     display: grid;
     gap: 6px;
@@ -165,18 +174,25 @@
     background: var(--amber);
   }
   .actions {
+    grid-area: actions;
+    align-self: start;
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    margin-top: 10px;
   }
   @media (max-width: 480px) {
     .sheet {
-      gap: 14px;
+      column-gap: 14px;
       padding: 14px;
+      grid-template-areas:
+        'art body'
+        'actions actions';
     }
     .art {
-      width: 92px;
+      width: 84px;
+    }
+    .actions .btn {
+      flex: 1 1 auto;
     }
   }
 </style>
