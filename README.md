@@ -1,76 +1,64 @@
-# jellyfin-doomsday
+<div align="center">
 
-Franchise watch paths for Jellyfin. A Jellyfin 12.x plugin that shows a franchise as a map you
-work through:
+# DOOMSDAY
 
-- **Owned** titles unlock and show their poster from your library.
-- **Watched** titles light up, using your real Jellyfin watch history on any client.
-- **Routes** give you release order, chronological, or a short "essentials" list.
-- **Save as playlist** turns a route into a native, private Jellyfin playlist that plays in
-  order on your TV, phone, or any Jellyfin app.
+**The whole MCU as a road map in your Jellyfin, counting down to *Avengers: Doomsday*.**
 
-The first path pack covers the MCU and counts down to Dec 18, 2026.
+<img src="docs/media/demo.gif" alt="Scrolling the Doomsday map: hero, countdown, Phase One chapter, posters along the road" width="720">
 
-> **Status:** early development (v0.1). Seerr requests for missing titles are planned.
+![Jellyfin 12.4+](https://img.shields.io/badge/Jellyfin-12.4%2B-00a4dc?style=for-the-badge&logo=jellyfin&logoColor=white)
+![.NET 10](https://img.shields.io/badge/.NET-10-512bd4?style=for-the-badge&logo=dotnet&logoColor=white)
+![Svelte 5](https://img.shields.io/badge/Svelte-5-ff3e00?style=for-the-badge&logo=svelte&logoColor=white)
+
+</div>
+
+## What you get
+
+- **Three routes:** release order, chronological, or *Road to Doomsday* (the 20 essentials).
+- **Your real progress:** watched titles light up from your Jellyfin history on any client. Titles you don't own show as locked, grayscale posters.
+- **Characters you've met:** each phase introduces its heroes (119 hand-curated debuts), in colour once you've seen them.
+- **One-click playlists:** save a route as a native Jellyfin playlist that plays in order on your TV, phone, or any app.
+- **A countdown** to Dec 18, 2026, and Doctor Doom waiting at the end of the road.
+
+<table>
+  <tr>
+    <td width="66%"><img src="docs/media/chapter.jpg" alt="Phase One chapter with character debuts and the road of posters"></td>
+    <td rowspan="2"><img src="docs/media/mobile.jpg" alt="The map on a phone"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/finale.jpg" alt="A locked poster and the Avengers: Doomsday finale introducing Doctor Doom"></td>
+  </tr>
+</table>
+
+No Marvel artwork ships with the plugin: posters, logos and photos come from your own library, or once through your server's TMDB provider and are cached there.
 
 ## Install
 
-Requires **Jellyfin 12.4 or later**.
-
-**From the plugin repository** (once the repo is public): in Jellyfin go to *Dashboard → Plugins →
-Repositories*, add the URL below, then install **Doomsday** from the catalog and restart.
+Needs **Jellyfin 12.4+**. In *Dashboard → Plugins → Repositories*, add:
 
 ```
 https://raw.githubusercontent.com/tjklint/jellyfin-doomsday/gh-pages/manifest.json
 ```
 
-**By hand:** download the zip from a release, unzip `Jellyfin.Plugin.Doomsday.dll` into
-`<jellyfin config>/plugins/Doomsday_0.1.0.0/`, and restart Jellyfin.
+Install **Doomsday** from the catalog and restart. Or unzip `Jellyfin.Plugin.Doomsday.dll` from a [release](https://github.com/tjklint/jellyfin-doomsday/releases) into `<config>/plugins/Doomsday/` and restart.
 
 ## Use
 
-Open `https://<your-jellyfin>/Doomsday/`. If you're already signed in to Jellyfin's web app in
-that browser, the map opens straight away. Otherwise sign in with Quick Connect (approve the code
-from any signed-in Jellyfin app) or your password.
+Open `https://<your-jellyfin>/Doomsday/`. You're signed in automatically if you use Jellyfin's web app in that browser; otherwise use Quick Connect or your password.
 
-Jellyfin doesn't let plugins add pages to its apps, so the map is its own page. Admins can share
-the URL with their users. Playlists you save show up in every Jellyfin app.
-
-## How it works
-
-```
-Browser ──JSON──▶ Jellyfin 12.4 ── Doomsday plugin (C#, .NET 10)
-  Svelte map      same origin        ├─ /Doomsday/           embedded web app
-                                     ├─ /Doomsday/api/*      packs, route state, playlists
-                                     └─ in-process calls ──▶ ILibraryManager  (match by TMDB id)
-                                                             IUserDataManager (watched, batched)
-                                                             IPlaylistManager (ordered playlists)
-```
-
-- Paths are **data packs** in [`packs/`](packs/), keyed by TMDB id ([schema](packs/schema.json)).
-  A node can be a movie or specific seasons of a show, and each route is an ordering of nodes.
-- The plugin matches pack ids to your library as *you* see it, so library access and parental
-  controls apply. It stores nothing except the playlists you ask for.
+With [Plugin Pages](https://github.com/IAmParadox27/jellyfin-plugin-pages) (and File Transformation) installed, Doomsday also appears in Jellyfin's side menu.
 
 ## Develop
 
-You need Node 22+, the .NET 10 SDK (or Docker), Docker for the dev server, and ffmpeg.
+Node 22+, Docker, and the .NET 10 SDK (or Docker).
 
 ```bash
 cd web && npm ci && npm run build && cd ..   # builds the map into the plugin
 dotnet build -c Release && dotnet test -c Release
-dev/up.sh                                     # Jellyfin 12.4 on :8097 with fake media
+dev/up.sh                                    # Jellyfin 12.4 on :8097 with placeholder media, login dev/dev
 ```
 
-`dev/up.sh` seeds a few 2-second placeholder movies and episodes named with TMDB ids, starts a
-throwaway Jellyfin with the plugin mounted in, and runs setup (login `dev` / `dev`). After a
-rebuild, run `docker compose -f dev/docker-compose.yml restart`. For live UI work, `cd web &&
-npm run dev` proxies API calls to the dev server.
-
-### Adding a franchise
-
-Copy `packs/mcu.json`, give it a new `id`, list the nodes with their TMDB ids, and define one or
-more routes. `dotnet test` checks that every route only uses known keys and that keys are unique.
+`cd web && npm run dev` gives live UI reloads against the dev server. Franchises are JSON packs in [`packs/`](packs/) keyed by TMDB id ([schema](packs/schema.json)); `dotnet test` validates them.
 
 ## License
 
