@@ -2,4 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/Jellyfin.Plugin.Doomsday/Jellyfin.Plugin.Doomsday.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Jellyfin.Plugin.Doomsday.Tests/Jellyfin.Plugin.Doomsday.Tests.csproj" />
+  </Folder>
 </Solution>

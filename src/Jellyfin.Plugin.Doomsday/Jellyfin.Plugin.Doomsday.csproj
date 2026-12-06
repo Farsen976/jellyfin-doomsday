@@ -22,5 +22,11 @@
     <EmbeddedResource Include="Configuration\configPage.html" />
     <!-- Web app files, served by DoomsdayController under /Doomsday/. -->
     <EmbeddedResource Include="Web\**\*" LogicalName="web/$([System.String]::Copy('%(RecursiveDir)').Replace('\','/'))%(Filename)%(Extension)" />
+    <!-- Path packs live at the repo root so contributors can find them. -->
+    <EmbeddedResource Include="..\..\packs\*.json" Exclude="..\..\packs\schema.json" LogicalName="packs/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Jellyfin.Plugin.Doomsday.Tests" />
   </ItemGroup>
 </Project>
