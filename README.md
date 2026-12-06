@@ -60,6 +60,10 @@ dev/up.sh                                    # Jellyfin 12.4 on :8097 with place
 
 `cd web && npm run dev` gives live UI reloads against the dev server. Franchises are JSON packs in [`packs/`](packs/) keyed by TMDB id ([schema](packs/schema.json)); `dotnet test` validates them.
 
+## Contributing
+
+Debut fixes, new titles and new franchises are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 
 Not chosen yet.
