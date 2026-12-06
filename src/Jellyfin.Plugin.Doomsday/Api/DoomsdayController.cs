@@ -26,11 +26,39 @@ public class DoomsdayController : ControllerBase
 
     private readonly IUserManager _userManager;
     private readonly PathStateService _paths;
+    private readonly PlaylistService _playlists;
 
-    public DoomsdayController(IUserManager userManager, PathStateService paths)
+    public DoomsdayController(IUserManager userManager, PathStateService paths, PlaylistService playlists)
     {
         _userManager = userManager;
         _paths = paths;
+        _playlists = playlists;
+    }
+
+    /// <summary>
+    /// Creates or refreshes the signed-in user's private playlist for a route, in route order,
+    /// with only the titles they own. Safe to call repeatedly.
+    /// </summary>
+    /// <param name="packId">Pack id.</param>
+    /// <param name="routeId">Route id.</param>
+    /// <returns>The playlist and what changed.</returns>
+    [HttpPost("api/packs/{packId}/routes/{routeId}/playlist")]
+    [Authorize]
+    [Produces(MediaTypeNames.Application.Json)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<PlaylistSyncResult>> SyncPlaylist(string packId, string routeId)
+    {
+        var userId = User.GetJellyfinUserId();
+        var user = userId is null ? null : _userManager.GetUserById(userId.Value);
+        if (user is null)
+        {
+            return Unauthorized();
+        }
+
+        var result = await _playlists.SyncAsync(user, packId, routeId).ConfigureAwait(false);
+        return result is null ? NotFound() : result;
     }
 
     /// <summary>Lists the available packs and their routes.</summary>
