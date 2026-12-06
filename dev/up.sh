@@ -6,8 +6,8 @@ cd "$(dirname "$0")"
 
 # Pre-create mount points as you; otherwise Docker creates them as root and
 # Jellyfin (running as you) can't write to /config/plugins.
-mkdir -p data/config/plugins/Doomsday_0.1.0.0 data/cache data/media/movies
-[ -n "$(ls -A data/media/movies)" ] || ./seed-media.sh
+mkdir -p data/config/plugins/Doomsday_0.1.0.0 data/cache data/media/movies data/media/shows
+./seed-media.sh
 
 export UID GID=$(id -g)
 docker compose up -d
