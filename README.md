@@ -47,7 +47,7 @@ Install **Doomsday** from the catalog and restart. Or unzip `Jellyfin.Plugin.Doo
 
 Open `https://<your-jellyfin>/Doomsday/`. You're signed in automatically if you use Jellyfin's web app in that browser; otherwise use Quick Connect or your password.
 
-With [Plugin Pages](https://github.com/IAmParadox27/jellyfin-plugin-pages) (and File Transformation) installed, Doomsday also appears in Jellyfin's side menu.
+Optional, for a built-in feel: with [File Transformation](https://github.com/IAmParadox27/jellyfin-plugin-file-transformation) installed, a **Doomsday** button appears in Jellyfin's header; add [Plugin Pages](https://github.com/IAmParadox27/jellyfin-plugin-pages) too and the map opens inside Jellyfin, with a side-menu entry.
 
 ## Develop
 
