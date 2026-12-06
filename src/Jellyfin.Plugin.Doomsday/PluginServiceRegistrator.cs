@@ -17,5 +17,6 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<PlaylistService>();
         serviceCollection.AddSingleton<Artwork.ArtworkCache>();
         serviceCollection.AddHostedService<Integrations.PluginPagesRegistration>();
+        serviceCollection.AddHostedService<Integrations.HeaderButtonRegistration>();
     }
 }
