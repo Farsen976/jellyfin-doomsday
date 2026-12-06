@@ -221,12 +221,15 @@
     margin: 0 auto;
     padding: 22px max(18px, env(safe-area-inset-right)) 64px max(18px, env(safe-area-inset-left));
     display: grid;
+    /* minmax(0, …) so no child's minimum width can stretch the page past the screen */
+    grid-template-columns: minmax(0, 1fr);
     gap: 22px;
   }
   .embedded .page {
     padding-top: 24px;
   }
   .controls {
+    container: controls / inline-size;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -281,6 +284,30 @@
   }
   .routes button.active .r-count {
     color: rgba(7, 16, 18, 0.55);
+  }
+  /* Narrow: the three routes share the full width instead of scrolling sideways. */
+  @container controls (max-width: 520px) {
+    .routes {
+      display: flex;
+      width: 100%;
+    }
+    .routes button {
+      flex: 1 1 0;
+      min-width: 0;
+      justify-content: center;
+      padding: 6px 6px;
+      min-height: 44px;
+    }
+    .r-name {
+      font-size: 15px;
+      line-height: 1.05;
+      text-align: center;
+      white-space: normal;
+      text-wrap: balance;
+    }
+    .r-count {
+      display: none;
+    }
   }
   .board {
     border-radius: 28px;
