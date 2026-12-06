@@ -1,0 +1,37 @@
+using Jellyfin.Plugin.Doomsday.Packs;
+
+namespace Jellyfin.Plugin.Doomsday.Paths;
+
+/// <summary>A pack and its routes, for the route picker.</summary>
+public sealed record PackSummary(string Id, string Name, IReadOnlyList<RouteSummary> Routes, PackFinale? Finale);
+
+/// <summary>A route and how many nodes it has.</summary>
+public sealed record RouteSummary(string Id, string Name, string? Description, int Count);
+
+/// <summary>One user's view of one route.</summary>
+public sealed record PathState(
+    string PackId,
+    RouteSummary Route,
+    IReadOnlyList<NodeState> Nodes,
+    PathProgress Progress,
+    string? NextUpKey,
+    PackFinale? Finale);
+
+/// <summary>Counts for the progress bar.</summary>
+public sealed record PathProgress(int Total, int Owned, int Watched);
+
+/// <summary>One node with the user's status.</summary>
+public sealed record NodeState(
+    string Key,
+    string Title,
+    int Year,
+    NodeType Type,
+    string? Group,
+    IReadOnlyList<int>? Seasons,
+    int Tmdb,
+    NodeStatus Status,
+    Guid? ItemId,
+    EpisodeProgress? Episodes);
+
+/// <summary>Episode counts for a TV node.</summary>
+public sealed record EpisodeProgress(int Watched, int Owned);
