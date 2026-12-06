@@ -15,6 +15,8 @@ export interface Finale {
   Tmdb?: number;
   Type: NodeType;
   ReleaseDate: string; // yyyy-mm-dd
+  /** Curated TMDB image file for the background. */
+  Backdrop?: string;
 }
 
 export interface PackSummary {
@@ -46,6 +48,8 @@ export interface Character {
   /** Present when the library has the actor's photo. */
   PersonId?: string;
   ActorSlug: string;
+  /** Curated TMDB image file shown instead of the actor's headshot (e.g. in costume). */
+  Image?: string;
 }
 
 export interface PathState {

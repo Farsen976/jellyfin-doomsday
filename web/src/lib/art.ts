@@ -14,9 +14,19 @@ export const lockedPosterUrl = (type: 'movie' | 'tv', tmdb: number) => `${server
 export const personUrl = (personId: string, width = 160) =>
   `${serverBase}/Items/${personId}/Images/Primary?fillWidth=${width}&quality=85`;
 
-/** Portrait: the library's photo of the actor when it has one, else the plugin's cached TMDB headshot. */
+/** Artwork a pack curates from TMDB (e.g. the finale's backdrop), cached by the plugin. */
+export const curatedArtUrl = (file: string) => `${serverBase}/Doomsday/api/art/tmdb/${file}`;
+
+/**
+ * Portrait: the pack's curated image (a character in costume) when it has one, else the library's
+ * photo of the actor, else the plugin's cached TMDB headshot.
+ */
 export const characterPhotoUrl = (c: Character, width = 160) =>
-  c.PersonId ? personUrl(c.PersonId, width) : `${serverBase}/Doomsday/api/art/person/${c.ActorSlug}`;
+  c.Image
+    ? curatedArtUrl(c.Image)
+    : c.PersonId
+      ? personUrl(c.PersonId, width)
+      : `${serverBase}/Doomsday/api/art/person/${c.ActorSlug}`;
 
 export interface Debut {
   character: Character;
