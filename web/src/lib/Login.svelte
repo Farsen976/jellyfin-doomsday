@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
   import { quickConnectEnabled, signInWithPassword, startQuickConnect } from './auth';
+  import Emblem from './Emblem.svelte';
   import type { Session } from './types';
 
   let { onsignedin }: { onsignedin: (s: Session) => void } = $props();
@@ -50,8 +51,10 @@
 </script>
 
 <section class="login">
-  <h1>Sign in with Jellyfin</h1>
-  <p class="lede">Your map shows what’s in your library and what you’ve watched.</p>
+  <div class="mark"><Emblem size={84} /></div>
+  <p class="eyebrow">Doomsday</p>
+  <h1>Your road to the finale</h1>
+  <p class="lede">Sign in with your Jellyfin account. The map lights up with what you own and what you’ve watched.</p>
 
   {#if code}
     <div class="code" aria-live="polite">
@@ -89,9 +92,16 @@
     gap: 14px;
     text-align: center;
   }
+  .mark {
+    justify-self: center;
+    margin-bottom: 6px;
+  }
   h1 {
     font-family: var(--display);
-    font-size: 28px;
+    font-weight: 800;
+    font-size: clamp(36px, 8vw, 52px);
+    line-height: 0.95;
+    text-transform: uppercase;
     margin: 0;
   }
   .lede {
@@ -104,7 +114,7 @@
     padding: 20px;
     border-radius: var(--radius);
     background: var(--panel);
-    border: 1px solid var(--line);
+    border: 1px solid var(--line-strong);
   }
   .label {
     font-size: 12px;
@@ -145,7 +155,7 @@
     padding: 0 12px;
     border-radius: 10px;
     border: 1px solid var(--line);
-    background: var(--bg-2);
+    background: rgba(255, 255, 255, 0.04);
     color: var(--fg);
     font: inherit;
   }

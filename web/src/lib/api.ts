@@ -20,7 +20,10 @@ export function jellyfinApiClient(): JellyfinApiClient | null {
 }
 
 /** Inside the web client, talk to the server it's connected to. */
+export let embedded = false;
+
 export function configureEmbedded(): void {
+  embedded = true;
   const c = jellyfinApiClient();
   if (c) serverBase = c.serverAddress().replace(/\/$/, '');
 }
@@ -78,7 +81,7 @@ export const api = {
 
 /** Link to a playlist (or any item) in Jellyfin's web client. */
 export function playlistUrl(playlistId: string): string {
-  return `${serverBase}/web/#/details?id=${playlistId}`;
+  return itemUrl(playlistId);
 }
 
 /** Poster URL for an owned item. The image endpoint needs no auth, so plain <img> works. */
@@ -88,5 +91,7 @@ export function posterUrl(itemId: string, width = 180): string {
 
 /** Link to the item in Jellyfin's web client. */
 export function itemUrl(itemId: string): string {
+  // Inside the web client, stay in the app with a hash route instead of reloading it.
+  if (embedded) return `#/details?id=${itemId}`;
   return `${serverBase}/web/#/details?id=${itemId}`;
 }

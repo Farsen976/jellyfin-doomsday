@@ -1,4 +1,8 @@
 import { mount, unmount } from 'svelte';
+// Fonts are bundled, so the server never calls out to a font CDN.
+import '@fontsource/big-shoulders-display/latin-700';
+import '@fontsource/big-shoulders-display/latin-800';
+import '@fontsource-variable/inter/wght';
 import './app.css';
 import App from './App.svelte';
 import { configureEmbedded } from './lib/api';
