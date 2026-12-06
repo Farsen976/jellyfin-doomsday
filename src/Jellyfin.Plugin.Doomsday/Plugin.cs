@@ -27,7 +27,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
     public override Guid Id => Guid.Parse("81b22e4d-41fe-45f9-a86b-3600b32c8bd4");
 
     /// <inheritdoc />
-    public override string Description => "Franchise watch paths: a map of watch orders, native playlists, and Seerr requests.";
+    public override string Description => "The MCU as a road map of watch orders, with native playlists and a countdown to Avengers: Doomsday.";
 
     /// <inheritdoc />
     public IEnumerable<PluginPageInfo> GetPages()
