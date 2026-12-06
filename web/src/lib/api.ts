@@ -2,10 +2,28 @@ import type { PackSummary, PathState, PlaylistSyncResult } from './types';
 
 // The app is served at <jellyfin>/Doomsday/. Everything before /Doomsday is the server's base URL
 // (which may include a reverse-proxy prefix like /jellyfin). In `vite dev` it's the dev origin.
-export const serverBase: string = (() => {
+export let serverBase: string = (() => {
   const i = location.pathname.toLowerCase().indexOf('/doomsday');
   return location.origin + (i >= 0 ? location.pathname.slice(0, i) : '');
 })();
+
+/** Jellyfin web client's API client, present when we run inside the web app. */
+interface JellyfinApiClient {
+  serverAddress(): string;
+  accessToken(): string;
+  getCurrentUserId(): string;
+}
+
+export function jellyfinApiClient(): JellyfinApiClient | null {
+  const c = (window as unknown as { ApiClient?: JellyfinApiClient }).ApiClient;
+  return c && typeof c.accessToken === 'function' ? c : null;
+}
+
+/** Inside the web client, talk to the server it's connected to. */
+export function configureEmbedded(): void {
+  const c = jellyfinApiClient();
+  if (c) serverBase = c.serverAddress().replace(/\/$/, '');
+}
 
 const CLIENT = 'Doomsday';
 const VERSION = '0.1.0';

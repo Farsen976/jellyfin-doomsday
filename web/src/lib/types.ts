@@ -57,5 +57,5 @@ export interface Session {
   token: string;
   userId?: string;
   userName?: string;
-  source: 'web-client' | 'saved' | 'quick-connect' | 'password';
+  source: 'jellyfin-app' | 'web-client' | 'saved' | 'quick-connect' | 'password';
 }
