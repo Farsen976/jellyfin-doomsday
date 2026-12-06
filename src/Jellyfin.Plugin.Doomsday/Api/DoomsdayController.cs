@@ -1,5 +1,6 @@
 using System.Net.Mime;
 using System.Reflection;
+using Jellyfin.Plugin.Doomsday.Paths;
 using MediaBrowser.Controller.Library;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -24,10 +25,43 @@ public class DoomsdayController : ControllerBase
         .ToHashSet(StringComparer.Ordinal);
 
     private readonly IUserManager _userManager;
+    private readonly PathStateService _paths;
 
-    public DoomsdayController(IUserManager userManager)
+    public DoomsdayController(IUserManager userManager, PathStateService paths)
     {
         _userManager = userManager;
+        _paths = paths;
+    }
+
+    /// <summary>Lists the available packs and their routes.</summary>
+    /// <returns>Pack summaries.</returns>
+    [HttpGet("api/packs")]
+    [Authorize]
+    [Produces(MediaTypeNames.Application.Json)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public ActionResult<IReadOnlyList<PackSummary>> GetPacks() => Ok(_paths.ListPacks());
+
+    /// <summary>The signed-in user's progress on one route of a pack.</summary>
+    /// <param name="packId">Pack id, e.g. "mcu".</param>
+    /// <param name="routeId">Route id, e.g. "release".</param>
+    /// <returns>Nodes with owned and watched status, progress counts, and the next node to watch.</returns>
+    [HttpGet("api/packs/{packId}/routes/{routeId}")]
+    [Authorize]
+    [Produces(MediaTypeNames.Application.Json)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public ActionResult<PathState> GetRouteState(string packId, string routeId)
+    {
+        var userId = User.GetJellyfinUserId();
+        var user = userId is null ? null : _userManager.GetUserById(userId.Value);
+        if (user is null)
+        {
+            return Unauthorized();
+        }
+
+        var state = _paths.GetState(user, packId, routeId);
+        return state is null ? NotFound() : state;
     }
 
     /// <summary>Returns the signed-in Jellyfin user, resolved from the request token.</summary>
