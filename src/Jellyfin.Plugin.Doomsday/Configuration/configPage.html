@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Doomsday</title>
+</head>
+<body>
+    <div id="doomsdayConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox">
+        <div data-role="content">
+            <div class="content-primary">
+                <form id="doomsdayConfigForm">
+                    <h2>Doomsday</h2>
+                    <p>Franchise watch paths. Users open the map at <code>/Doomsday/</code> on this server.</p>
+
+                    <h3>Seerr (optional)</h3>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="seerrUrl">Seerr URL</label>
+                        <input id="seerrUrl" name="seerrUrl" type="url" is="emby-input" placeholder="http://seerr:5055" />
+                        <div class="fieldDescription">Address Jellyfin can reach Seerr on. Leave empty to turn requests off.</div>
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="seerrApiKey">Seerr API key</label>
+                        <input id="seerrApiKey" name="seerrApiKey" type="password" is="emby-input" autocomplete="off" />
+                        <div class="fieldDescription">From Seerr: Settings, General. Stays on this server.</div>
+                    </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="enableRequests" name="enableRequests" type="checkbox" is="emby-checkbox" />
+                            <span>Let users request missing titles</span>
+                        </label>
+                    </div>
+                    <div>
+                        <button is="emby-button" type="submit" class="raised button-submit block emby-button">
+                            <span>Save</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <script type="text/javascript">
+            (function () {
+                var pluginId = '81b22e4d-41fe-45f9-a86b-3600b32c8bd4';
+                var page = document.querySelector('#doomsdayConfigPage');
+
+                page.addEventListener('pageshow', function () {
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                        page.querySelector('#seerrUrl').value = config.SeerrUrl || '';
+                        page.querySelector('#seerrApiKey').value = config.SeerrApiKey || '';
+                        page.querySelector('#enableRequests').checked = !!config.EnableRequests;
+                        Dashboard.hideLoadingMsg();
+                    });
+                });
+
+                page.querySelector('#doomsdayConfigForm').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                        config.SeerrUrl = page.querySelector('#seerrUrl').value.trim();
+                        config.SeerrApiKey = page.querySelector('#seerrApiKey').value.trim();
+                        config.EnableRequests = page.querySelector('#enableRequests').checked;
+                        ApiClient.updatePluginConfiguration(pluginId, config).then(Dashboard.processPluginConfigurationUpdateResult);
+                    });
+                    return false;
+                });
+            })();
+        </script>
+    </div>
+</body>
+</html>

@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Jellyfin.Plugin.Doomsday/Jellyfin.Plugin.Doomsday.csproj" />
+  </Folder>
+</Solution>
