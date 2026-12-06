@@ -1,0 +1,82 @@
+using System.Reflection;
+using System.Text.Json;
+
+namespace Jellyfin.Plugin.Doomsday.Packs;
+
+/// <summary>Loads the path packs embedded in the plugin (from the repo's packs/ folder).</summary>
+public sealed class PackRegistry
+{
+    private const string ResourcePrefix = "packs/";
+
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNameCaseInsensitive = true,
+        ReadCommentHandling = JsonCommentHandling.Skip,
+    };
+
+    private readonly Dictionary<string, PathPack> _packs;
+
+    public PackRegistry()
+        : this(typeof(PackRegistry).Assembly)
+    {
+    }
+
+    internal PackRegistry(Assembly assembly)
+    {
+        _packs = LoadEmbedded(assembly).ToDictionary(p => p.Id, StringComparer.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Gets all packs, sorted by name.</summary>
+    public IReadOnlyList<PathPack> All => _packs.Values.OrderBy(p => p.Name, StringComparer.Ordinal).ToList();
+
+    /// <summary>Finds a pack by id.</summary>
+    /// <param name="id">Pack id, e.g. "mcu".</param>
+    /// <returns>The pack, or null.</returns>
+    public PathPack? Get(string id) => _packs.GetValueOrDefault(id);
+
+    /// <summary>Parses and validates one pack.</summary>
+    /// <param name="json">Pack JSON.</param>
+    /// <returns>The pack.</returns>
+    /// <exception cref="InvalidDataException">The pack is malformed or fails validation.</exception>
+    public static PathPack Parse(Stream json)
+    {
+        PathPack? pack;
+        try
+        {
+            pack = JsonSerializer.Deserialize<PathPack>(json, JsonOptions);
+        }
+        catch (JsonException ex)
+        {
+            throw new InvalidDataException($"Pack JSON is malformed: {ex.Message}", ex);
+        }
+
+        if (pack is null)
+        {
+            throw new InvalidDataException("Pack JSON is empty.");
+        }
+
+        var errors = PackValidator.Validate(pack);
+        if (errors.Count > 0)
+        {
+            throw new InvalidDataException($"Pack '{pack.Id}' is invalid: {string.Join("; ", errors)}");
+        }
+
+        return pack;
+    }
+
+    private static IEnumerable<PathPack> LoadEmbedded(Assembly assembly)
+    {
+        foreach (var name in assembly.GetManifestResourceNames())
+        {
+            if (!name.StartsWith(ResourcePrefix, StringComparison.Ordinal)
+                || !name.EndsWith(".json", StringComparison.Ordinal)
+                || name.EndsWith("schema.json", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            using var stream = assembly.GetManifestResourceStream(name)!;
+            yield return Parse(stream);
+        }
+    }
+}
