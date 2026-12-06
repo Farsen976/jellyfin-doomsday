@@ -35,6 +35,16 @@ export interface NodeState {
   Status: NodeStatus;
   ItemId?: string;
   Episodes?: { Watched: number; Owned: number };
+  Art?: { Backdrop: boolean; Logo: boolean };
+  Cast?: CastMember[];
+}
+
+export interface CastMember {
+  PersonId: string;
+  Actor: string;
+  Character: string;
+  Alias?: string;
+  HasPhoto?: boolean;
 }
 
 export interface PathState {
