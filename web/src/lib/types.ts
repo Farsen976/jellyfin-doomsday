@@ -36,15 +36,16 @@ export interface NodeState {
   ItemId?: string;
   Episodes?: { Watched: number; Owned: number };
   Art?: { Backdrop: boolean; Logo: boolean };
-  Cast?: CastMember[];
+  /** Characters who first appear in this title (curated in the pack). */
+  Introduces?: Character[];
 }
 
-export interface CastMember {
-  PersonId: string;
+export interface Character {
+  Name: string;
   Actor: string;
-  Character: string;
-  Alias?: string;
-  HasPhoto?: boolean;
+  /** Present when the library has the actor's photo. */
+  PersonId?: string;
+  ActorSlug: string;
 }
 
 export interface PathState {
@@ -54,6 +55,7 @@ export interface PathState {
   Progress: { Total: number; Owned: number; Watched: number };
   NextUpKey?: string;
   Finale?: Finale;
+  FinaleIntroduces?: Character[];
 }
 
 export interface PlaylistSyncResult {
