@@ -10,7 +10,6 @@
   import Ticker from './lib/Ticker.svelte';
   import Chapter from './lib/Chapter.svelte';
   import Finale from './lib/Finale.svelte';
-  import { debutsByNode, type Debut } from './lib/art';
   import type { NodeState, PackSummary, PathState, Session } from './lib/types';
 
   let { embedded = false }: { embedded?: boolean } = $props();
@@ -28,32 +27,22 @@
 
   const pack = $derived(packs.find((p) => p.Id === packId) ?? packs[0]);
   const nextUp = $derived(path?.Nodes.find((n) => n.Key === path?.NextUpKey));
-  const debuts = $derived(path ? debutsByNode(path.Nodes) : new Map());
   // Contiguous runs of the same group (phase) become chapters, in route order.
   const chapters = $derived.by(() => {
-    const out: { key: string; title: string; nodes: NodeState[]; offset: number; debuts: Debut[] }[] = [];
+    const out: { key: string; title: string; nodes: NodeState[]; offset: number }[] = [];
     path?.Nodes.forEach((node, i) => {
       const title = node.Group ?? 'The saga';
       const last = out[out.length - 1];
       if (last && last.title === title) last.nodes.push(node);
-      else out.push({ key: `${title}-${i}`, title, nodes: [node], offset: i, debuts: [] });
+      else out.push({ key: `${title}-${i}`, title, nodes: [node], offset: i });
     });
-    for (const ch of out) ch.debuts = ch.nodes.flatMap((n) => debuts.get(n.Key) ?? []);
     return out;
   });
 
-  // A hero is "met" once you've watched the title they debut in.
+  // A character is "met" once you've watched the title they debut in.
   const heroes = $derived.by(() => {
-    let met = 0;
-    let total = 0;
-    for (const [key, list] of debuts) {
-      const node = path!.Nodes.find((n) => n.Key === key);
-      // Heroes: credited with a hero name, or recurring across the route (Thor, Loki, Thanos).
-      const heroesHere = (list as Debut[]).filter((d) => d.hero || d.appearances >= 2).length;
-      total += heroesHere;
-      if (node?.Status === 'watched') met += heroesHere;
-    }
-    return { met, total };
+    const all = (path?.Nodes ?? []).flatMap((n) => (n.Introduces ?? []).map(() => n.Status));
+    return { met: all.filter((st) => st === 'watched').length, total: all.length };
   });
 
   function readRoute(): string {
@@ -178,7 +167,7 @@
 
       <section class="board" aria-label="Map">
         {#each chapters as ch, ci (ch.key)}
-          <Chapter index={ci} title={ch.title} nodes={ch.nodes} debuts={ch.debuts} onselect={(n) => (selected = n)} />
+          <Chapter index={ci} title={ch.title} nodes={ch.nodes} onselect={(n) => (selected = n)} />
           <PathMap
             nodes={ch.nodes}
             offset={ch.offset}
@@ -189,7 +178,7 @@
           />
         {/each}
         {#if path.Finale}
-          <Finale finale={path.Finale} />
+          <Finale finale={path.Finale} characters={path.FinaleIntroduces ?? []} />
         {/if}
       </section>
     </div>
