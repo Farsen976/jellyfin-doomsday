@@ -26,6 +26,10 @@ curl -sf -X POST "$base/Library/VirtualFolders?name=Movies&collectionType=movies
   -H "$hdr" -H "$auth, Token=\"$token\"" \
   -d '{"LibraryOptions":{"PathInfos":[{"Path":"/media/movies"}]}}'
 
+curl -sf -X POST "$base/Library/VirtualFolders?name=Shows&collectionType=tvshows&refreshLibrary=false" \
+  -H "$hdr" -H "$auth, Token=\"$token\"" \
+  -d '{"LibraryOptions":{"PathInfos":[{"Path":"/media/shows"}]}}'
+
 # Creating the library doesn't always start a scan on a fresh server; ask for one.
 curl -sf -X POST "$base/Library/Refresh" -H "$auth, Token=\"$token\""
 
