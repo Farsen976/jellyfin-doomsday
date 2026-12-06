@@ -50,7 +50,7 @@
 
   {#if finale}
     <aside class="countdown">
-      <div class="emblem"><Emblem size={92} /></div>
+      <div class="emblem"><Emblem size={76} /></div>
       <div class="cd-body">
         <p class="eyebrow">Countdown to the finale</p>
         <Countdown date={finale.ReleaseDate} title={finale.Title} />
@@ -101,7 +101,7 @@
   }
   .hero {
     display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     grid-template-areas:
       'intro countdown'
       'next next';
@@ -318,7 +318,7 @@
     }
   }
   /* Countdown panel too narrow for the emblem and the clock side by side. */
-  @container panel (max-width: 460px) {
+  @container panel (max-width: 420px) {
     .emblem {
       display: none;
     }
