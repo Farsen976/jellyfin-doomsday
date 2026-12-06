@@ -7,7 +7,8 @@ namespace Jellyfin.Plugin.Doomsday.Paths;
 /// <param name="Actor">Actor name.</param>
 /// <param name="Character">Character's name, e.g. "Tony Stark".</param>
 /// <param name="Alias">Hero name when credited as "Name / Alias", e.g. "Iron Man".</param>
-public sealed record CastMember(Guid PersonId, string Actor, string Character, string? Alias);
+/// <param name="HasPhoto">Whether the actor has a photo in the library.</param>
+public sealed record CastMember(Guid PersonId, string Actor, string Character, string? Alias, bool HasPhoto = false);
 
 /// <summary>A credit as read from the library, before cleanup.</summary>
 /// <param name="PersonId">Person item id.</param>
@@ -15,7 +16,8 @@ public sealed record CastMember(Guid PersonId, string Actor, string Character, s
 /// <param name="Role">Raw role text, e.g. "Bruce Banner / The Hulk (voice)".</param>
 /// <param name="IsActor">Whether the credit is an acting credit.</param>
 /// <param name="Order">Billing order, lowest first.</param>
-public readonly record struct RawCredit(Guid PersonId, string Name, string? Role, bool IsActor, int? Order);
+/// <param name="HasPhoto">Whether the actor has a photo in the library.</param>
+public readonly record struct RawCredit(Guid PersonId, string Name, string? Role, bool IsActor, int? Order, bool HasPhoto = false);
 
 /// <summary>Picks the top-billed characters for a title. Pure, so it's easy to test.</summary>
 public static partial class CastRules
@@ -51,7 +53,7 @@ public static partial class CastRules
             }
 
             var split = role.Split(" / ", 2, StringSplitOptions.TrimEntries);
-            var member = new CastMember(c.PersonId, c.Name, split[0], split.Length > 1 && split[1].Length > 0 ? split[1] : null);
+            var member = new CastMember(c.PersonId, c.Name, split[0], split.Length > 1 && split[1].Length > 0 ? split[1] : null, c.HasPhoto);
             if (seen.Add(Key(member)))
             {
                 result.Add(member);

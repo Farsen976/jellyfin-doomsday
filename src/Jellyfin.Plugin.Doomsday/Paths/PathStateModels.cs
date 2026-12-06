@@ -35,6 +35,9 @@ public sealed record NodeState(
 {
     /// <summary>Gets which artwork the library has for this title (owned titles only).</summary>
     public Artwork? Art { get; init; }
+
+    /// <summary>Gets the top-billed characters (owned titles only).</summary>
+    public IReadOnlyList<CastMember>? Cast { get; init; }
 }
 
 /// <summary>Artwork available from the library, served by Jellyfin's /Items/{id}/Images/{type}.</summary>
