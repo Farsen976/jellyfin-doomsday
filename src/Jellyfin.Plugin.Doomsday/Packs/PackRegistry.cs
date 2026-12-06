@@ -34,6 +34,15 @@ public sealed class PackRegistry
     /// <returns>The pack, or null.</returns>
     public PathPack? Get(string id) => _packs.GetValueOrDefault(id);
 
+    /// <summary>Finds the actor behind a slug, if any pack lists them (keeps the endpoint bounded).</summary>
+    /// <param name="slug">Actor slug, e.g. "chadwick-boseman".</param>
+    /// <returns>The actor's name, or null.</returns>
+    public string? FindActor(string slug) =>
+        _packs.Values
+            .SelectMany(p => p.Nodes.SelectMany(n => n.Introduces ?? []).Concat(p.Finale?.Introduces ?? []))
+            .Select(c => c.Actor)
+            .FirstOrDefault(a => Paths.Actors.Slug(a) == slug);
+
     /// <summary>Whether any pack lists this title (keeps the artwork endpoint from being an open proxy).</summary>
     /// <param name="type">Movie or TV.</param>
     /// <param name="tmdb">TMDB id.</param>
