@@ -65,8 +65,8 @@ public sealed class PathStateService
             states.Add(item switch
             {
                 null => ToState(node, NodeStatus.Missing, null, null),
-                Series series => SeriesState(user, node, series),
-                _ => MovieState(node, item, movieData),
+                Series series => SeriesState(user, node, series) with { Art = ArtworkOf(series) },
+                _ => MovieState(node, item, movieData) with { Art = ArtworkOf(item) },
             });
         }
 
@@ -195,6 +195,9 @@ public sealed class PathStateService
         var status = StatusRules.ForSeasons(episodes.Count, watched, resume);
         return ToState(node, status, series.Id, new EpisodeProgress(watched, episodes.Count));
     }
+
+    private static Artwork ArtworkOf(BaseItem item) =>
+        new(item.HasImage(ImageType.Backdrop, 0), item.HasImage(ImageType.Logo, 0));
 
     private static NodeState ToState(PathNode node, NodeStatus status, Guid? itemId, EpisodeProgress? episodes) =>
         new(node.Key, node.Title, node.Year, node.Type, node.Group, node.Seasons, node.Tmdb, status, itemId, episodes);
