@@ -1,5 +1,7 @@
 using System.Net.Mime;
 using System.Reflection;
+using Jellyfin.Plugin.Doomsday.Artwork;
+using Jellyfin.Plugin.Doomsday.Packs;
 using Jellyfin.Plugin.Doomsday.Paths;
 using MediaBrowser.Controller.Library;
 using Microsoft.AspNetCore.Authorization;
@@ -27,12 +29,47 @@ public class DoomsdayController : ControllerBase
     private readonly IUserManager _userManager;
     private readonly PathStateService _paths;
     private readonly PlaylistService _playlists;
+    private readonly ArtworkCache _artwork;
+    private readonly PackRegistry _packs;
 
-    public DoomsdayController(IUserManager userManager, PathStateService paths, PlaylistService playlists)
+    public DoomsdayController(IUserManager userManager, PathStateService paths, PlaylistService playlists, ArtworkCache artwork, PackRegistry packs)
     {
         _userManager = userManager;
         _paths = paths;
         _playlists = playlists;
+        _artwork = artwork;
+        _packs = packs;
+    }
+
+    /// <summary>
+    /// Poster for a pack title, including ones the user doesn't own, fetched once via Jellyfin's
+    /// TMDB provider and cached on the server. Anonymous so plain &lt;img&gt; tags work; limited to
+    /// titles that appear in a pack.
+    /// </summary>
+    /// <param name="type">"movie" or "tv".</param>
+    /// <param name="tmdb">TMDB id.</param>
+    /// <param name="ct">Cancellation.</param>
+    /// <returns>The image.</returns>
+    [HttpGet("api/art/poster/{type}/{tmdb:int}")]
+    [AllowAnonymous]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetPoster(string type, int tmdb, CancellationToken ct)
+    {
+        var kind = type.Equals("tv", StringComparison.OrdinalIgnoreCase) ? NodeType.Tv : NodeType.Movie;
+        if (!_packs.HasTitle(kind, tmdb))
+        {
+            return NotFound();
+        }
+
+        var file = await _artwork.GetPosterAsync(kind, tmdb, ct).ConfigureAwait(false);
+        if (file is null)
+        {
+            return NotFound();
+        }
+
+        Response.Headers.CacheControl = "public, max-age=604800";
+        return PhysicalFile(file, MediaTypeNames.Image.Jpeg);
     }
 
     /// <summary>
