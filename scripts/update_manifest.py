@@ -14,6 +14,10 @@ import sys
 
 GUID = "81b22e4d-41fe-45f9-a86b-3600b32c8bd4"
 TARGET_ABI = "12.4.0.0"  # The Jellyfin.Controller version the plugin is built against.
+# Jellyfin downloads this when installing and shows it on the plugin's card in the dashboard.
+IMAGE_URL = "https://raw.githubusercontent.com/tjklint/jellyfin-doomsday/main/docs/media/plugin-card.jpg"
+DESCRIPTION = "The MCU as a road map of watch orders, with native playlists and a countdown to Avengers: Doomsday."
+OVERVIEW = "Walk the MCU as a map. Owned titles unlock, watched ones light up, and any route becomes a playlist."
 
 
 def main() -> None:
@@ -26,13 +30,13 @@ def main() -> None:
         plugin = {
             "guid": GUID,
             "name": "Doomsday",
-            "description": "Franchise watch paths: a map of watch orders, native playlists, and Seerr requests.",
-            "overview": "Walk a franchise as a map. Owned titles unlock, watched ones light up, and any route can become a playlist.",
             "owner": "tjklint",
             "category": "General",
             "versions": [],
         }
         manifest.append(plugin)
+
+    plugin.update(description=DESCRIPTION, overview=OVERVIEW, imageUrl=IMAGE_URL)
 
     plugin["versions"] = [v for v in plugin["versions"] if v["version"] != version]
     plugin["versions"].insert(0, {
