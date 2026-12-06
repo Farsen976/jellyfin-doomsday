@@ -71,4 +71,4 @@ If Doomsday made your rewatch better, you can [sponsor me on GitHub](https://git
 
 ## License
 
-Not chosen yet.
+[GPL-3.0](LICENSE)
