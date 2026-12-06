@@ -8,6 +8,9 @@ export const backdropUrl = (itemId: string, width = 1920) =>
 
 export const logoUrl = (itemId: string, width = 800) => `${serverBase}/Items/${itemId}/Images/Logo?fillWidth=${width}&quality=90`;
 
+/** Poster for a title that isn't in the library, cached by the plugin (from TMDB via Jellyfin). */
+export const lockedPosterUrl = (type: 'movie' | 'tv', tmdb: number) => `${serverBase}/Doomsday/api/art/poster/${type}/${tmdb}`;
+
 export const personUrl = (personId: string, width = 160) =>
   `${serverBase}/Items/${personId}/Images/Primary?fillWidth=${width}&quality=85`;
 
