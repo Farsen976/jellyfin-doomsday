@@ -85,6 +85,62 @@ public sealed class PathStateService
             pack.Finale);
     }
 
+    /// <summary>
+    /// The owned, playable items on a route in watch order: movies as themselves, and TV nodes as
+    /// their episodes from just the node's seasons (adding a whole series would add every season).
+    /// </summary>
+    /// <param name="user">The Jellyfin user.</param>
+    /// <param name="packId">Pack id.</param>
+    /// <param name="routeId">Route id.</param>
+    /// <returns>Item ids in order, or null if the pack or route doesn't exist.</returns>
+    public IReadOnlyList<Guid>? GetPlayableItems(User user, string packId, string routeId)
+    {
+        var pack = _packs.Get(packId);
+        if (pack is null || !pack.Routes.TryGetValue(routeId, out var route))
+        {
+            return null;
+        }
+
+        var nodesByKey = pack.Nodes.ToDictionary(n => n.Key, StringComparer.Ordinal);
+        var routeNodes = route.Keys.Select(k => nodesByKey[k]).ToList();
+        var owned = FindOwned(user, routeNodes);
+
+        var ids = new List<Guid>();
+        foreach (var node in routeNodes)
+        {
+            if (!owned.TryGetValue((node.Type, node.Tmdb), out var item))
+            {
+                continue;
+            }
+
+            if (item is Series series)
+            {
+                ids.AddRange(GetEpisodes(user, node, series)
+                    .OrderBy(e => e.ParentIndexNumber ?? 0)
+                    .ThenBy(e => e.IndexNumber ?? 0)
+                    .Select(e => e.Id));
+            }
+            else
+            {
+                ids.Add(item.Id);
+            }
+        }
+
+        return ids;
+    }
+
+    private List<Episode> GetEpisodes(User user, PathNode node, Series series) =>
+        _libraryManager.GetItemList(new InternalItemsQuery(user)
+        {
+            AncestorIds = [series.Id],
+            IncludeItemTypes = [BaseItemKind.Episode],
+            Recursive = true,
+            IsVirtualItem = false,
+        })
+            .OfType<Episode>()
+            .Where(e => node.Seasons is null || (e.ParentIndexNumber is int s && node.Seasons.Contains(s)))
+            .ToList();
+
     private Dictionary<(NodeType Type, int Tmdb), BaseItem> FindOwned(User user, IReadOnlyList<PathNode> nodes)
     {
         var ids = nodes.Select(n => n.Tmdb.ToString(System.Globalization.CultureInfo.InvariantCulture)).Distinct().ToArray();
@@ -122,16 +178,7 @@ public sealed class PathStateService
 
     private NodeState SeriesState(User user, PathNode node, Series series)
     {
-        var episodes = _libraryManager.GetItemList(new InternalItemsQuery(user)
-        {
-            AncestorIds = [series.Id],
-            IncludeItemTypes = [BaseItemKind.Episode],
-            Recursive = true,
-            IsVirtualItem = false,
-        })
-            .OfType<Episode>()
-            .Where(e => node.Seasons is null || (e.ParentIndexNumber is int s && node.Seasons.Contains(s)))
-            .ToList<BaseItem>();
+        var episodes = GetEpisodes(user, node, series).ToList<BaseItem>();
 
         var data = episodes.Count > 0 ? _userDataManager.GetUserDataBatch(episodes, user) : [];
         var watched = 0;
