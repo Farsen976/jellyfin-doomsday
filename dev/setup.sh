@@ -26,4 +26,7 @@ curl -sf -X POST "$base/Library/VirtualFolders?name=Movies&collectionType=movies
   -H "$hdr" -H "$auth, Token=\"$token\"" \
   -d '{"LibraryOptions":{"PathInfos":[{"Path":"/media/movies"}]}}'
 
-echo "done: $base (dev / dev)"
+# Creating the library doesn't always start a scan on a fresh server; ask for one.
+curl -sf -X POST "$base/Library/Refresh" -H "$auth, Token=\"$token\""
+
+echo "done: $base (dev / dev). The library scan takes about 30 seconds."
