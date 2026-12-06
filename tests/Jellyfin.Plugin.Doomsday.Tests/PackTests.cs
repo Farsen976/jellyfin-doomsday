@@ -80,6 +80,31 @@ public class PackTests
     }
 
     [Fact]
+    public void ValidatorRejectsACharacterIntroducedTwice()
+    {
+        var pack = Parse("""
+            {"id":"t","name":"T","version":1,
+             "nodes":[{"key":"a","tmdb":1,"type":"movie","title":"A","year":2000,"introduces":[{"name":"Hulk","actor":"Edward Norton"}]},
+                      {"key":"b","tmdb":2,"type":"movie","title":"B","year":2001,"introduces":[{"name":"hulk","actor":"Mark Ruffalo"}]}],
+             "routes":{"r":{"name":"R","keys":["a","b"]}}}
+            """, validate: false);
+        Assert.Contains(PackValidator.Validate(pack), e => e.Contains("'Hulk' is introduced more than once (a, b)", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void McuDebutsAreWhereTheyHappened()
+    {
+        var mcu = Registry.Get("mcu")!;
+        string DebutOf(string name) => mcu.Nodes.Single(n => (n.Introduces ?? []).Any(c => c.Name == name)).Key;
+        Assert.Equal("incredible-hulk", DebutOf("Hulk"));
+        Assert.Equal("iron-man-2", DebutOf("Black Widow"));
+        Assert.Equal("civil-war", DebutOf("Black Panther"));
+        Assert.Equal("civil-war", DebutOf("Spider-Man"));
+        Assert.Equal("guardians", DebutOf("Thanos"));
+        Assert.Contains(mcu.Finale!.Introduces!, c => c.Name == "Doctor Doom");
+    }
+
+    [Fact]
     public void ParseRejectsInvalidPack()
     {
         var ex = Assert.Throws<InvalidDataException>(() => Parse("""

@@ -83,7 +83,7 @@
   <div class="stats">
     <SagaBar nodes={path.Nodes} nextUpKey={path.NextUpKey} />
     {#if heroes.total > 0}
-      <p class="heroes"><strong>{heroes.met}</strong> of {heroes.total} heroes met</p>
+      <p class="heroes"><strong>{heroes.met}</strong> of {heroes.total} characters met</p>
     {/if}
   </div>
 </section>

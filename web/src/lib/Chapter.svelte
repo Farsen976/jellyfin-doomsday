@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { backdropUrl, personUrl, rankDebuts, type Debut } from './art';
+  import { backdropUrl, characterPhotoUrl, debutsIn } from './art';
   import type { NodeState } from './types';
 
   // The opening card of a phase: a backdrop from the phase, its stats, and the characters who
@@ -8,9 +8,8 @@
     index,
     title,
     nodes,
-    debuts,
     onselect,
-  }: { index: number; title: string; nodes: NodeState[]; debuts: Debut[]; onselect: (n: NodeState) => void } = $props();
+  }: { index: number; title: string; nodes: NodeState[]; onselect: (n: NodeState) => void } = $props();
 
   const years = $derived.by(() => {
     const ys = nodes.map((n) => n.Year);
@@ -22,7 +21,8 @@
   const owned = $derived(nodes.filter((n) => n.Status !== 'missing').length);
   // Last owned title with a backdrop sets the scene (often the phase's big team-up).
   const scene = $derived([...nodes].reverse().find((n) => n.ItemId && n.Art?.Backdrop));
-  const shown = $derived(rankDebuts(debuts).slice(0, 8));
+  // Curated in the pack, so a debut doesn't depend on what you own.
+  const shown = $derived(debutsIn(nodes));
   const initials = (s: string) =>
     s
       .split(/\s+/)
@@ -53,19 +53,16 @@
     <div class="intro">
       <p class="label">Introducing</p>
       <ul class="cast">
-        {#each shown as d (d.member.PersonId + d.name)}
+        {#each shown as d (d.node.Key + d.character.Name)}
           {@const met = d.node.Status === 'watched'}
-          <li class:met>
-            <button onclick={() => onselect(d.node)} title="First appears in {d.node.Title}">
+          <li class:met class:locked={d.node.Status === 'missing'}>
+            <button onclick={() => onselect(d.node)} title="First appears in {d.node.Title} ({d.node.Year})">
               <span class="face">
-                {#if d.member.HasPhoto && d.member.PersonId}
-                  <img src={personUrl(d.member.PersonId)} alt="" loading="lazy" />
-                {:else}
-                  <span class="initials">{initials(d.name)}</span>
-                {/if}
+                <span class="initials" aria-hidden="true">{initials(d.character.Name)}</span>
+                <img src={characterPhotoUrl(d.character)} alt="" loading="lazy" onerror={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')} />
               </span>
-              <span class="hero">{d.name}</span>
-              <span class="actor">{d.member.Actor}</span>
+              <span class="hero">{d.character.Name}</span>
+              <span class="actor">{d.node.Title}</span>
             </button>
           </li>
         {/each}
@@ -204,7 +201,14 @@
     box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.14);
     transition: box-shadow 0.2s ease, transform 0.2s ease;
   }
+  .face {
+    position: relative;
+  }
+  .face .initials {
+    position: absolute;
+  }
   .face img {
+    position: relative;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -223,6 +227,12 @@
   }
   .met .face img {
     filter: none;
+  }
+  .locked .face img {
+    filter: grayscale(1) brightness(0.5);
+  }
+  .locked .hero {
+    color: var(--dim);
   }
   .cast button:hover .face,
   .cast button:focus-visible .face {

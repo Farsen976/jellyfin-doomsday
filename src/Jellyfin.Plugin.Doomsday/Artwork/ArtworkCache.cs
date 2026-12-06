@@ -40,6 +40,20 @@ public sealed class ArtworkCache
     public Task<string?> GetPosterAsync(NodeType type, int tmdb, CancellationToken ct) =>
         GetAsync($"poster-{(type == NodeType.Tv ? "tv" : "movie")}-{tmdb}", TmdbImageSize.Poster, () => LookupPoster(type, tmdb, ct), ct);
 
+    /// <summary>Gets a cached headshot for an actor, fetching it the first time.</summary>
+    /// <param name="actor">Actor name.</param>
+    /// <param name="ct">Cancellation.</param>
+    /// <returns>Path to a JPEG, or null if none could be found.</returns>
+    public Task<string?> GetPersonAsync(string actor, CancellationToken ct) =>
+        GetAsync("person-" + Paths.Actors.Slug(actor), TmdbImageSize.Profile, async () =>
+        {
+            var results = await _providers.GetRemoteSearchResults<Person, PersonLookupInfo>(
+                new RemoteSearchQuery<PersonLookupInfo> { SearchInfo = new PersonLookupInfo { Name = actor } }, ct).ConfigureAwait(false);
+            // Prefer an exact name match; TMDB search also returns similar names.
+            var list = results.Where(r => r.ImageUrl is not null).ToList();
+            return (list.FirstOrDefault(r => string.Equals(r.Name, actor, StringComparison.OrdinalIgnoreCase)) ?? list.FirstOrDefault())?.ImageUrl;
+        }, ct);
+
     private async Task<string?> LookupPoster(NodeType type, int tmdb, CancellationToken ct)
     {
         var ids = new Dictionary<string, string> { [MetadataProvider.Tmdb.ToString()] = tmdb.ToString(System.Globalization.CultureInfo.InvariantCulture) };

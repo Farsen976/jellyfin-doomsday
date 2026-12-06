@@ -15,7 +15,11 @@ public sealed record PathState(
     IReadOnlyList<NodeState> Nodes,
     PathProgress Progress,
     string? NextUpKey,
-    PackFinale? Finale);
+    PackFinale? Finale)
+{
+    /// <summary>Gets the characters the finale introduces, with portraits.</summary>
+    public IReadOnlyList<CharacterState>? FinaleIntroduces { get; init; }
+}
 
 /// <summary>Counts for the progress bar.</summary>
 public sealed record PathProgress(int Total, int Owned, int Watched);
@@ -36,8 +40,8 @@ public sealed record NodeState(
     /// <summary>Gets which artwork the library has for this title (owned titles only).</summary>
     public Artwork? Art { get; init; }
 
-    /// <summary>Gets the top-billed characters (owned titles only).</summary>
-    public IReadOnlyList<CastMember>? Cast { get; init; }
+    /// <summary>Gets the characters who first appear in this title (curated in the pack), with portraits.</summary>
+    public IReadOnlyList<CharacterState>? Introduces { get; init; }
 }
 
 /// <summary>Artwork available from the library, served by Jellyfin's /Items/{id}/Images/{type}.</summary>
