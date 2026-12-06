@@ -8,7 +8,9 @@
   import PlaylistButton from './lib/PlaylistButton.svelte';
   import Hero from './lib/Hero.svelte';
   import Ticker from './lib/Ticker.svelte';
-  import { debutsByNode } from './lib/art';
+  import Chapter from './lib/Chapter.svelte';
+  import Finale from './lib/Finale.svelte';
+  import { debutsByNode, type Debut } from './lib/art';
   import type { NodeState, PackSummary, PathState, Session } from './lib/types';
 
   let { embedded = false }: { embedded?: boolean } = $props();
@@ -27,14 +29,29 @@
   const pack = $derived(packs.find((p) => p.Id === packId) ?? packs[0]);
   const nextUp = $derived(path?.Nodes.find((n) => n.Key === path?.NextUpKey));
   const debuts = $derived(path ? debutsByNode(path.Nodes) : new Map());
+  // Contiguous runs of the same group (phase) become chapters, in route order.
+  const chapters = $derived.by(() => {
+    const out: { key: string; title: string; nodes: NodeState[]; offset: number; debuts: Debut[] }[] = [];
+    path?.Nodes.forEach((node, i) => {
+      const title = node.Group ?? 'The saga';
+      const last = out[out.length - 1];
+      if (last && last.title === title) last.nodes.push(node);
+      else out.push({ key: `${title}-${i}`, title, nodes: [node], offset: i, debuts: [] });
+    });
+    for (const ch of out) ch.debuts = ch.nodes.flatMap((n) => debuts.get(n.Key) ?? []);
+    return out;
+  });
+
   // A hero is "met" once you've watched the title they debut in.
   const heroes = $derived.by(() => {
     let met = 0;
     let total = 0;
     for (const [key, list] of debuts) {
       const node = path!.Nodes.find((n) => n.Key === key);
-      total += list.length;
-      if (node?.Status === 'watched') met += list.length;
+      // Heroes: credited with a hero name, or recurring across the route (Thor, Loki, Thanos).
+      const heroesHere = (list as Debut[]).filter((d) => d.hero || d.appearances >= 2).length;
+      total += heroesHere;
+      if (node?.Status === 'watched') met += heroesHere;
     }
     return { met, total };
   });
@@ -160,13 +177,20 @@
       </div>
 
       <section class="board" aria-label="Map">
-        <PathMap
-          nodes={path.Nodes}
-          nextUpKey={path.NextUpKey}
-          finale={path.Finale}
-          selectedKey={selected?.Key}
-          onselect={(n) => (selected = n)}
-        />
+        {#each chapters as ch, ci (ch.key)}
+          <Chapter index={ci} title={ch.title} nodes={ch.nodes} debuts={ch.debuts} onselect={(n) => (selected = n)} />
+          <PathMap
+            nodes={ch.nodes}
+            offset={ch.offset}
+            nextUpKey={path.NextUpKey}
+            selectedKey={selected?.Key}
+            continues={ci < chapters.length - 1 || !!path.Finale}
+            onselect={(n) => (selected = n)}
+          />
+        {/each}
+        {#if path.Finale}
+          <Finale finale={path.Finale} />
+        {/if}
       </section>
     </div>
 
@@ -278,7 +302,7 @@
     padding-bottom: 12px;
   }
   /* Narrow: the three routes share the full width instead of scrolling sideways. */
-  @container controls (max-width: 520px) {
+  @container controls (max-width: 680px) {
     .routes {
       width: 100%;
       gap: 10px;
@@ -301,6 +325,8 @@
   }
   .board {
     position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
   .message {
     display: grid;

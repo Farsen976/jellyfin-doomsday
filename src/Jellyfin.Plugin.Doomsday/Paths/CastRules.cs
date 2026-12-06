@@ -23,7 +23,7 @@ public readonly record struct RawCredit(Guid PersonId, string Name, string? Role
 public static partial class CastRules
 {
     /// <summary>How many characters to keep per title.</summary>
-    public const int PerTitle = 6;
+    public const int PerTitle = 8;
 
     private static readonly HashSet<string> NotCharacters = new(StringComparer.OrdinalIgnoreCase)
     {

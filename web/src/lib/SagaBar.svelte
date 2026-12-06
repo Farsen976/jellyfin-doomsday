@@ -53,12 +53,14 @@
   }
   .bar {
     display: flex;
-    gap: 3px;
+    /* Long routes on small phones: tighter gaps so every segment still fits. */
+    gap: clamp(1px, 0.4vw, 3px);
     height: 12px;
+    min-width: 0;
   }
   .seg {
     flex: 1 1 0;
-    min-width: 2px;
+    min-width: 0;
     border-radius: 2px;
     background: rgba(255, 255, 255, 0.08);
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
