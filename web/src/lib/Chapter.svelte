@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { backdropUrl, heroName, personUrl, type Debut } from './art';
+  import { backdropUrl, personUrl, rankDebuts, type Debut } from './art';
   import type { NodeState } from './types';
 
   // The opening card of a phase: a backdrop from the phase, its stats, and the characters who
@@ -22,7 +22,7 @@
   const owned = $derived(nodes.filter((n) => n.Status !== 'missing').length);
   // Last owned title with a backdrop sets the scene (often the phase's big team-up).
   const scene = $derived([...nodes].reverse().find((n) => n.ItemId && n.Art?.Backdrop));
-  const shown = $derived(debuts.slice(0, 10));
+  const shown = $derived(rankDebuts(debuts).slice(0, 8));
   const initials = (s: string) =>
     s
       .split(/\s+/)
@@ -53,7 +53,7 @@
     <div class="intro">
       <p class="label">Introducing</p>
       <ul class="cast">
-        {#each shown as d (d.member.PersonId + heroName(d.member))}
+        {#each shown as d (d.member.PersonId + d.name)}
           {@const met = d.node.Status === 'watched'}
           <li class:met>
             <button onclick={() => onselect(d.node)} title="First appears in {d.node.Title}">
@@ -61,10 +61,10 @@
                 {#if d.member.HasPhoto && d.member.PersonId}
                   <img src={personUrl(d.member.PersonId)} alt="" loading="lazy" />
                 {:else}
-                  <span class="initials">{initials(heroName(d.member))}</span>
+                  <span class="initials">{initials(d.name)}</span>
                 {/if}
               </span>
-              <span class="hero">{heroName(d.member)}</span>
+              <span class="hero">{d.name}</span>
               <span class="actor">{d.member.Actor}</span>
             </button>
           </li>
