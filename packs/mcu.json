@@ -8,7 +8,8 @@
     "tmdb": 1003596,
     "type": "movie",
     "releaseDate": "2026-12-18",
-    "introduces": [{ "name": "Doctor Doom", "actor": "Robert Downey Jr." }]
+    "backdrop": "YFQKidKvY63lgYI2GQNGC3QTvz.jpg",
+    "introduces": [{ "name": "Doctor Doom", "actor": "Robert Downey Jr.", "image": "i4KbnnO2trctVL0e1XAAGT0cqc7.jpg" }]
   },
   "nodes": [
     { "key": "iron-man", "tmdb": 1726, "type": "movie", "title": "Iron Man", "year": 2008, "group": "Phase One",
