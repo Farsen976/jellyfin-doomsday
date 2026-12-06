@@ -65,10 +65,12 @@ public sealed class PathStateService
             states.Add(item switch
             {
                 null => ToState(node, NodeStatus.Missing, null, null),
-                Series series => SeriesState(user, node, series),
-                _ => MovieState(node, item, movieData),
+                Series series => SeriesState(user, node, series) with { Art = ArtworkOf(series) },
+                _ => MovieState(node, item, movieData) with { Art = ArtworkOf(item) },
             });
         }
+
+        AttachCast(states);
 
         var next = StatusRules.NextUp(states.Select(s => s.Status).ToList());
         var progress = new PathProgress(
@@ -195,6 +197,48 @@ public sealed class PathStateService
         var status = StatusRules.ForSeasons(episodes.Count, watched, resume);
         return ToState(node, status, series.Id, new EpisodeProgress(watched, episodes.Count));
     }
+
+    // One batch query for every owned title's credits.
+    private void AttachCast(List<NodeState> states)
+    {
+        var ids = states.Where(s => s.ItemId is not null).Select(s => s.ItemId!.Value).Distinct().ToList();
+        if (ids.Count == 0)
+        {
+            return;
+        }
+
+        var people = _libraryManager.GetPeopleByItems(ids);
+
+        // Credits don't carry the person's item id; look each actor up once by name, the same
+        // way Jellyfin's own DTO service does, so /Items/{id}/Images/Primary works.
+        var persons = new Dictionary<string, (Guid Id, bool HasPhoto)>(StringComparer.OrdinalIgnoreCase);
+        (Guid Id, bool HasPhoto) Resolve(string name)
+        {
+            if (!persons.TryGetValue(name, out var p))
+            {
+                var person = _libraryManager.GetPerson(name);
+                p = person is null ? (Guid.Empty, false) : (person.Id, person.HasImage(ImageType.Primary, 0));
+                persons[name] = p;
+            }
+
+            return p;
+        }
+
+        for (var i = 0; i < states.Count; i++)
+        {
+            if (states[i].ItemId is Guid id && people.TryGetValue(id, out var credits))
+            {
+                var picked = CastRules.Pick(credits.Select(p => new RawCredit(Guid.Empty, p.Name, p.Role, p.Type == PersonKind.Actor, p.SortOrder)));
+                states[i] = states[i] with
+                {
+                    Cast = picked.Select(c => Resolve(c.Actor) is var p ? c with { PersonId = p.Id, HasPhoto = p.HasPhoto } : c).ToList(),
+                };
+            }
+        }
+    }
+
+    private static Artwork ArtworkOf(BaseItem item) =>
+        new(item.HasImage(ImageType.Backdrop, 0), item.HasImage(ImageType.Logo, 0));
 
     private static NodeState ToState(PathNode node, NodeStatus status, Guid? itemId, EpisodeProgress? episodes) =>
         new(node.Key, node.Title, node.Year, node.Type, node.Group, node.Seasons, node.Tmdb, status, itemId, episodes);

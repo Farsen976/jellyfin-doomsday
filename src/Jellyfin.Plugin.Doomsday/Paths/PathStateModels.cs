@@ -31,7 +31,19 @@ public sealed record NodeState(
     int Tmdb,
     NodeStatus Status,
     Guid? ItemId,
-    EpisodeProgress? Episodes);
+    EpisodeProgress? Episodes)
+{
+    /// <summary>Gets which artwork the library has for this title (owned titles only).</summary>
+    public Artwork? Art { get; init; }
+
+    /// <summary>Gets the top-billed characters (owned titles only).</summary>
+    public IReadOnlyList<CastMember>? Cast { get; init; }
+}
+
+/// <summary>Artwork available from the library, served by Jellyfin's /Items/{id}/Images/{type}.</summary>
+/// <param name="Backdrop">Has a backdrop (fan art) image.</param>
+/// <param name="Logo">Has a transparent title logo.</param>
+public sealed record Artwork(bool Backdrop, bool Logo);
 
 /// <summary>Episode counts for a TV node.</summary>
 public sealed record EpisodeProgress(int Watched, int Owned);
