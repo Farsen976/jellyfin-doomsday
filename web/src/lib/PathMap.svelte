@@ -1,5 +1,6 @@
 <script lang="ts">
   import { posterUrl } from './api';
+  import { lockedPosterUrl } from './art';
   import type { NodeState } from './types';
 
   // One stretch of road: the titles of a single chapter, winding down the page.
@@ -145,7 +146,7 @@
         <rect width="1" height="1" rx="0.05" ry="0.034" />
       </clipPath>
       <pattern id="dd-dots" width="6" height="6" patternUnits="userSpaceOnUse">
-        <circle cx="3" cy="3" r="0.9" fill="rgba(255,255,255,0.12)" />
+        <circle cx="3" cy="3" r="0.9" fill="rgba(0,0,0,0.35)" />
       </pattern>
       <linearGradient id="dd-shade" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0.6" stop-color="#000" stop-opacity="0" />
@@ -190,10 +191,21 @@
             />
             <rect x={-layout.tw / 2} y={-layout.th / 2} width={layout.tw} height={layout.th} rx="5" fill="url(#dd-shade)" />
           {:else}
+            <!-- Not in the library: the real poster, drained of colour, under halftone and a lock. -->
+            <image
+              class="locked-art"
+              href={lockedPosterUrl(n.Type, n.Tmdb)}
+              x={-layout.tw / 2}
+              y={-layout.th / 2}
+              width={layout.tw}
+              height={layout.th}
+              preserveAspectRatio="xMidYMid slice"
+              clip-path="url(#dd-tile)"
+            />
             <rect x={-layout.tw / 2} y={-layout.th / 2} width={layout.tw} height={layout.th} rx="5" fill="url(#dd-dots)" />
             <g class="locked">
-              <path d="M-8,-5 v-6 a8,8 0 0 1 16,0 v6 M-12,-5 h24 v18 h-24 z" />
-              <text y={layout.th / 2 - 14} text-anchor="middle">{n.Year}</text>
+              <circle r="19" />
+              <path d="M-6,-3 v-4.5 a6,6 0 0 1 12,0 v4.5 M-9,-3 h18 v13 h-18 z" />
             </g>
           {/if}
           {#if n.Status === 'inProgress' && n.Episodes && n.Episodes.Owned > 0}
@@ -330,16 +342,24 @@
   .stop.owned image {
     filter: saturate(0.9);
   }
+  .locked-art {
+    filter: grayscale(1) brightness(0.7) contrast(1.05);
+    transition: filter 0.25s ease;
+  }
+  .stop.missing:hover .locked-art,
+  .stop.missing:focus-visible .locked-art {
+    filter: grayscale(1) brightness(0.9) contrast(1.05);
+  }
+  .locked circle {
+    fill: rgba(10, 10, 11, 0.78);
+    stroke: rgba(255, 255, 255, 0.35);
+    stroke-width: 1.5;
+  }
   .locked path {
     fill: none;
-    stroke: var(--dim);
-    stroke-width: 2.4;
+    stroke: #fff;
+    stroke-width: 2.2;
     stroke-linejoin: round;
-  }
-  .locked text {
-    font: 800 13px var(--display);
-    letter-spacing: 0.12em;
-    fill: var(--dim);
   }
   .prog-track {
     fill: rgba(0, 0, 0, 0.7);

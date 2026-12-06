@@ -34,6 +34,13 @@ public sealed class PackRegistry
     /// <returns>The pack, or null.</returns>
     public PathPack? Get(string id) => _packs.GetValueOrDefault(id);
 
+    /// <summary>Whether any pack lists this title (keeps the artwork endpoint from being an open proxy).</summary>
+    /// <param name="type">Movie or TV.</param>
+    /// <param name="tmdb">TMDB id.</param>
+    /// <returns>True if a pack node uses it.</returns>
+    public bool HasTitle(NodeType type, int tmdb) =>
+        _packs.Values.Any(p => p.Nodes.Any(n => n.Type == type && n.Tmdb == tmdb));
+
     /// <summary>Parses and validates one pack.</summary>
     /// <param name="json">Pack JSON.</param>
     /// <returns>The pack.</returns>
