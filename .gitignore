@@ -1,0 +1,22 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+artifacts/
+
+# Node / web
+node_modules/
+web/dist/
+*.log
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+
+# Local dev environment data
+dev/data/
+.env
