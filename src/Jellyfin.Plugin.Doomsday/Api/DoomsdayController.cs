@@ -132,6 +132,34 @@ public class DoomsdayController : ControllerBase
         return PhysicalFile(file, MediaTypeNames.Image.Jpeg);
     }
 
+    /// <summary>
+    /// Artwork a pack curates from TMDB, such as the finale's background. Fetched once through the
+    /// server and cached; only file names listed in a pack are served.
+    /// </summary>
+    /// <param name="file">TMDB image file name, e.g. "abc.jpg".</param>
+    /// <param name="ct">Cancellation.</param>
+    /// <returns>The image.</returns>
+    [HttpGet("api/art/tmdb/{file}")]
+    [AllowAnonymous]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetTmdbImage(string file, CancellationToken ct)
+    {
+        if (!TmdbImageFile.IsValid(file) || !_packs.HasTmdbImage(file))
+        {
+            return NotFound();
+        }
+
+        var path = await _artwork.GetTmdbImageAsync(file, ct).ConfigureAwait(false);
+        if (path is null)
+        {
+            return NotFound();
+        }
+
+        Response.Headers.CacheControl = "public, max-age=604800";
+        return PhysicalFile(path, file.EndsWith(".png", StringComparison.Ordinal) ? MediaTypeNames.Image.Png : MediaTypeNames.Image.Jpeg);
+    }
+
     /// <summary>The signed-in user's progress on one route of a pack.</summary>
     /// <param name="packId">Pack id, e.g. "mcu".</param>
     /// <param name="routeId">Route id, e.g. "release".</param>
