@@ -1,4 +1,4 @@
-import type { PackSummary, PathState } from './types';
+import type { PackSummary, PathState, PlaylistSyncResult } from './types';
 
 // The app is served at <jellyfin>/Doomsday/. Everything before /Doomsday is the server's base URL
 // (which may include a reverse-proxy prefix like /jellyfin). In `vite dev` it's the dev origin.
@@ -51,7 +51,17 @@ export const api = {
   packs: (token: string) => request<PackSummary[]>('/Doomsday/api/packs', { token }),
   route: (token: string, pack: string, route: string) =>
     request<PathState>(`/Doomsday/api/packs/${encodeURIComponent(pack)}/routes/${encodeURIComponent(route)}`, { token }),
+  syncPlaylist: (token: string, pack: string, route: string) =>
+    request<PlaylistSyncResult>(`/Doomsday/api/packs/${encodeURIComponent(pack)}/routes/${encodeURIComponent(route)}/playlist`, {
+      token,
+      method: 'POST',
+    }),
 };
+
+/** Link to a playlist (or any item) in Jellyfin's web client. */
+export function playlistUrl(playlistId: string): string {
+  return `${serverBase}/web/#/details?id=${playlistId}`;
+}
 
 /** Poster URL for an owned item. The image endpoint needs no auth, so plain <img> works. */
 export function posterUrl(itemId: string, width = 180): string {

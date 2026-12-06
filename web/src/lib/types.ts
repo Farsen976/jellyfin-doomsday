@@ -46,6 +46,13 @@ export interface PathState {
   Finale?: Finale;
 }
 
+export interface PlaylistSyncResult {
+  PlaylistId?: string;
+  Name: string;
+  ItemCount: number;
+  Outcome: 'created' | 'updated' | 'nothingOwned';
+}
+
 export interface Session {
   token: string;
   userId?: string;

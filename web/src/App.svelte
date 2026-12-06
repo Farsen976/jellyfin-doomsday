@@ -5,6 +5,7 @@
   import Login from './lib/Login.svelte';
   import NodeCard from './lib/NodeCard.svelte';
   import PathMap from './lib/PathMap.svelte';
+  import PlaylistButton from './lib/PlaylistButton.svelte';
   import type { NodeState, PackSummary, PathState, Session } from './lib/types';
 
   const ROUTE_KEY = 'doomsday_route';
@@ -136,6 +137,8 @@
         {#if path.Route.Description}<span class="desc"> · {path.Route.Description}</span>{/if}
       </p>
     </div>
+
+    <PlaylistButton token={session!.token} {packId} {routeId} owned={path.Progress.Owned} />
   </header>
 
   <main>
