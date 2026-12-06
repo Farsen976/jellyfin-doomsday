@@ -219,6 +219,8 @@
     flex: none;
   }
   .cd-body {
+    /* Fill the panel; the clock inside sizes itself to this width. */
+    flex: 1 1 auto;
     display: grid;
     gap: 10px;
     min-width: 0;
