@@ -106,6 +106,32 @@ public class DoomsdayController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK)]
     public ActionResult<IReadOnlyList<PackSummary>> GetPacks() => Ok(_paths.ListPacks());
 
+    /// <summary>Headshot for an actor listed in a pack, cached on the server.</summary>
+    /// <param name="slug">Actor slug, e.g. "chadwick-boseman".</param>
+    /// <param name="ct">Cancellation.</param>
+    /// <returns>The image.</returns>
+    [HttpGet("api/art/person/{slug}")]
+    [AllowAnonymous]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetPerson(string slug, CancellationToken ct)
+    {
+        var actor = _packs.FindActor(slug);
+        if (actor is null)
+        {
+            return NotFound();
+        }
+
+        var file = await _artwork.GetPersonAsync(actor, ct).ConfigureAwait(false);
+        if (file is null)
+        {
+            return NotFound();
+        }
+
+        Response.Headers.CacheControl = "public, max-age=604800";
+        return PhysicalFile(file, MediaTypeNames.Image.Jpeg);
+    }
+
     /// <summary>The signed-in user's progress on one route of a pack.</summary>
     /// <param name="packId">Pack id, e.g. "mcu".</param>
     /// <param name="routeId">Route id, e.g. "release".</param>
