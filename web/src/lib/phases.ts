@@ -12,7 +12,8 @@ export function realmColors(groups: (string | undefined)[]): Map<string, string>
 
 export function daysUntil(date: string): number {
   const ms = new Date(date + 'T00:00:00').getTime() - Date.now();
-  return Math.max(0, Math.ceil(ms / 86_400_000));
+  // Whole days left, matching the live countdown (11 days 22 hours reads as 11).
+  return Math.max(0, Math.floor(ms / 86_400_000));
 }
 
 export function formatDate(date: string): string {

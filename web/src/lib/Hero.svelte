@@ -1,7 +1,8 @@
 <script lang="ts">
   import { itemUrl, posterUrl } from './api';
+  import Countdown from './Countdown.svelte';
   import Emblem from './Emblem.svelte';
-  import { daysUntil, formatDate } from './phases';
+  import { formatDate } from './phases';
   import type { Finale, NodeState, PathState } from './types';
 
   let {
@@ -15,7 +16,6 @@
   const R = 46;
   const C = 2 * Math.PI * R;
   const finale = $derived<Finale | undefined>(path.Finale);
-  const days = $derived(finale ? daysUntil(finale.ReleaseDate) : 0);
   const remaining = $derived(path.Progress.Owned - path.Progress.Watched);
 
   function nextLine(n: NodeState): string {
@@ -48,12 +48,12 @@
   </div>
 
   {#if finale}
-    <aside class="countdown" aria-label="{days} days until {finale.Title}">
+    <aside class="countdown">
       <div class="emblem"><Emblem size={92} /></div>
-      <div>
-        <p class="eyebrow">The finale</p>
-        <p class="days">{days}<span>{days === 1 ? 'day' : 'days'}</span></p>
-        <p class="until">until <strong>{finale.Title}</strong> · {formatDate(finale.ReleaseDate)}</p>
+      <div class="cd-body">
+        <p class="eyebrow">Countdown to the finale</p>
+        <Countdown date={finale.ReleaseDate} title={finale.Title} />
+        <p class="until"><strong>{finale.Title}</strong> · {formatDate(finale.ReleaseDate)}</p>
       </div>
     </aside>
   {/if}
@@ -210,26 +210,13 @@
   .emblem {
     flex: none;
   }
-  .days {
-    margin: 0;
-    font-family: var(--display);
-    font-weight: 800;
-    font-size: clamp(56px, 7vw, 84px);
-    line-height: 0.9;
-    color: var(--green);
-    text-shadow: 0 0 28px var(--glow);
-    font-variant-numeric: tabular-nums;
-  }
-  .days span {
-    font-size: 0.36em;
-    margin-left: 8px;
-    color: var(--fg);
-    text-shadow: none;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+  .cd-body {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
   }
   .until {
-    margin: 6px 0 0;
+    margin: 0;
     color: var(--muted);
     font-size: 14px;
   }
