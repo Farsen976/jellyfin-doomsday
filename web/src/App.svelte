@@ -5,7 +5,7 @@
   import Login from './lib/Login.svelte';
   import NodeCard from './lib/NodeCard.svelte';
   import PathMap from './lib/PathMap.svelte';
-  import PlaylistButton from './lib/PlaylistButton.svelte';
+  import SaveRoute from './lib/SaveRoute.svelte';
   import Hero from './lib/Hero.svelte';
   import Ticker from './lib/Ticker.svelte';
   import Chapter from './lib/Chapter.svelte';
@@ -162,7 +162,7 @@
             </button>
           {/each}
         </div>
-        <PlaylistButton token={session!.token} {packId} {routeId} owned={path.Progress.Owned} />
+        <SaveRoute token={session!.token} {packId} {routeId} owned={path.Progress.Owned} />
       </div>
 
       <section class="board" aria-label="Map">
