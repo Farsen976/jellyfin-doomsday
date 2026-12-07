@@ -79,7 +79,9 @@ public static class HeaderInjection
 {
     internal const string ScriptTag = "<script src=\"../Doomsday/header.js\" defer></script>";
 
-    /// <summary>Returns index.html with the header script added (once).</summary>
+    /// <summary>Returns index.html with the header script added (once). Anything else comes back unchanged:
+    /// File Transformation treats the pattern as a regex too, so web app chunks such as
+    /// session-login-index-html.*.chunk.js also reach this callback.</summary>
     /// <param name="payload">The file as File Transformation passes it.</param>
     /// <returns>The transformed file.</returns>
     public static string Transform(IndexHtml payload)
@@ -92,7 +94,7 @@ public static class HeaderInjection
         }
 
         var end = html.LastIndexOf("</body>", StringComparison.OrdinalIgnoreCase);
-        return end < 0 ? html + ScriptTag : html.Insert(end, ScriptTag);
+        return end < 0 ? html : html.Insert(end, ScriptTag);
     }
 }
 
