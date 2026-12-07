@@ -313,7 +313,9 @@ public partial class DoomsdayController : ControllerBase
     {
         using var stream = PluginAssembly.GetManifestResourceStream("integrations/header.js");
         var script = stream is null ? string.Empty : new StreamReader(stream).ReadToEnd();
-        Response.Headers.CacheControl = "public, max-age=300";
+        // The buttons change when an admin saves the settings, so browsers and proxies must check back
+        // every time (it's a small file).
+        Response.Headers.CacheControl = "no-cache";
         var buttons = System.Text.Json.JsonSerializer.Serialize(
             Integrations.HeaderButtons.For(_packs),
             new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase });
