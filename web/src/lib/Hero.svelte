@@ -158,6 +158,7 @@
     margin: 6px 0 0;
     padding: 4px 10px 3px;
     background: var(--red);
+    color: var(--on-red);
     font-family: var(--display);
     font-weight: 800;
     font-size: 15px;

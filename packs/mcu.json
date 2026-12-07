@@ -2,7 +2,9 @@
   "$schema": "./schema.json",
   "id": "mcu",
   "name": "Marvel Cinematic Universe",
+  "shortName": "MCU",
   "version": 1,
+  "theme": { "accent": "#e62429", "emblem": "mask" },
   "finale": {
     "title": "Avengers: Doomsday",
     "tmdb": 1003596,

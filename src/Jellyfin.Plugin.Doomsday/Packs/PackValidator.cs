@@ -107,8 +107,24 @@ public static partial class PackValidator
             }
         }
 
+        if (pack.Theme is { } theme)
+        {
+            if (!AccentColor().IsMatch(theme.Accent ?? string.Empty))
+            {
+                errors.Add($"theme accent '{theme.Accent}' isn't a colour like #e62429");
+            }
+
+            if (!PackTheme.Emblems.Contains(theme.Emblem ?? string.Empty))
+            {
+                errors.Add($"theme emblem '{theme.Emblem}' isn't one of {string.Join(", ", PackTheme.Emblems)}");
+            }
+        }
+
         return errors;
     }
+
+    [System.Text.RegularExpressions.GeneratedRegex("^#[0-9a-fA-F]{6}$")]
+    private static partial System.Text.RegularExpressions.Regex AccentColor();
 
     [System.Text.RegularExpressions.GeneratedRegex("^tt[0-9]{7,10}$")]
     private static partial System.Text.RegularExpressions.Regex ImdbId();

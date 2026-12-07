@@ -19,9 +19,20 @@ export interface Finale {
   Backdrop?: string;
 }
 
+export interface PackTheme {
+  /** "#rrggbb" */
+  Accent: string;
+  /** Emblem file name in web/public/emblems, e.g. "mask". */
+  Emblem: string;
+}
+
 export interface PackSummary {
   Id: string;
   Name: string;
+  ShortName: string;
+  Theme: PackTheme;
+  /** Distinct movies and shows in the pack. */
+  Titles: number;
   Routes: RouteSummary[];
   Finale?: Finale;
 }

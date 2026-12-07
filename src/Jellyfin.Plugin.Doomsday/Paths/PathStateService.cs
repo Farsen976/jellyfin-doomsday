@@ -33,7 +33,12 @@ public sealed class PathStateService
             p.Id,
             p.Name,
             p.Routes.Select(r => new RouteSummary(r.Key, r.Value.Name, r.Value.Description, r.Value.Keys.Count)).ToList(),
-            p.Finale))
+            p.Finale)
+        {
+            ShortName = p.ShortName ?? p.Name,
+            Theme = p.Theme ?? PackTheme.Default,
+            Titles = p.Nodes.Select(n => (n.Type, n.Tmdb)).Distinct().Count(),
+        })
         .ToList();
 
     /// <summary>Builds the user's state for one route, or null if the pack or route doesn't exist.</summary>

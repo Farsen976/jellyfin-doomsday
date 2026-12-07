@@ -10,6 +10,8 @@
   import Ticker from './lib/Ticker.svelte';
   import Chapter from './lib/Chapter.svelte';
   import Finale from './lib/Finale.svelte';
+  import PackEmblem from './lib/PackEmblem.svelte';
+  import { themeStyle } from './lib/theme';
   import type { NodeState, PackSummary, PathState, Session } from './lib/types';
 
   let { embedded = false }: { embedded?: boolean } = $props();
@@ -122,7 +124,7 @@
   }
 </script>
 
-<div class="app" class:embedded>
+<div class="app" class:embedded style={themeStyle(pack?.Theme)}>
   {#if phase === 'login'}
     <Login onsignedin={onSignedIn} />
   {:else if phase === 'error'}
@@ -139,7 +141,7 @@
   {:else}
     {#if !embedded}
       <nav class="brandbar">
-        <span class="brand">Doomsday</span>
+        <span class="brand"><PackEmblem emblem={pack.Theme?.Emblem} color="var(--red)" size={26} />Doomsday</span>
         {#if session?.userName}
           <button class="who" onclick={doSignOut} title="Sign out">{session.userName}</button>
         {/if}
@@ -213,6 +215,9 @@
     padding: max(16px, env(safe-area-inset-top)) max(20px, 4vw) 0;
   }
   .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
     font-family: var(--display);
     font-weight: 800;
     font-size: 22px;
