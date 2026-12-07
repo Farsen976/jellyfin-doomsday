@@ -21,4 +21,10 @@ public class PluginConfiguration : BasePluginConfiguration
 
     /// <summary>Gets or sets a value indicating whether users can request missing titles.</summary>
     public bool EnableRequests { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets the playlists and collections Doomsday has put a cover on. Each gets its cover
+    /// once, so a cover someone sets afterwards is kept.
+    /// </summary>
+    public List<Guid> CoveredItems { get; set; } = [];
 }
