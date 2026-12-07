@@ -9,13 +9,11 @@ using MediaBrowser.Model.Entities;
 namespace Jellyfin.Plugin.Doomsday.Paths;
 
 /// <summary>
-/// Matches a pack's TMDB ids against the library as a given user sees it, and reads that
-/// user's watch data. Everything is in-process: the HTTP API can't filter by a TMDB id value.
+/// Matches a pack's titles against the library as a given user sees it (see <see cref="LibraryMatcher"/>),
+/// and reads that user's watch data. Everything is in-process: the HTTP API can't filter by provider id values.
 /// </summary>
 public sealed class PathStateService
 {
-    private static readonly string TmdbKey = MetadataProvider.Tmdb.ToString();
-
     private readonly ILibraryManager _libraryManager;
     private readonly IUserDataManager _userDataManager;
     private readonly PackRegistry _packs;
@@ -155,30 +153,48 @@ public sealed class PathStateService
 
     private Dictionary<(NodeType Type, int Tmdb), BaseItem> FindOwned(User user, IReadOnlyList<PathNode> nodes)
     {
-        var ids = nodes.Select(n => n.Tmdb.ToString(System.Globalization.CultureInfo.InvariantCulture)).Distinct().ToArray();
-        var items = _libraryManager.GetItemList(new InternalItemsQuery(user)
+        var matcher = new LibraryMatcher(nodes);
+        var result = new Dictionary<(NodeType, int), BaseItem>();
+
+        // One query for everything identified by TMDB, IMDb or TVDB (the filter ORs them).
+        var identified = _libraryManager.GetItemList(new InternalItemsQuery(user)
         {
             IncludeItemTypes = [BaseItemKind.Movie, BaseItemKind.Series],
             Recursive = true,
             IsVirtualItem = false,
-            HasAnyProviderIds = new Dictionary<string, string[]> { [TmdbKey] = ids },
+            HasAnyProviderIds = matcher.ProviderIdFilter,
         });
+        AddMatches(identified);
 
-        var result = new Dictionary<(NodeType, int), BaseItem>();
-        foreach (var item in items)
+        // Titles still missing may sit in the library unidentified; look for them by title and year.
+        var wanted = nodes.Select(n => (n.Type, n.Tmdb)).Distinct().Count();
+        if (result.Count < wanted)
         {
-            if (!int.TryParse(item.GetProviderId(MetadataProvider.Tmdb), out var tmdb))
+            AddMatches(_libraryManager.GetItemList(new InternalItemsQuery(user)
             {
-                continue;
-            }
-
-            var type = item is Series ? NodeType.Tv : NodeType.Movie;
-
-            // Several copies (e.g. 4K and 1080p) can share an id; keep the first.
-            result.TryAdd((type, tmdb), item);
+                IncludeItemTypes = [BaseItemKind.Movie, BaseItemKind.Series],
+                Recursive = true,
+                IsVirtualItem = false,
+                HasTmdbId = false,
+                HasImdbId = false,
+                Years = matcher.TitleYears,
+            }));
         }
 
         return result;
+
+        void AddMatches(IEnumerable<BaseItem> items)
+        {
+            foreach (var item in items)
+            {
+                var type = item is Series ? NodeType.Tv : NodeType.Movie;
+                if (matcher.Match(type, item.ProviderIds, item.Name, item.OriginalTitle, item.ProductionYear) is int tmdb)
+                {
+                    // Several copies (e.g. 4K and 1080p) can be the same title; keep the first.
+                    result.TryAdd((type, tmdb), item);
+                }
+            }
+        }
     }
 
     private static NodeState MovieState(PathNode node, BaseItem item, Dictionary<Guid, UserItemData> data)
