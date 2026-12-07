@@ -68,6 +68,22 @@ public class PackTests
     }
 
     [Fact]
+    public void ValidatorChecksExternalIds()
+    {
+        var pack = Parse("""
+            {"id":"t","name":"T","version":1,
+             "nodes":[{"key":"m","tmdb":1,"imdb":"nm123","tvdb":9,"type":"movie","title":"M","year":2000},
+                      {"key":"s1","tmdb":5,"imdb":"tt0000005","tvdb":50,"type":"tv","seasons":[1],"title":"S","year":2000},
+                      {"key":"s2","tmdb":5,"imdb":"tt0000005","tvdb":51,"type":"tv","seasons":[2],"title":"S","year":2001}],
+             "routes":{"r":{"name":"R","keys":["m","s1","s2"]}}}
+            """, validate: false);
+        var errors = PackValidator.Validate(pack);
+        Assert.Contains(errors, e => e.Contains("invalid IMDb id 'nm123'", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Contains("'m' has a TVDB id but is not tv", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Contains("different IMDb or TVDB ids", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void ValidatorAllowsSameShowWithDistinctSeasons()
     {
         var pack = Parse("""

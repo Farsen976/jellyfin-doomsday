@@ -25,6 +25,12 @@ public sealed record PathNode
 
     public required int Tmdb { get; init; }
 
+    /// <summary>Gets the IMDb id (e.g. "tt0371746"), for libraries identified without TMDB.</summary>
+    public string? Imdb { get; init; }
+
+    /// <summary>Gets TheTVDB series id (TV only), for libraries that use the TVDB provider.</summary>
+    public int? Tvdb { get; init; }
+
     public required NodeType Type { get; init; }
 
     public IReadOnlyList<int>? Seasons { get; init; }
