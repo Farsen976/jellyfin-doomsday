@@ -103,7 +103,34 @@ public sealed class PathStateService
     /// <param name="packId">Pack id.</param>
     /// <param name="routeId">Route id.</param>
     /// <returns>Item ids in order, or null if the pack or route doesn't exist.</returns>
-    public IReadOnlyList<Guid>? GetPlayableItems(User user, string packId, string routeId)
+    public IReadOnlyList<Guid>? GetPlayableItems(User user, string packId, string routeId) =>
+        GetRouteItems(user, packId, routeId, (node, series) => GetEpisodes(user, node, series)
+            .OrderBy(e => e.ParentIndexNumber ?? 0)
+            .ThenBy(e => e.IndexNumber ?? 0));
+
+    /// <summary>
+    /// The owned items on a route in watch order, as a collection shows them: movies, and TV nodes
+    /// as their seasons (or the whole series for a node that doesn't name seasons).
+    /// </summary>
+    /// <param name="user">The Jellyfin user.</param>
+    /// <param name="packId">Pack id.</param>
+    /// <param name="routeId">Route id.</param>
+    /// <returns>Item ids in order, or null if the pack or route doesn't exist.</returns>
+    public IReadOnlyList<Guid>? GetCollectionItems(User user, string packId, string routeId) =>
+        GetRouteItems(user, packId, routeId, (node, series) => node.Seasons is null
+            ? [series]
+            : _libraryManager.GetItemList(new InternalItemsQuery(user)
+            {
+                AncestorIds = [series.Id],
+                IncludeItemTypes = [BaseItemKind.Season],
+                Recursive = true,
+                IsVirtualItem = false,
+            })
+                .OfType<Season>()
+                .Where(season => season.IndexNumber is int n && node.Seasons.Contains(n))
+                .OrderBy(season => season.IndexNumber));
+
+    private List<Guid>? GetRouteItems(User user, string packId, string routeId, Func<PathNode, Series, IEnumerable<BaseItem>> expandSeries)
     {
         var pack = _packs.Get(packId);
         if (pack is null || !pack.Routes.TryGetValue(routeId, out var route))
@@ -125,10 +152,7 @@ public sealed class PathStateService
 
             if (item is Series series)
             {
-                ids.AddRange(GetEpisodes(user, node, series)
-                    .OrderBy(e => e.ParentIndexNumber ?? 0)
-                    .ThenBy(e => e.IndexNumber ?? 0)
-                    .Select(e => e.Id));
+                ids.AddRange(expandSeries(node, series).Select(i => i.Id));
             }
             else
             {
@@ -136,7 +160,8 @@ public sealed class PathStateService
             }
         }
 
-        return ids;
+        // A title can only be in a playlist or collection once, even if a route lists it twice.
+        return ids.Distinct().ToList();
     }
 
     private List<Episode> GetEpisodes(User user, PathNode node, Series series) =>
