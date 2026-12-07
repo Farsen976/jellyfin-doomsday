@@ -53,7 +53,7 @@ Optional, for a built-in feel: with [File Transformation](https://github.com/IAm
 
 <img src="docs/media/inapp.jpg" alt="The map open inside Jellyfin, with the Doomsday button in the header" width="720">
 
-Each route can be saved from the map as a private playlist or a shared collection, and each comes with its own cover. Jellyfin's collection page lists movies first and shows below, but the playlist keeps everything in one watch order.
+Each route can be saved from the map as a private playlist or a shared collection, and each comes with its own cover. The playlist is the one to watch from: it plays in order in every Jellyfin app. The collection keeps the route's order in Jellyfin's web app, but its page lists movies before shows, and apps that sort collections by name or date (many TV apps do by default) show their own order.
 
 <img src="docs/media/covers.jpg" alt="Doomsday's route covers on Jellyfin's Collections and Playlists pages" width="720">
 

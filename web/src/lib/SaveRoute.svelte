@@ -64,7 +64,7 @@
     {:else if saved && saved.result.PlaylistId}
       {saved.result.Outcome === 'created' ? 'Saved' : 'Updated'} <a href={playlistUrl(saved.result.PlaylistId)} target="_top">{saved.result.Name}</a>
       · {saved.result.ItemCount} items.
-      {saved.kind === 'playlist' ? 'It plays in order on any Jellyfin app.' : 'It shows in this order in Collections for everyone on the server.'}
+      {saved.kind === 'playlist' ? 'It plays in order on any Jellyfin app.' : 'It’s in this order in Jellyfin’s web app for everyone on the server; some apps re-sort collections, so use the playlist to watch in order.'}
     {:else}
       Watch this route in order on your TV, phone, or any Jellyfin app.
     {/if}
