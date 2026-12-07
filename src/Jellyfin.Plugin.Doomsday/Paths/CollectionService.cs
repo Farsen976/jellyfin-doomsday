@@ -92,6 +92,13 @@ public sealed class CollectionService
             outcome = PlaylistSyncOutcome.Created;
         }
 
+        // Edit the library's cached instance; a queued refresh saves that one and would undo changes
+        // made to a copy.
+        collection = _libraryManager.GetItemById(collection.Id) as BoxSet ?? collection;
+
+        // Cover first, so the refresh below finds it in place instead of building a collage.
+        await _covers.ApplyOnceAsync(collection, packId, routeId, CoverShape.Poster, CancellationToken.None).ConfigureAwait(false);
+
         collection.DisplayOrder = KeepOrder;
         collection.LinkedChildren = items.Select(LinkedChild.Create).ToArray();
         await collection.UpdateToRepositoryAsync(ItemUpdateType.MetadataEdit, CancellationToken.None).ConfigureAwait(false);
@@ -101,8 +108,6 @@ public sealed class CollectionService
             collection.Id,
             new MetadataRefreshOptions(new DirectoryService(_fileSystem)) { ForceSave = true },
             RefreshPriority.High);
-
-        await _covers.ApplyOnceAsync(collection, packId, routeId, CoverShape.Poster, CancellationToken.None).ConfigureAwait(false);
 
         _logger.LogInformation("{Outcome} collection {Name} for {User} with {Count} items", outcome, name, user.Username, items.Count);
         return new PlaylistSyncResult(collection.Id, name, items.Count, outcome);
