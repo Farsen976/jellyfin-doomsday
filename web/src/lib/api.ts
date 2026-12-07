@@ -68,7 +68,7 @@ export async function request<T>(path: string, init: RequestInit & { token?: str
 }
 
 export const api = {
-  me: (token: string) => request<{ UserId: string; Name: string }>('/Doomsday/api/me', { token }),
+  me: (token: string) => request<{ UserId: string; Name: string; CanManageCollections?: boolean }>('/Doomsday/api/me', { token }),
   packs: (token: string) => request<PackSummary[]>('/Doomsday/api/packs', { token }),
   route: (token: string, pack: string, route: string) =>
     request<PathState>(`/Doomsday/api/packs/${encodeURIComponent(pack)}/routes/${encodeURIComponent(route)}`, { token }),
@@ -77,9 +77,14 @@ export const api = {
       token,
       method: 'POST',
     }),
+  syncCollection: (token: string, pack: string, route: string) =>
+    request<PlaylistSyncResult>(`/Doomsday/api/packs/${encodeURIComponent(pack)}/routes/${encodeURIComponent(route)}/collection`, {
+      token,
+      method: 'POST',
+    }),
 };
 
-/** Link to a playlist (or any item) in Jellyfin's web client. */
+/** Link to a playlist or collection (or any item) in Jellyfin's web client. */
 export function playlistUrl(playlistId: string): string {
   return itemUrl(playlistId);
 }
