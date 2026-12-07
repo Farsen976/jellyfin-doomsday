@@ -101,6 +101,8 @@ public class PackTests
         Assert.Equal("civil-war", DebutOf("Black Panther"));
         Assert.Equal("civil-war", DebutOf("Spider-Man"));
         Assert.Equal("guardians", DebutOf("Thanos"));
+        Assert.Equal("what-if-s2", DebutOf("Kahhori"));
+        Assert.Equal("visionquest", DebutOf("Jocasta"));
         Assert.Contains(mcu.Finale!.Introduces!, c => c.Name == "Doctor Doom");
     }
 

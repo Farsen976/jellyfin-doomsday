@@ -104,11 +104,14 @@
       "introduces": [{ "name": "Ouroboros", "actor": "Ke Huy Quan" }] },
     { "key": "the-marvels", "tmdb": 609681, "type": "movie", "title": "The Marvels", "year": 2023, "group": "Phase Five",
       "introduces": [{ "name": "Dar-Benn", "actor": "Zawe Ashton" }] },
+    { "key": "what-if-s2", "tmdb": 91363, "type": "tv", "seasons": [2], "title": "What If...? (Season 2)", "year": 2023, "group": "Phase Five",
+      "introduces": [{ "name": "Kahhori", "actor": "Devery Jacobs" }] },
     { "key": "echo", "tmdb": 122226, "type": "tv", "seasons": [1], "title": "Echo", "year": 2024, "group": "Phase Five" },
     { "key": "deadpool-wolverine", "tmdb": 533535, "type": "movie", "title": "Deadpool & Wolverine", "year": 2024, "group": "Phase Five",
       "introduces": [{ "name": "Deadpool", "actor": "Ryan Reynolds" }, { "name": "Wolverine", "actor": "Hugh Jackman" }, { "name": "Cassandra Nova", "actor": "Emma Corrin" }] },
     { "key": "agatha", "tmdb": 138501, "type": "tv", "seasons": [1], "title": "Agatha All Along", "year": 2024, "group": "Phase Five",
       "introduces": [{ "name": "Rio Vidal", "actor": "Aubrey Plaza" }, { "name": "Teen", "actor": "Joe Locke" }] },
+    { "key": "what-if-s3", "tmdb": 91363, "type": "tv", "seasons": [3], "title": "What If...? (Season 3)", "year": 2024, "group": "Phase Five" },
     { "key": "brave-new-world", "tmdb": 822119, "type": "movie", "title": "Captain America: Brave New World", "year": 2025, "group": "Phase Five",
       "introduces": [{ "name": "Red Hulk", "actor": "Harrison Ford" }] },
     { "key": "daredevil-born-again-s1", "tmdb": 202555, "type": "tv", "seasons": [1], "title": "Daredevil: Born Again (Season 1)", "year": 2025, "group": "Phase Five" },
@@ -119,9 +122,15 @@
 
     { "key": "fantastic-four", "tmdb": 617126, "type": "movie", "title": "The Fantastic Four: First Steps", "year": 2025, "group": "Phase Six",
       "introduces": [{ "name": "Mister Fantastic", "actor": "Pedro Pascal" }, { "name": "Invisible Woman", "actor": "Vanessa Kirby" }, { "name": "Human Torch", "actor": "Joseph Quinn" }, { "name": "The Thing", "actor": "Ebon Moss-Bachrach" }, { "name": "Silver Surfer", "actor": "Julia Garner" }, { "name": "Galactus", "actor": "Ralph Ineson" }] },
+    { "key": "eyes-of-wakanda", "tmdb": 241388, "type": "tv", "seasons": [1], "title": "Eyes of Wakanda", "year": 2025, "group": "Phase Six" },
+    { "key": "marvel-zombies", "tmdb": 138505, "type": "tv", "seasons": [1], "title": "Marvel Zombies", "year": 2025, "group": "Phase Six" },
     { "key": "wonder-man", "tmdb": 198178, "type": "tv", "seasons": [1], "title": "Wonder Man", "year": 2026, "group": "Phase Six",
       "introduces": [{ "name": "Wonder Man", "actor": "Yahya Abdul-Mateen II" }] },
-    { "key": "brand-new-day", "tmdb": 969681, "type": "movie", "title": "Spider-Man: Brand New Day", "year": 2026, "group": "Phase Six" }
+    { "key": "daredevil-born-again-s2", "tmdb": 202555, "type": "tv", "seasons": [2], "title": "Daredevil: Born Again (Season 2)", "year": 2026, "group": "Phase Six" },
+    { "key": "punisher-one-last-kill", "tmdb": 1439930, "type": "movie", "title": "The Punisher: One Last Kill", "year": 2026, "group": "Phase Six" },
+    { "key": "brand-new-day", "tmdb": 969681, "type": "movie", "title": "Spider-Man: Brand New Day", "year": 2026, "group": "Phase Six" },
+    { "key": "visionquest", "tmdb": 213375, "type": "tv", "seasons": [1], "title": "VisionQuest", "year": 2026, "group": "Phase Six",
+      "introduces": [{ "name": "Jocasta", "actor": "T'Nia Miller" }, { "name": "Paladin", "actor": "Todd Stashwick" }] }
   ],
   "routes": {
     "release": {
@@ -135,25 +144,26 @@
         "wandavision", "falcon-winter-soldier", "loki-s1", "black-widow", "what-if-s1", "shang-chi", "eternals",
         "hawkeye", "no-way-home", "moon-knight", "multiverse-of-madness", "ms-marvel", "love-and-thunder",
         "she-hulk", "werewolf-by-night", "wakanda-forever", "guardians-holiday-special",
-        "quantumania", "guardians-3", "secret-invasion", "loki-s2", "the-marvels", "echo", "deadpool-wolverine",
-        "agatha", "brave-new-world", "daredevil-born-again-s1", "thunderbolts", "ironheart",
-        "fantastic-four", "wonder-man", "brand-new-day"
+        "quantumania", "guardians-3", "secret-invasion", "loki-s2", "the-marvels", "what-if-s2", "echo",
+        "deadpool-wolverine", "agatha", "what-if-s3", "brave-new-world", "daredevil-born-again-s1", "thunderbolts",
+        "ironheart", "fantastic-four", "eyes-of-wakanda", "marvel-zombies", "wonder-man", "daredevil-born-again-s2",
+        "punisher-one-last-kill", "brand-new-day", "visionquest"
       ]
     },
     "chronological": {
       "name": "Chronological",
       "description": "Story order, following Disney+'s timeline order where it gives one.",
       "keys": [
-        "captain-america-first-avenger", "captain-marvel", "iron-man", "iron-man-2", "incredible-hulk", "thor",
+        "eyes-of-wakanda", "captain-america-first-avenger", "captain-marvel", "iron-man", "iron-man-2", "incredible-hulk", "thor",
         "avengers", "thor-dark-world", "iron-man-3", "winter-soldier", "guardians", "guardians-2",
         "age-of-ultron", "ant-man", "civil-war", "black-widow", "black-panther", "spider-man-homecoming",
         "doctor-strange", "thor-ragnarok", "ant-man-wasp", "infinity-war", "endgame",
-        "loki-s1", "what-if-s1", "wandavision", "falcon-winter-soldier", "shang-chi", "eternals",
+        "loki-s1", "what-if-s1", "what-if-s2", "what-if-s3", "marvel-zombies", "wandavision", "falcon-winter-soldier", "shang-chi", "eternals",
         "far-from-home", "no-way-home", "multiverse-of-madness", "hawkeye", "moon-knight", "wakanda-forever",
         "echo", "she-hulk", "ms-marvel", "love-and-thunder", "werewolf-by-night", "guardians-holiday-special",
         "quantumania", "guardians-3", "secret-invasion", "the-marvels", "loki-s2", "deadpool-wolverine",
         "agatha", "brave-new-world", "daredevil-born-again-s1", "thunderbolts", "ironheart", "wonder-man",
-        "brand-new-day", "fantastic-four"
+        "punisher-one-last-kill", "daredevil-born-again-s2", "brand-new-day", "visionquest", "fantastic-four"
       ]
     },
     "essentials": {
