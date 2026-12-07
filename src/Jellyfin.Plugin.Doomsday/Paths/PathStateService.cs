@@ -41,6 +41,12 @@ public sealed class PathStateService
         })
         .ToList();
 
+    /// <summary>Counts, per pack, how many of its titles the user has in the library (for the franchise picker).</summary>
+    /// <param name="user">The Jellyfin user; library access and parental controls apply.</param>
+    /// <returns>Owned title counts by pack id.</returns>
+    public IReadOnlyDictionary<string, int> CountOwned(User user) =>
+        _packs.All.ToDictionary(p => p.Id, p => FindOwned(user, p.Nodes).Count, StringComparer.Ordinal);
+
     /// <summary>Builds the user's state for one route, or null if the pack or route doesn't exist.</summary>
     /// <param name="user">The Jellyfin user; library access and parental controls apply.</param>
     /// <param name="packId">Pack id.</param>
