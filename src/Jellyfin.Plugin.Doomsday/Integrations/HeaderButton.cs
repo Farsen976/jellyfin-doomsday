@@ -1,3 +1,5 @@
+using Jellyfin.Plugin.Doomsday.Packs;
+using Jellyfin.Plugin.Doomsday.Paths;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
@@ -46,7 +48,7 @@ public sealed class HeaderButtonRegistration : IHostedService
                 return;
             }
 
-            if (Plugin.Instance?.Configuration.ShowInJellyfinHeader ?? true)
+            if (HeaderButtons.Any())
             {
                 OptionalPlugins.InvokeWithJson(api, "RegisterTransformation", new
                 {
@@ -73,6 +75,50 @@ public sealed class HeaderButtonRegistration : IHostedService
         }
     }
 }
+
+/// <summary>The buttons header.js draws: the main Doomsday button and any per-franchise ones.</summary>
+public static class HeaderButtons
+{
+    /// <summary>Gets whether any header button is switched on.</summary>
+    /// <returns>True if the script should be injected.</returns>
+    public static bool Any()
+    {
+        var config = Plugin.Instance?.Configuration;
+        return config is null || config.ShowInJellyfinHeader || config.HeaderPacks.Any(PathStateService.IsVisible);
+    }
+
+    /// <summary>Lists the buttons to draw, main button first.</summary>
+    /// <param name="packs">Installed packs.</param>
+    /// <returns>Buttons, as header.js expects them.</returns>
+    public static IReadOnlyList<HeaderButton> For(PackRegistry packs)
+    {
+        ArgumentNullException.ThrowIfNull(packs);
+        var config = Plugin.Instance?.Configuration;
+        var buttons = new List<HeaderButton>();
+        if (config?.ShowInJellyfinHeader ?? true)
+        {
+            buttons.Add(new HeaderButton(null, "Doomsday", "#5ce39a", "mask"));
+        }
+
+        foreach (var pack in packs.All)
+        {
+            if ((config?.HeaderPacks.Contains(pack.Id, StringComparer.OrdinalIgnoreCase) ?? false) && PathStateService.IsVisible(pack.Id))
+            {
+                var theme = pack.Theme ?? PackTheme.Default;
+                buttons.Add(new HeaderButton(pack.Id, pack.ShortName ?? pack.Name, theme.Accent, theme.Emblem));
+            }
+        }
+
+        return buttons;
+    }
+}
+
+/// <summary>One header button.</summary>
+/// <param name="Pack">Pack id it opens, or null for the main button (opens your franchises).</param>
+/// <param name="Label">Text on the button.</param>
+/// <param name="Accent">Colour, "#rrggbb".</param>
+/// <param name="Emblem">Emblem file name.</param>
+public sealed record HeaderButton(string? Pack, string Label, string Accent, string Emblem);
 
 /// <summary>The File Transformation callback: adds our script to the web app's index.html.</summary>
 public static class HeaderInjection
