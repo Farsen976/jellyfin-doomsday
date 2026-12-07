@@ -35,9 +35,11 @@ public class DoomsdayController : ControllerBase
     private readonly CollectionService _collections;
     private readonly ArtworkCache _artwork;
     private readonly PackRegistry _packs;
+    private readonly PackChoices _choices;
 
-    public DoomsdayController(IUserManager userManager, PathStateService paths, PlaylistService playlists, CollectionService collections, ArtworkCache artwork, PackRegistry packs)
+    public DoomsdayController(IUserManager userManager, PathStateService paths, PlaylistService playlists, CollectionService collections, ArtworkCache artwork, PackRegistry packs, PackChoices choices)
     {
+        _choices = choices;
         _userManager = userManager;
         _paths = paths;
         _playlists = playlists;
@@ -240,6 +242,57 @@ public class DoomsdayController : ControllerBase
             || user.HasPermission(PermissionKind.EnableCollectionManagement);
         return new MeResponse(userId.Value, user.Username, canManageCollections);
     }
+
+    /// <summary>The franchises the signed-in user chose to see, and how much of each they own.</summary>
+    /// <returns>Their choice (null if they haven't chosen) and owned counts per pack.</returns>
+    [HttpGet("api/me/franchises")]
+    [Authorize]
+    [Produces(MediaTypeNames.Application.Json)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public ActionResult<FranchiseChoice> GetFranchises()
+    {
+        var user = CurrentUser();
+        if (user is null)
+        {
+            return Unauthorized();
+        }
+
+        var known = _paths.ListPacks().Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
+        var chosen = _choices.Get(user.Id)?.Where(known.Contains).ToList();
+        return new FranchiseChoice(chosen is { Count: > 0 } ? chosen : null, _paths.CountOwned(user));
+    }
+
+    /// <summary>Saves which franchises the signed-in user wants to see.</summary>
+    /// <param name="request">Pack ids, at least one.</param>
+    /// <returns>No content.</returns>
+    [HttpPut("api/me/franchises")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public IActionResult SetFranchises([FromBody] FranchiseChoiceRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var user = CurrentUser();
+        if (user is null)
+        {
+            return Unauthorized();
+        }
+
+        var known = _paths.ListPacks().Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
+        var packs = (request.Packs ?? []).Where(known.Contains).ToList();
+        if (packs.Count == 0)
+        {
+            return BadRequest("Choose at least one franchise.");
+        }
+
+        _choices.Set(user.Id, packs);
+        return NoContent();
+    }
+
+    private Jellyfin.Database.Implementations.Entities.User? CurrentUser() =>
+        User.GetJellyfinUserId() is { } id ? _userManager.GetUserById(id) : null;
 
     /// <summary>Serves the web app. Unknown paths fall back to index.html for client-side routing.</summary>
     /// <summary>The script that adds the Doomsday button to Jellyfin's header (see HeaderButtonRegistration).</summary>

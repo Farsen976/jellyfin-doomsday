@@ -86,3 +86,10 @@ export interface Session {
   userName?: string;
   source: 'jellyfin-app' | 'web-client' | 'saved' | 'quick-connect' | 'password';
 }
+
+export interface FranchiseChoice {
+  /** Pack ids the user chose; absent until they choose. */
+  Chosen?: string[] | null;
+  /** Owned title counts by pack id. */
+  Owned: Record<string, number>;
+}

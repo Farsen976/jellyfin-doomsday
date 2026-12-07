@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
   import { api, HttpError } from './lib/api';
   import { restoreSession, saveSession, signOut } from './lib/auth';
   import Login from './lib/Login.svelte';
@@ -11,23 +11,38 @@
   import Chapter from './lib/Chapter.svelte';
   import Finale from './lib/Finale.svelte';
   import PackEmblem from './lib/PackEmblem.svelte';
+  import FranchisePicker from './lib/FranchisePicker.svelte';
+  import FranchiseBar from './lib/FranchiseBar.svelte';
   import { themeStyle } from './lib/theme';
   import type { NodeState, PackSummary, PathState, Session } from './lib/types';
 
   let { embedded = false }: { embedded?: boolean } = $props();
 
   const ROUTE_KEY = 'doomsday_route';
+  const PACK_KEY = 'doomsday_pack';
+  const TIP_KEY = 'doomsday_franchise_tip';
+  /** Fired by the header buttons when the app is already open (see Integrations/header.js). */
+  const PACK_EVENT = 'doomsday:pack';
 
   let session = $state<Session | null>(null);
-  let phase = $state<'loading' | 'login' | 'ready' | 'error'>('loading');
+  let phase = $state<'loading' | 'login' | 'pick' | 'ready' | 'error'>('loading');
+  let chosen = $state<string[]>([]);
+  let owned = $state<Record<string, number>>({});
+  let editing = $state(false);
+  let tip = $state(false);
   let error = $state<string | null>(null);
   let packs = $state<PackSummary[]>([]);
-  let packId = $state('mcu');
+  let packId = $state(stored(PACK_KEY) ?? 'mcu');
   let routeId = $state(readRoute());
   let path = $state<PathState | null>(null);
   let selected = $state<NodeState | null>(null);
 
   const pack = $derived(packs.find((p) => p.Id === packId) ?? packs[0]);
+  // The chosen franchises, plus the open one if a header link opened one that isn't chosen.
+  const shown = $derived.by(() => {
+    const ids = chosen.includes(packId) ? chosen : [...chosen, packId];
+    return ids.map((id) => packs.find((p) => p.Id === id)).filter((p): p is PackSummary => !!p);
+  });
   const nextUp = $derived(path?.Nodes.find((n) => n.Key === path?.NextUpKey));
   // Contiguous runs of the same group (phase) become chapters, in route order.
   const chapters = $derived.by(() => {
@@ -48,14 +63,39 @@
   });
 
   function readRoute(): string {
+    return stored(ROUTE_KEY) ?? 'release';
+  }
+
+  function stored(key: string): string | null {
     try {
-      return localStorage.getItem(ROUTE_KEY) ?? 'release';
+      return localStorage.getItem(key);
     } catch {
-      return 'release';
+      return null;
     }
   }
 
+  function store(key: string, value: string) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      /* ignore */
+    }
+  }
+
+  // A pack asked for by the page address (?pack=starwars), e.g. from a header button.
+  function requestedPack(): string | null {
+    return new URLSearchParams(location.search).get('pack');
+  }
+
+  function onPackEvent(e: Event) {
+    const id = (e as CustomEvent<string>).detail;
+    if (phase === 'ready' && packs.some((p) => p.Id === id) && id !== packId) void openPack(id);
+  }
+
+  onDestroy(() => window.removeEventListener(PACK_EVENT, onPackEvent));
+
   onMount(async () => {
+    window.addEventListener(PACK_EVENT, onPackEvent);
     try {
       session = await restoreSession();
       if (!session) {
@@ -76,13 +116,56 @@
 
   async function loadPacks() {
     phase = 'loading';
-    packs = await api.packs(session!.token);
+    const token = session!.token;
+    const [all, choice] = await Promise.all([api.packs(token), api.franchises(token)]);
+    packs = all;
     if (!packs.length) throw new Error('No path packs are installed.');
-    if (!packs.some((p) => p.Id === packId)) packId = packs[0].Id;
-    const p = packs.find((x) => x.Id === packId)!;
+    owned = choice.Owned ?? {};
+    if (choice.Chosen?.length) {
+      chosen = choice.Chosen;
+    } else if (packs.length === 1) {
+      chosen = [packs[0].Id];
+    } else if (stored(ROUTE_KEY) !== null) {
+      // Someone who used Doomsday before franchises existed keeps the MCU, and gets a tip instead
+      // of the picker.
+      chosen = [packs.some((p) => p.Id === 'mcu') ? 'mcu' : packs[0].Id];
+      api.setFranchises(token, chosen).catch(() => {});
+    } else {
+      phase = 'pick';
+      return;
+    }
+
+    tip = packs.length > chosen.length && stored(TIP_KEY) === null;
+    const want = requestedPack() ?? stored(PACK_KEY);
+    const start = want && packs.some((p) => p.Id === want) && (chosen.includes(want) || want === requestedPack()) ? want : chosen[0];
+    await openPack(start);
+    phase = 'ready';
+  }
+
+  async function openPack(id: string) {
+    packId = id;
+    selected = null;
+    store(PACK_KEY, id);
+    const p = packs.find((x) => x.Id === id)!;
     if (!p.Routes.some((r) => r.Id === routeId)) routeId = p.Routes[0].Id;
     await loadRoute();
+  }
+
+  async function saveChoice(ids: string[]) {
+    await api.setFranchises(session!.token, ids);
+    chosen = ids;
+    editing = false;
+    dismissTip();
+    if (phase === 'pick' || !ids.includes(packId)) {
+      phase = 'loading';
+      await openPack(ids[0]);
+    }
     phase = 'ready';
+  }
+
+  function dismissTip() {
+    tip = false;
+    store(TIP_KEY, '1');
   }
 
   async function loadRoute() {
@@ -97,11 +180,7 @@
   async function pickRoute(id: string) {
     routeId = id;
     selected = null;
-    try {
-      localStorage.setItem(ROUTE_KEY, id);
-    } catch {
-      /* ignore */
-    }
+    store(ROUTE_KEY, id);
     await loadRoute();
   }
 
@@ -134,6 +213,14 @@
       <p>{error}</p>
       <button class="btn" onclick={() => location.reload()}>Try again</button>
     </section>
+  {:else if phase === 'pick' || editing}
+    <FranchisePicker
+      {packs}
+      {owned}
+      chosen={editing ? chosen : null}
+      onsave={saveChoice}
+      oncancel={editing ? () => (editing = false) : undefined}
+    />
   {:else if phase === 'loading' || !path || !pack}
     <section class="message" aria-busy="true">
       <p class="loading">Loading your path</p>
@@ -151,6 +238,16 @@
     <Hero packName={pack.Name} {path} {nextUp} {heroes} onopen={(n) => (selected = n)} />
 
     <div class="page">
+      {#if packs.length > 1}
+        <FranchiseBar packs={shown} current={packId} onpick={(id) => openPack(id)} onedit={() => (editing = true)} />
+      {/if}
+      {#if tip}
+        <div class="tip" role="status">
+          <span><strong>New:</strong> {packs.filter((p) => !chosen.includes(p.Id)).map((p) => p.ShortName).join(', ')}.</span>
+          <button class="btn" onclick={() => { dismissTip(); editing = true; }}>Choose franchises</button>
+          <button class="close" aria-label="Dismiss" onclick={dismissTip}>×</button>
+        </div>
+      {/if}
       {#if path.Finale}
         <Ticker finale={path.Finale} />
       {/if}
@@ -316,6 +413,32 @@
     .r-count {
       display: none;
     }
+  }
+  .tip {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    padding: 12px 14px 12px 16px;
+    border: 1px solid var(--line-strong);
+    border-left: 3px solid var(--red);
+    border-radius: var(--radius);
+    background: var(--ink-2);
+  }
+  .tip span {
+    flex: 1 1 240px;
+    color: var(--muted);
+  }
+  .tip strong {
+    color: var(--fg);
+  }
+  .tip .close {
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
   }
   .board {
     position: relative;

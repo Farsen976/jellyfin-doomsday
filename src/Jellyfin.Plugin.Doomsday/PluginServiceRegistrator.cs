@@ -14,6 +14,7 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
     {
         serviceCollection.AddSingleton<PackRegistry>();
         serviceCollection.AddSingleton<PathStateService>();
+        serviceCollection.AddSingleton<PackChoices>();
         serviceCollection.AddSingleton<Covers.RouteCovers>();
         serviceCollection.AddSingleton<PlaylistService>();
         serviceCollection.AddSingleton<CollectionService>();
