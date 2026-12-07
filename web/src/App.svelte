@@ -132,6 +132,7 @@
     packs = all;
     if (!packs.length) throw new Error('No path packs are installed.');
     owned = choice.Owned ?? {};
+    let migrated = false;
     if (choice.Chosen?.length) {
       chosen = choice.Chosen;
     } else if (packs.length === 1) {
@@ -140,13 +141,16 @@
       // Someone who used Doomsday before franchises existed keeps the MCU, and gets a tip instead
       // of the picker.
       chosen = [packs.some((p) => p.Id === 'mcu') ? 'mcu' : packs[0].Id];
+      migrated = true;
       api.setFranchises(token, chosen).catch(() => {});
     } else {
       phase = 'pick';
       return;
     }
 
-    tip = packs.length > chosen.length && stored(TIP_KEY) === null;
+    // Only people moved over from 1.x get the tip; anyone who used the picker has already seen
+    // every franchise.
+    tip = migrated && packs.length > chosen.length && stored(TIP_KEY) === null;
     const asked = requestedPack();
     const last = stored(PACK_KEY);
     const start = [asked, last].find((id) => id && packs.some((p) => p.Id === id) && (id === asked || chosen.includes(id))) ?? chosen[0];
