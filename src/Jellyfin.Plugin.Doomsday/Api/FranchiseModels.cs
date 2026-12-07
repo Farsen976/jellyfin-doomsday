@@ -8,3 +8,9 @@ public sealed record FranchiseChoice(IReadOnlyList<string>? Chosen, IReadOnlyDic
 /// <summary>A new franchise choice.</summary>
 /// <param name="Packs">Pack ids to show, at least one.</param>
 public sealed record FranchiseChoiceRequest(IReadOnlyList<string> Packs);
+
+/// <summary>A franchise as the settings page lists it.</summary>
+/// <param name="Id">Pack id.</param>
+/// <param name="Name">Full name.</param>
+/// <param name="ShortName">Short label.</param>
+public sealed record AdminPack(string Id, string Name, string ShortName);

@@ -16,11 +16,13 @@
   import { themeStyle } from './lib/theme';
   import type { NodeState, PackSummary, PathState, Session } from './lib/types';
 
-  let { embedded = false }: { embedded?: boolean } = $props();
+  let { embedded = false, pack: initialPack }: { embedded?: boolean; pack?: string } = $props();
 
   const ROUTE_KEY = 'doomsday_route';
   const PACK_KEY = 'doomsday_pack';
   const TIP_KEY = 'doomsday_franchise_tip';
+  /** Set by a header button just before it opens the app; read once. */
+  const OPEN_KEY = 'doomsday_open';
   /** Fired by the header buttons when the app is already open (see Integrations/header.js). */
   const PACK_EVENT = 'doomsday:pack';
 
@@ -82,9 +84,18 @@
     }
   }
 
-  // A pack asked for by the page address (?pack=starwars), e.g. from a header button.
+  // A franchise someone asked for: a menu link (mount option), the address (?pack=starwars), or a
+  // header button (a one-time note in localStorage).
   function requestedPack(): string | null {
-    return new URLSearchParams(location.search).get('pack');
+    const open = stored(OPEN_KEY);
+    if (open !== null) {
+      try {
+        localStorage.removeItem(OPEN_KEY);
+      } catch {
+        /* ignore */
+      }
+    }
+    return initialPack ?? new URLSearchParams(location.search).get('pack') ?? open;
   }
 
   function onPackEvent(e: Event) {
@@ -136,8 +147,9 @@
     }
 
     tip = packs.length > chosen.length && stored(TIP_KEY) === null;
-    const want = requestedPack() ?? stored(PACK_KEY);
-    const start = want && packs.some((p) => p.Id === want) && (chosen.includes(want) || want === requestedPack()) ? want : chosen[0];
+    const asked = requestedPack();
+    const last = stored(PACK_KEY);
+    const start = [asked, last].find((id) => id && packs.some((p) => p.Id === id) && (id === asked || chosen.includes(id))) ?? chosen[0];
     await openPack(start);
     phase = 'ready';
   }

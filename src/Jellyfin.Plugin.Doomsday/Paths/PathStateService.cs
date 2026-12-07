@@ -29,6 +29,7 @@ public sealed class PathStateService
     /// <summary>Lists packs and their routes.</summary>
     /// <returns>Pack summaries.</returns>
     public IReadOnlyList<PackSummary> ListPacks() => _packs.All
+        .Where(p => IsVisible(p.Id))
         .Select(p => new PackSummary(
             p.Id,
             p.Name,
@@ -41,11 +42,17 @@ public sealed class PathStateService
         })
         .ToList();
 
+    /// <summary>Whether a pack is shown on this server (admins can hide franchises).</summary>
+    /// <param name="packId">Pack id.</param>
+    /// <returns>False if an admin hid it.</returns>
+    public static bool IsVisible(string packId) =>
+        !(Plugin.Instance?.Configuration.HiddenPacks.Contains(packId, StringComparer.OrdinalIgnoreCase) ?? false);
+
     /// <summary>Counts, per pack, how many of its titles the user has in the library (for the franchise picker).</summary>
     /// <param name="user">The Jellyfin user; library access and parental controls apply.</param>
     /// <returns>Owned title counts by pack id.</returns>
     public IReadOnlyDictionary<string, int> CountOwned(User user) =>
-        _packs.All.ToDictionary(p => p.Id, p => FindOwned(user, p.Nodes).Count, StringComparer.Ordinal);
+        _packs.All.Where(p => IsVisible(p.Id)).ToDictionary(p => p.Id, p => FindOwned(user, p.Nodes).Count, StringComparer.Ordinal);
 
     /// <summary>Builds the user's state for one route, or null if the pack or route doesn't exist.</summary>
     /// <param name="user">The Jellyfin user; library access and parental controls apply.</param>
@@ -55,7 +62,7 @@ public sealed class PathStateService
     public PathState? GetState(User user, string packId, string routeId)
     {
         var pack = _packs.Get(packId);
-        if (pack is null || !pack.Routes.TryGetValue(routeId, out var route))
+        if (pack is null || !IsVisible(pack.Id) || !pack.Routes.TryGetValue(routeId, out var route))
         {
             return null;
         }
@@ -144,7 +151,7 @@ public sealed class PathStateService
     private List<Guid>? GetRouteItems(User user, string packId, string routeId, Func<PathNode, Series, IEnumerable<BaseItem>> expandSeries)
     {
         var pack = _packs.Get(packId);
-        if (pack is null || !pack.Routes.TryGetValue(routeId, out var route))
+        if (pack is null || !IsVisible(pack.Id) || !pack.Routes.TryGetValue(routeId, out var route))
         {
             return null;
         }

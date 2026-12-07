@@ -19,7 +19,7 @@ namespace Jellyfin.Plugin.Doomsday.Api;
 /// </summary>
 [ApiController]
 [Route("Doomsday")]
-public class DoomsdayController : ControllerBase
+public partial class DoomsdayController : ControllerBase
 {
     private const string WebPrefix = "web/";
     private static readonly Assembly PluginAssembly = typeof(DoomsdayController).Assembly;
@@ -243,6 +243,15 @@ public class DoomsdayController : ControllerBase
         return new MeResponse(userId.Value, user.Username, canManageCollections);
     }
 
+    /// <summary>Every installed franchise, hidden ones included, for the plugin settings page.</summary>
+    /// <returns>Pack ids and names.</returns>
+    [HttpGet("api/admin/packs")]
+    [Authorize(Policy = Policies.RequiresElevation)]
+    [Produces(MediaTypeNames.Application.Json)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public ActionResult<IReadOnlyList<AdminPack>> GetAllPacks() =>
+        Ok(_packs.All.Select(p => new AdminPack(p.Id, p.Name, p.ShortName ?? p.Name)).ToList());
+
     /// <summary>The franchises the signed-in user chose to see, and how much of each they own.</summary>
     /// <returns>Their choice (null if they haven't chosen) and owned counts per pack.</returns>
     [HttpGet("api/me/franchises")]
@@ -305,8 +314,13 @@ public class DoomsdayController : ControllerBase
         using var stream = PluginAssembly.GetManifestResourceStream("integrations/header.js");
         var script = stream is null ? string.Empty : new StreamReader(stream).ReadToEnd();
         Response.Headers.CacheControl = "public, max-age=300";
+        var buttons = System.Text.Json.JsonSerializer.Serialize(
+            Integrations.HeaderButtons.For(_packs),
+            new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase });
         return Content(
-            script.Replace("__IN_APP__", Integrations.PluginPagesRegistration.Registered ? "true" : "false", StringComparison.Ordinal),
+            script
+                .Replace("__IN_APP__", Integrations.PluginPagesRegistration.Registered ? "true" : "false", StringComparison.Ordinal)
+                .Replace("__BUTTONS__", buttons.Replace("</", "<\\/", StringComparison.Ordinal), StringComparison.Ordinal),
             "text/javascript");
     }
 
@@ -319,8 +333,10 @@ public class DoomsdayController : ControllerBase
     [HttpGet("embed")]
     [AllowAnonymous]
     [ApiExplorerSettings(IgnoreApi = true)]
-    public ContentResult GetEmbed()
+    public ContentResult GetEmbed([FromQuery] string? pack)
     {
+        // Menu links for one franchise pass ?pack=; only a plain pack id gets through to the script.
+        var packOption = pack is not null && PackId().IsMatch(pack) ? $", pack: '{pack}'" : string.Empty;
         using var stream = PluginAssembly.GetManifestResourceStream(WebPrefix + "index.html");
         var shell = stream is null ? string.Empty : new StreamReader(stream).ReadToEnd();
         var script = AssetRefs(shell, "src").FirstOrDefault(s => s.EndsWith(".js", StringComparison.Ordinal)) ?? string.Empty;
@@ -335,7 +351,7 @@ public class DoomsdayController : ControllerBase
               var host = document.getElementById('{{hostId}}');
               var url = function (p) { return ApiClient.getUrl('Doomsday/' + p); };
               {{string.Join('\n', styles.Select(s => $"if (!document.querySelector('link[data-doomsday=\"{s}\"]')) {{ var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = url('{s}'); l.dataset.doomsday = '{s}'; document.head.appendChild(l); }}"))}}
-              var mount = function () { window.Doomsday.mount(host, { embedded: true }); };
+              var mount = function () { window.Doomsday.mount(host, { embedded: true{{packOption}} }); };
               if (window.Doomsday) { mount(); } else { import(url('{{script}}')).then(mount); }
             })();
             </script>
@@ -343,6 +359,9 @@ public class DoomsdayController : ControllerBase
         Response.Headers.CacheControl = "no-cache";
         return Content(html, MediaTypeNames.Text.Html);
     }
+
+    [System.Text.RegularExpressions.GeneratedRegex("^[a-z0-9-]{1,40}$")]
+    private static partial System.Text.RegularExpressions.Regex PackId();
 
     private static IEnumerable<string> AssetRefs(string html, string attribute) =>
         System.Text.RegularExpressions.Regex
