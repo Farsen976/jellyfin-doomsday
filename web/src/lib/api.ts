@@ -1,4 +1,4 @@
-import type { PackSummary, PathState, PlaylistSyncResult } from './types';
+import type { FranchiseChoice, PackSummary, PathState, PlaylistSyncResult } from './types';
 
 // The app is served at <jellyfin>/Doomsday/. Everything before /Doomsday is the server's base URL
 // (which may include a reverse-proxy prefix like /jellyfin). In `vite dev` it's the dev origin.
@@ -70,6 +70,9 @@ export async function request<T>(path: string, init: RequestInit & { token?: str
 export const api = {
   me: (token: string) => request<{ UserId: string; Name: string; CanManageCollections?: boolean }>('/Doomsday/api/me', { token }),
   packs: (token: string) => request<PackSummary[]>('/Doomsday/api/packs', { token }),
+  franchises: (token: string) => request<FranchiseChoice>('/Doomsday/api/me/franchises', { token }),
+  setFranchises: (token: string, packs: string[]) =>
+    request<void>('/Doomsday/api/me/franchises', { token, method: 'PUT', body: JSON.stringify({ Packs: packs }) }),
   route: (token: string, pack: string, route: string) =>
     request<PathState>(`/Doomsday/api/packs/${encodeURIComponent(pack)}/routes/${encodeURIComponent(route)}`, { token }),
   syncPlaylist: (token: string, pack: string, route: string) =>
