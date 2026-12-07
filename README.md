@@ -20,6 +20,7 @@
 - **Your real progress:** watched titles light up from your Jellyfin history on any client. Titles you don't own show as locked, grayscale posters. Titles are found by TMDB, IMDb or TVDB id, or by title and year, so localized libraries work too.
 - **Characters you've met:** each phase introduces its heroes (122 hand-curated debuts), in colour once you've seen them.
 - **One-click playlists:** save a route as a native Jellyfin playlist, with its own cover, that plays in order on your TV, phone, or any app.
+- **Ordered collections:** save a route as a Jellyfin collection that keeps the route's order instead of sorting by date, for everyone on your server (needs collection management rights).
 - **A countdown** to Dec 18, 2026, and Doctor Doom waiting at the end of the road.
 
 <table>
@@ -51,6 +52,10 @@ Open `https://<your-jellyfin>/Doomsday/`. You're signed in automatically if you 
 Optional, for a built-in feel: with [File Transformation](https://github.com/IAmParadox27/jellyfin-plugin-file-transformation) installed, a **Doomsday** button appears in Jellyfin's header; add [Plugin Pages](https://github.com/IAmParadox27/jellyfin-plugin-pages) too and the map opens inside Jellyfin, with a side-menu entry.
 
 <img src="docs/media/inapp.jpg" alt="The map open inside Jellyfin, with the Doomsday button in the header" width="720">
+
+Each route can be saved from the map as a private playlist or a shared collection, and each comes with its own cover. Jellyfin's collection page lists movies first and shows below, but the playlist keeps everything in one watch order.
+
+<img src="docs/media/covers.jpg" alt="Doomsday's route covers on Jellyfin's Collections and Playlists pages" width="720">
 
 ## Develop
 
