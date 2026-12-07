@@ -18,7 +18,7 @@
 
 - **Three routes:** release order, chronological, or *Road to Doomsday* (the 20 essentials).
 - **Your real progress:** watched titles light up from your Jellyfin history on any client. Titles you don't own show as locked, grayscale posters.
-- **Characters you've met:** each phase introduces its heroes (119 hand-curated debuts), in colour once you've seen them.
+- **Characters you've met:** each phase introduces its heroes (122 hand-curated debuts), in colour once you've seen them.
 - **One-click playlists:** save a route as a native Jellyfin playlist that plays in order on your TV, phone, or any app.
 - **A countdown** to Dec 18, 2026, and Doctor Doom waiting at the end of the road.
 
