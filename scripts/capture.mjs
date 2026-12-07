@@ -54,6 +54,21 @@ await shot('chapter');
 await evalJs(`window.scrollTo(0, document.body.scrollHeight)`);
 await sleep(1500);
 await shot('finale');
+// Inside Jellyfin: the header button and the in-app page (Plugin Pages + File Transformation)
+await size(1440, 900);
+await send('Page.navigate', { url: BASE + '/web/#/login' });
+await sleep(5000);
+await evalJs(`(async () => {
+  const manual = [...document.querySelectorAll('button')].find((b) => /manual/i.test(b.textContent));
+  if (manual) { manual.click(); await new Promise((r) => setTimeout(r, 800)); }
+  const set = (sel, v) => { const el = document.querySelector(sel); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); };
+  set('#txtManualName', 'dev'); set('#txtManualPassword', 'dev');
+  document.querySelector('.manualLoginForm button[type=submit]').click();
+})()`);
+await sleep(5000);
+await send('Page.navigate', { url: BASE + '/web/#/userpluginsettings.html?pageUrl=/Doomsday/embed' });
+await sleep(9000);
+await shot('inapp');
 // Mobile
 await size(390, 844, 3);
 await load();
