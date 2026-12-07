@@ -3,7 +3,17 @@ using Jellyfin.Plugin.Doomsday.Packs;
 namespace Jellyfin.Plugin.Doomsday.Paths;
 
 /// <summary>A pack and its routes, for the route picker.</summary>
-public sealed record PackSummary(string Id, string Name, IReadOnlyList<RouteSummary> Routes, PackFinale? Finale);
+public sealed record PackSummary(string Id, string Name, IReadOnlyList<RouteSummary> Routes, PackFinale? Finale)
+{
+    /// <summary>Gets the short label for buttons and tabs.</summary>
+    public required string ShortName { get; init; }
+
+    /// <summary>Gets the accent colour and emblem.</summary>
+    public required PackTheme Theme { get; init; }
+
+    /// <summary>Gets how many distinct titles (movies and shows) the pack has.</summary>
+    public required int Titles { get; init; }
+}
 
 /// <summary>A route and how many nodes it has.</summary>
 public sealed record RouteSummary(string Id, string Name, string? Description, int Count);

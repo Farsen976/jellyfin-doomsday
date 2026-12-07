@@ -11,6 +11,12 @@ public sealed record PathPack
 
     public required int Version { get; init; }
 
+    /// <summary>Gets the short label for buttons and tabs, e.g. "MCU". Falls back to the name.</summary>
+    public string? ShortName { get; init; }
+
+    /// <summary>Gets how the franchise looks: accent colour and emblem.</summary>
+    public PackTheme? Theme { get; init; }
+
     public PackFinale? Finale { get; init; }
 
     public required IReadOnlyList<PathNode> Nodes { get; init; }
@@ -51,6 +57,18 @@ public sealed record PathNode
 /// <param name="Image">Optional TMDB image file (e.g. "abc.jpg") to use instead of the actor's
 /// headshot, for characters better shown in costume.</param>
 public sealed record PackCharacter(string Name, string Actor, string? Image = null);
+
+/// <summary>A franchise's look in the app and on its header button.</summary>
+/// <param name="Accent">Accent colour, "#rrggbb".</param>
+/// <param name="Emblem">One of the plugin's own emblems (see <see cref="PackTheme.Emblems"/>).</param>
+public sealed record PackTheme(string Accent, string Emblem)
+{
+    /// <summary>The emblems the web app ships (web/public/emblems). Original marks, no studio logos.</summary>
+    public static readonly IReadOnlySet<string> Emblems = new HashSet<string>(StringComparer.Ordinal) { "mask", "suns", "ring", "planet", "helix" };
+
+    /// <summary>The look used when a pack doesn't set one.</summary>
+    public static readonly PackTheme Default = new("#e62429", "mask");
+}
 
 /// <summary>An ordering of node keys.</summary>
 public sealed record PathRoute

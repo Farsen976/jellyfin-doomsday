@@ -156,6 +156,29 @@ public class PackTests
     }
 
     [Fact]
+    public void ValidatorChecksTheme()
+    {
+        var pack = Parse("""
+            {"id":"t","name":"T","version":1,"theme":{"accent":"red","emblem":"logo"},
+             "nodes":[{"key":"a","tmdb":1,"type":"movie","title":"A","year":2000}],
+             "routes":{"r":{"name":"R","keys":["a"]}}}
+            """, validate: false);
+        var errors = PackValidator.Validate(pack);
+        Assert.Contains(errors, e => e.Contains("accent 'red'", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Contains("emblem 'logo'", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void ShippedPacksHaveAThemeAndShortName()
+    {
+        foreach (var pack in Registry.All)
+        {
+            Assert.NotNull(pack.Theme);
+            Assert.False(string.IsNullOrWhiteSpace(pack.ShortName), pack.Id);
+        }
+    }
+
+    [Fact]
     public void ParseRejectsInvalidPack()
     {
         var ex = Assert.Throws<InvalidDataException>(() => Parse("""
