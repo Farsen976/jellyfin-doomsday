@@ -1,7 +1,7 @@
 namespace Jellyfin.Plugin.Doomsday.Packs;
 
-/// <summary>Checks the rules JSON Schema can't express: unique keys and routes that only use known keys.</summary>
-public static class PackValidator
+/// <summary>Checks a pack's rules: unique keys, well-formed ids, and routes that only use known keys.</summary>
+public static partial class PackValidator
 {
     /// <summary>Returns every problem found; empty means the pack is valid.</summary>
     /// <param name="pack">The pack to check.</param>
@@ -27,6 +27,25 @@ public static class PackValidator
             if (node.Seasons is not null && node.Type != NodeType.Tv)
             {
                 errors.Add($"node '{node.Key}' lists seasons but is not tv");
+            }
+
+            if (node.Imdb is not null && !ImdbId().IsMatch(node.Imdb))
+            {
+                errors.Add($"node '{node.Key}' has an invalid IMDb id '{node.Imdb}' (expected tt followed by digits)");
+            }
+
+            if (node.Tvdb is not null && (node.Type != NodeType.Tv || node.Tvdb <= 0))
+            {
+                errors.Add($"node '{node.Key}' has a TVDB id but is not tv");
+            }
+        }
+
+        // Seasons of one show share its ids; disagreeing ids mean one of them is wrong.
+        foreach (var show in pack.Nodes.GroupBy(n => (n.Type, n.Tmdb)).Where(g => g.Count() > 1))
+        {
+            if (show.Select(n => n.Imdb).Distinct().Count() > 1 || show.Select(n => n.Tvdb).Distinct().Count() > 1)
+            {
+                errors.Add($"TMDB {show.Key.Type} {show.Key.Tmdb} has different IMDb or TVDB ids across its nodes");
             }
         }
 
@@ -90,4 +109,7 @@ public static class PackValidator
 
         return errors;
     }
+
+    [System.Text.RegularExpressions.GeneratedRegex("^tt[0-9]{7,10}$")]
+    private static partial System.Text.RegularExpressions.Regex ImdbId();
 }

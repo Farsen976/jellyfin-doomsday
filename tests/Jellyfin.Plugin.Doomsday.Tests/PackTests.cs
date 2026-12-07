@@ -45,6 +45,15 @@ public class PackTests
     }
 
     [Fact]
+    public void McuNodesHaveImdbAndTvdbIds()
+    {
+        var mcu = Registry.Get("mcu")!;
+        Assert.All(mcu.Nodes, n => Assert.NotNull(n.Imdb));
+        Assert.All(mcu.Nodes.Where(n => n.Type == NodeType.Tv), n => Assert.NotNull(n.Tvdb));
+        Assert.Equal("tt0371746", mcu.Nodes.Single(n => n.Key == "iron-man").Imdb);
+    }
+
+    [Fact]
     public void TvNodesParseSeasons()
     {
         var loki = Registry.Get("mcu")!.Nodes.Single(n => n.Key == "loki-s2");
@@ -65,6 +74,22 @@ public class PackTests
         Assert.Contains(errors, e => e.Contains("duplicate node key 'a'", StringComparison.Ordinal));
         Assert.Contains(errors, e => e.Contains("unknown key 'b'", StringComparison.Ordinal));
         Assert.Contains(errors, e => e.Contains("lists 'a' twice", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void ValidatorChecksExternalIds()
+    {
+        var pack = Parse("""
+            {"id":"t","name":"T","version":1,
+             "nodes":[{"key":"m","tmdb":1,"imdb":"nm123","tvdb":9,"type":"movie","title":"M","year":2000},
+                      {"key":"s1","tmdb":5,"imdb":"tt0000005","tvdb":50,"type":"tv","seasons":[1],"title":"S","year":2000},
+                      {"key":"s2","tmdb":5,"imdb":"tt0000005","tvdb":51,"type":"tv","seasons":[2],"title":"S","year":2001}],
+             "routes":{"r":{"name":"R","keys":["m","s1","s2"]}}}
+            """, validate: false);
+        var errors = PackValidator.Validate(pack);
+        Assert.Contains(errors, e => e.Contains("invalid IMDb id 'nm123'", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Contains("'m' has a TVDB id but is not tv", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Contains("different IMDb or TVDB ids", StringComparison.Ordinal));
     }
 
     [Fact]
