@@ -24,6 +24,8 @@
     <EmbeddedResource Include="Integrations\header.js" LogicalName="integrations/header.js" />
     <!-- Web app files, served by DoomsdayController under /Doomsday/. -->
     <EmbeddedResource Include="Web\**\*" LogicalName="web/$([System.String]::Copy('%(RecursiveDir)').Replace('\','/'))%(Filename)%(Extension)" />
+    <!-- Route covers for playlists (square) and collections (poster); see docs/brand/cover.html. -->
+    <EmbeddedResource Include="Covers\*.jpg" LogicalName="covers/%(Filename)%(Extension)" />
     <!-- Path packs live at the repo root so contributors can find them. -->
     <EmbeddedResource Include="..\..\packs\*.json" Exclude="..\..\packs\schema.json" LogicalName="packs/%(Filename)%(Extension)" />
   </ItemGroup>
