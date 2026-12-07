@@ -2,7 +2,7 @@
 
 # DOOMSDAY
 
-**The whole MCU as a road map in your Jellyfin, counting down to *Avengers: Doomsday*.**
+**Your franchises as road maps in Jellyfin: the MCU, Star Wars, Star Trek, Middle-earth and X-Men, counting down to *Avengers: Doomsday*.**
 
 <img src="docs/media/demo.gif" alt="Scrolling the Doomsday map: hero, countdown, Phase One chapter, posters along the road" width="720">
 
@@ -16,12 +16,15 @@
 
 ## What you get
 
-- **Three routes:** release order, chronological, or *Road to Doomsday* (the 20 essentials).
+- **Five franchises:** the MCU, Star Wars, Star Trek, Middle-earth and X-Men. Each person picks the ones they want; the ones you already have titles for come pre-ticked.
+- **Three routes each:** release order, story order, and a short essentials list (the MCU's is *Road to Doomsday*, 20 titles).
 - **Your real progress:** watched titles light up from your Jellyfin history on any client. Titles you don't own show as locked, grayscale posters. Titles are found by TMDB, IMDb or TVDB id, or by title and year, so localized libraries work too.
-- **Characters you've met:** each phase introduces its heroes (122 hand-curated debuts), in colour once you've seen them.
+- **Characters you've met:** each chapter introduces its characters (346 hand-curated debuts across the five franchises), in colour once you've seen them.
 - **One-click playlists:** save a route as a native Jellyfin playlist, with its own cover, that plays in order on your TV, phone, or any app.
 - **Ordered collections:** save a route as a Jellyfin collection that keeps the route's order instead of sorting by date, for everyone on your server (needs collection management rights).
-- **A countdown** to Dec 18, 2026, and Doctor Doom waiting at the end of the road.
+- **A countdown** to Dec 18, 2026, and Doctor Doom waiting at the end of the MCU road.
+
+<img src="docs/media/picker.jpg" alt="The franchise picker: MCU and Star Wars ticked, with how much of each is in the library" width="720">
 
 <table>
   <tr>
@@ -33,7 +36,7 @@
   </tr>
 </table>
 
-No Marvel artwork ships with the plugin: posters, logos and photos come from your own library, or once through your server's TMDB provider and are cached there.
+No studio artwork ships with the plugin; the emblems and covers are original. Posters, logos and photos come from your own library, or are fetched once through your server's TMDB provider and cached there.
 
 ## Install
 
@@ -53,9 +56,15 @@ Optional, for a built-in feel: with [File Transformation](https://github.com/IAm
 
 <img src="docs/media/inapp.jpg" alt="The map open inside Jellyfin, with the Doomsday button in the header" width="720">
 
+In the plugin settings, admins can hide a franchise for everyone, and give any franchise its own header button or menu link that opens Doomsday straight on it, in that franchise's colours.
+
+<img src="docs/media/franchise-buttons.jpg" alt="Doomsday, Star Trek and Star Wars buttons in Jellyfin's header" width="480">
+
 Each route can be saved from the map as a private playlist or a shared collection, and each comes with its own cover. The playlist is the one to watch from: it plays in order in every Jellyfin app. The collection keeps the route's order in Jellyfin's web app, but its page lists movies before shows, and apps that sort collections by name or date (many TV apps do by default) show their own order.
 
 <img src="docs/media/covers.jpg" alt="Doomsday's route covers on Jellyfin's Collections and Playlists pages" width="720">
+
+<img src="docs/media/franchise-covers.jpg" alt="Collection covers for Star Wars, Middle-earth, Star Trek and X-Men routes" width="720">
 
 ## Develop
 
@@ -71,7 +80,7 @@ dev/up.sh                                    # Jellyfin 12.4 on :8097 with place
 
 ## Contributing
 
-Debut fixes, new titles and new franchises are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
+Debut fixes, new titles and new franchises are welcome (adding one is a JSON file and a cover script); see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Sponsors
 
