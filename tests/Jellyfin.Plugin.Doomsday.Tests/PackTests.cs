@@ -179,6 +179,19 @@ public class PackTests
     }
 
     [Fact]
+    public void EveryShippedRouteHasBothCovers()
+    {
+        foreach (var pack in Registry.All)
+        {
+            foreach (var route in pack.Routes.Keys)
+            {
+                Assert.True(Covers.RouteCovers.Exists(pack.Id, route, Covers.CoverShape.Square), $"{pack.Id}/{route} square");
+                Assert.True(Covers.RouteCovers.Exists(pack.Id, route, Covers.CoverShape.Poster), $"{pack.Id}/{route} poster");
+            }
+        }
+    }
+
+    [Fact]
     public void ParseRejectsInvalidPack()
     {
         var ex = Assert.Throws<InvalidDataException>(() => Parse("""

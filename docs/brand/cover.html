@@ -1,24 +1,25 @@
 <!doctype html>
 <!-- Source for the playlist and collection covers in src/Jellyfin.Plugin.Doomsday/Covers/.
-     Open as cover.html?route=release&shape=square (1000x1000, playlists) or shape=poster
-     (1000x1500, collections); scripts/covers.sh renders every route in both shapes. -->
+     Open as cover.html?pack=mcu&route=release&shape=square (1000x1000, playlists) or shape=poster
+     (1000x1500, collections); scripts/covers.sh renders every pack's routes in both shapes.
+     Emblems are copies of web/public/emblems: the plugin's own marks, never studio logos. -->
 <meta charset="utf-8">
 <style>
 @font-face { font-family: BSD; src: url(big-shoulders-display-latin-800-normal.woff2); font-weight: 800; }
 html, body { margin: 0; background: #07090a; overflow: hidden; }
-.cover { position: relative; width: 1000px; height: 1000px; overflow: hidden; --accent: #e62429;
+.cover { position: relative; width: 1000px; height: 1000px; overflow: hidden; --accent: #e62429; --glow: #42e39b; --kick: #5ce39a;
   background:
-    radial-gradient(70% 55% at 50% 34%, rgba(66,227,155,.30), transparent 70%),
-    radial-gradient(circle at 1px 1px, rgba(92,227,154,.20) 1.2px, transparent 1.6px) 0 0/10px 10px,
-    linear-gradient(160deg, #050706 0%, #0a1a12 55%, #04100a 100%); }
+    radial-gradient(70% 55% at 50% 34%, color-mix(in srgb, var(--glow) 30%, transparent), transparent 70%),
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--glow) 20%, transparent) 1.2px, transparent 1.6px) 0 0/10px 10px,
+    linear-gradient(160deg, #050706 0%, color-mix(in srgb, var(--glow) 12%, #050706) 55%, color-mix(in srgb, var(--glow) 6%, #030504) 100%); }
 .cover.poster { height: 1500px; }
 .cover::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 180px rgba(0,0,0,.85); }
 .mask { position: absolute; left: 50%; top: 56px; width: 350px; height: 350px; transform: translateX(-50%);
-  filter: drop-shadow(0 0 70px rgba(66,227,155,.5)) drop-shadow(0 24px 36px rgba(0,0,0,.85)); }
+  filter: drop-shadow(0 0 70px color-mix(in srgb, var(--glow) 50%, transparent)) drop-shadow(0 24px 36px rgba(0,0,0,.85)); }
 .poster .mask { top: 150px; width: 520px; height: 520px; }
 .text { position: absolute; left: 0; right: 0; top: 432px; text-align: center; z-index: 1; }
 .poster .text { top: 760px; }
-.kicker { font: 800 34px BSD; letter-spacing: .42em; color: #5ce39a; text-transform: uppercase; margin-left: .42em; }
+.kicker { font: 800 34px BSD; letter-spacing: .42em; color: var(--kick); text-transform: uppercase; margin-left: .42em; }
 .title { margin-top: 12px; font: 800 136px/0.86 BSD; color: #f4f4f1; text-transform: uppercase;
   letter-spacing: .01em; text-shadow: 0 6px 40px rgba(0,0,0,.7); }
 .poster .title { font-size: 176px; margin-top: 14px; }
@@ -28,8 +29,8 @@ html, body { margin: 0; background: #07090a; overflow: hidden; }
 .sub { margin-top: 20px; font: 800 36px BSD; letter-spacing: .16em; color: #9aa7a0; text-transform: uppercase; }
 .road { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 170px; }
 .poster .road { height: 240px; }
-.cover.chronological { --accent: #f4b13e; }
-.cover.essentials { --accent: #5ce39a; }
+.cover.mcu.chronological { --accent: #f4b13e; }
+.cover.mcu.essentials { --accent: #5ce39a; }
 </style>
 <div class="cover" id="cover">
   <svg class="mask" viewBox="0 0 64 64">
@@ -54,16 +55,51 @@ html, body { margin: 0; background: #07090a; overflow: hidden; }
   </svg>
 </div>
 <script>
-  const routes = {
-    release: { title: 'Release<br>order', sub: 'As it came out' },
-    chronological: { title: 'Chrono&shy;logical', sub: 'In story order' },
-    essentials: { title: 'Road to<br>Doomsday', sub: 'The essentials' },
+  // Emblem paths copied from web/public/emblems (64x64), drawn with the pack's metal gradient.
+  const emblems = {
+    suns: '<circle cx="23" cy="25" r="11"/><circle cx="44" cy="33" r="7"/><path d="M2 49C12 43 21 42 31 46C40 50 50 49 62 43V62H2Z"/><rect x="2" y="39.5" width="60" height="3" rx="1.5"/>',
+    ring: '<path fill-rule="evenodd" d="M32 6C18 6 8 13 8 22S18 38 32 38S56 31 56 22S46 6 32 6ZM32 12C42 12 49 16.5 49 22S42 32 32 32S15 27.5 15 22S22 12 32 12Z"/><path d="M4 60L22 40L29 47L38 36L60 60Z"/>',
+    planet: '<circle cx="32" cy="34" r="15"/><ellipse cx="32" cy="34" rx="28" ry="9" fill="none" stroke="url(#iron)" stroke-width="4" transform="rotate(-18 32 34)"/><path d="M52 4L54 10L60 12L54 14L52 20L50 14L44 12L50 10Z"/>',
+    helix: '<g fill="none" stroke="url(#iron)" stroke-width="5" stroke-linecap="round"><path d="M20 4C20 18 44 18 44 32S20 46 20 60"/><path d="M44 4C44 18 20 18 20 32S44 46 44 60"/></g><g stroke="url(#iron)" stroke-width="3" stroke-linecap="round"><path d="M24 10H40M27 24H37M27 40H37M24 54H40"/></g>',
+  };
+  // Per pack: kicker, colours, emblem, and the words for each route.
+  const packs = {
+    mcu: { kicker: 'MCU · Doomsday', routes: {
+      release: { title: 'Release<br>order', sub: 'As it came out' },
+      chronological: { title: 'Chrono&shy;logical', sub: 'In story order' },
+      essentials: { title: 'Road to<br>Doomsday', sub: 'The essentials' } } },
+    starwars: { kicker: 'Star Wars', accent: '#ffd23f', glow: '#ffb81f', emblem: 'suns', routes: {
+      release: { title: 'Release<br>order', sub: 'As it came out' },
+      chronological: { title: 'Chrono&shy;logical', sub: 'In story order' },
+      essentials: { title: 'The<br>essentials', sub: 'The saga, short' } } },
+    'middle-earth': { kicker: 'Middle-earth', accent: '#c9a45c', glow: '#d9a441', emblem: 'ring', routes: {
+      release: { title: 'Release<br>order', sub: 'As it came out' },
+      chronological: { title: 'Chrono&shy;logical', sub: 'In story order' },
+      essentials: { title: 'The<br>essentials', sub: 'The six films' } } },
+    startrek: { kicker: 'Star Trek', accent: '#4aa8ff', glow: '#3f8cff', emblem: 'planet', routes: {
+      release: { title: 'Release<br>order', sub: 'As it came out' },
+      chronological: { title: 'In-<br>universe', sub: 'By stardate' },
+      essentials: { title: 'The<br>essentials', sub: 'Where to start' } } },
+    xmen: { kicker: 'X-Men', accent: '#8b6cff', glow: '#7a5cff', emblem: 'helix', routes: {
+      release: { title: 'Release<br>order', sub: 'As it came out' },
+      chronological: { title: 'Timeline', sub: 'In story order' },
+      essentials: { title: 'The<br>essentials', sub: 'The must-sees' } } },
   };
   const q = new URLSearchParams(location.search);
+  const packId = packs[q.get('pack')] ? q.get('pack') : 'mcu';
+  const pack = packs[packId];
   const id = q.get('route') ?? 'release';
-  const r = routes[id] ?? routes.release;
+  const r = pack.routes[id] ?? pack.routes.release;
   const cover = document.getElementById('cover');
-  cover.classList.add(id, q.get('shape') === 'poster' ? 'poster' : 'square');
+  cover.classList.add(packId, id, q.get('shape') === 'poster' ? 'poster' : 'square');
+  if (pack.accent) cover.style.setProperty('--accent', pack.accent);
+  if (pack.glow) { cover.style.setProperty('--glow', pack.glow); cover.style.setProperty('--kick', pack.accent); }
+  if (pack.emblem) {
+    const mask = document.querySelector('.mask');
+    [...mask.querySelectorAll(':scope > path')].forEach((p) => p.remove());
+    mask.insertAdjacentHTML('beforeend', `<g fill="url(#iron)">${emblems[pack.emblem]}</g>`);
+  }
+  document.getElementById('kicker').textContent = pack.kicker;
   document.getElementById('title').innerHTML = r.title;
   document.getElementById('sub').textContent = r.sub;
   document.fonts.ready.then(() => document.body.dataset.ready = '1');
