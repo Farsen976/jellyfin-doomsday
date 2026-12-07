@@ -1,0 +1,70 @@
+<!doctype html>
+<!-- Source for the playlist and collection covers in src/Jellyfin.Plugin.Doomsday/Covers/.
+     Open as cover.html?route=release&shape=square (1000x1000, playlists) or shape=poster
+     (1000x1500, collections); scripts/covers.sh renders every route in both shapes. -->
+<meta charset="utf-8">
+<style>
+@font-face { font-family: BSD; src: url(big-shoulders-display-latin-800-normal.woff2); font-weight: 800; }
+html, body { margin: 0; background: #07090a; overflow: hidden; }
+.cover { position: relative; width: 1000px; height: 1000px; overflow: hidden; --accent: #e62429;
+  background:
+    radial-gradient(70% 55% at 50% 34%, rgba(66,227,155,.30), transparent 70%),
+    radial-gradient(circle at 1px 1px, rgba(92,227,154,.20) 1.2px, transparent 1.6px) 0 0/10px 10px,
+    linear-gradient(160deg, #050706 0%, #0a1a12 55%, #04100a 100%); }
+.cover.poster { height: 1500px; }
+.cover::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 180px rgba(0,0,0,.85); }
+.mask { position: absolute; left: 50%; top: 56px; width: 350px; height: 350px; transform: translateX(-50%);
+  filter: drop-shadow(0 0 70px rgba(66,227,155,.5)) drop-shadow(0 24px 36px rgba(0,0,0,.85)); }
+.poster .mask { top: 150px; width: 520px; height: 520px; }
+.text { position: absolute; left: 0; right: 0; top: 432px; text-align: center; z-index: 1; }
+.poster .text { top: 760px; }
+.kicker { font: 800 34px BSD; letter-spacing: .42em; color: #5ce39a; text-transform: uppercase; margin-left: .42em; }
+.title { margin-top: 12px; font: 800 136px/0.86 BSD; color: #f4f4f1; text-transform: uppercase;
+  letter-spacing: .01em; text-shadow: 0 6px 40px rgba(0,0,0,.7); }
+.poster .title { font-size: 176px; margin-top: 14px; }
+.poster .bar { margin-top: 30px; }
+.poster .sub { margin-top: 24px; }
+.bar { width: 200px; height: 10px; margin: 26px auto 0; background: var(--accent); }
+.sub { margin-top: 20px; font: 800 36px BSD; letter-spacing: .16em; color: #9aa7a0; text-transform: uppercase; }
+.road { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 170px; }
+.poster .road { height: 240px; }
+.cover.chronological { --accent: #f4b13e; }
+.cover.essentials { --accent: #5ce39a; }
+</style>
+<div class="cover" id="cover">
+  <svg class="mask" viewBox="0 0 64 64">
+    <defs><linearGradient id="iron" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#a9bdb6"/><stop offset=".45" stop-color="#4d625b"/><stop offset="1" stop-color="#18231f"/></linearGradient></defs>
+    <path fill="url(#iron)" fill-rule="evenodd" d="M32 2 C17 2 8 13 7 28 L6 47 C10 55 20 61 32 62 C44 61 54 55 58 47 L57 28 C56 13 47 2 32 2 Z M32 10 C22 10 16 17 15.5 27 L15.5 43 C18 50 25 54.5 32 55.5 C39 54.5 46 50 48.5 43 L48.5 27 C48 17 42 10 32 10 Z" />
+    <path fill="url(#iron)" fill-rule="evenodd" d="M32 13.5 C24.5 13.5 19.5 19 19.5 27 L19.5 41.5 C21.5 47.5 26.5 51 32 52 C37.5 51 42.5 47.5 44.5 41.5 L44.5 27 C44.5 19 39.5 13.5 32 13.5 Z M21.5 25.5 L29.5 27.5 L29.5 30.5 L22 29.5 Z M42.5 25.5 L34.5 27.5 L34.5 30.5 L42 29.5 Z M29 32 L30.2 32 L30.6 40 L29.4 40 Z M35 32 L33.8 32 L33.4 40 L34.6 40 Z M25 42 H39 V44 H25 Z M26.5 46 H37.5 V48 H26.5 Z" />
+  </svg>
+  <div class="text">
+    <div class="kicker" id="kicker">MCU · Doomsday</div>
+    <div class="title" id="title"></div>
+    <div class="bar"></div>
+    <div class="sub" id="sub"></div>
+  </div>
+  <svg class="road" viewBox="0 0 1000 240" preserveAspectRatio="none">
+    <path d="M-20 170 C 160 110 260 210 430 160 S 700 90 800 150 S 940 210 1020 170" fill="none" stroke="#1b2420" stroke-width="30" stroke-linecap="round"/>
+    <path d="M-20 170 C 160 110 260 210 430 160 S 700 90 800 150 S 940 210 1020 170" fill="none" stroke="#3b4a43" stroke-width="3" stroke-dasharray="16 14"/>
+    <path d="M-20 170 C 160 110 260 210 430 160" fill="none" stroke="var(--accent)" stroke-width="6"/>
+    <g fill="#f4f4f1" stroke="#07090a" stroke-width="5"><circle cx="110" cy="138" r="12"/><circle cx="280" cy="176" r="12"/></g>
+    <circle cx="430" cy="160" r="15" fill="var(--accent)" stroke="#f4f4f1" stroke-width="5"/>
+    <g fill="#26312c" stroke="#07090a" stroke-width="5"><circle cx="610" cy="118" r="11"/><circle cx="800" cy="150" r="11"/><circle cx="930" cy="188" r="11"/></g>
+  </svg>
+</div>
+<script>
+  const routes = {
+    release: { title: 'Release<br>order', sub: 'As it came out' },
+    chronological: { title: 'Chrono&shy;logical', sub: 'In story order' },
+    essentials: { title: 'Road to<br>Doomsday', sub: 'The essentials' },
+  };
+  const q = new URLSearchParams(location.search);
+  const id = q.get('route') ?? 'release';
+  const r = routes[id] ?? routes.release;
+  const cover = document.getElementById('cover');
+  cover.classList.add(id, q.get('shape') === 'poster' ? 'poster' : 'square');
+  document.getElementById('title').innerHTML = r.title;
+  document.getElementById('sub').textContent = r.sub;
+  document.fonts.ready.then(() => document.body.dataset.ready = '1');
+</script>

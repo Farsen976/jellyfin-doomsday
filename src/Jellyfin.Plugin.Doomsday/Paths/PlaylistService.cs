@@ -1,6 +1,8 @@
 using Jellyfin.Data.Enums;
 using Jellyfin.Database.Implementations.Entities;
+using Jellyfin.Plugin.Doomsday.Covers;
 using Jellyfin.Plugin.Doomsday.Packs;
+using MediaBrowser.Controller.Library;
 using MediaBrowser.Controller.Playlists;
 using MediaBrowser.Model.Playlists;
 using Microsoft.Extensions.Logging;
@@ -9,20 +11,25 @@ namespace Jellyfin.Plugin.Doomsday.Paths;
 
 /// <summary>
 /// Turns a route into a native Jellyfin playlist, so the watch order works on every client
-/// (TVs, phones), not just in the map. Private to the user, rebuilt in full on each sync.
+/// (TVs, phones), not just in the map. Private to the user, rebuilt in full on each sync, with the
+/// route's cover.
 /// </summary>
 public sealed class PlaylistService
 {
     private readonly IPlaylistManager _playlistManager;
     private readonly PathStateService _paths;
     private readonly PackRegistry _packs;
+    private readonly ILibraryManager _libraryManager;
+    private readonly RouteCovers _covers;
     private readonly ILogger<PlaylistService> _logger;
 
-    public PlaylistService(IPlaylistManager playlistManager, PathStateService paths, PackRegistry packs, ILogger<PlaylistService> logger)
+    public PlaylistService(IPlaylistManager playlistManager, PathStateService paths, PackRegistry packs, ILibraryManager libraryManager, RouteCovers covers, ILogger<PlaylistService> logger)
     {
         _playlistManager = playlistManager;
         _paths = paths;
         _packs = packs;
+        _libraryManager = libraryManager;
+        _covers = covers;
         _logger = logger;
     }
 
@@ -72,6 +79,7 @@ public sealed class PlaylistService
                 UserId = user.Id,
                 Ids = ids,
             }).ConfigureAwait(false);
+            await _covers.ApplyOnceAsync(existing, packId, routeId, CoverShape.Square, CancellationToken.None).ConfigureAwait(false);
             _logger.LogInformation("Updated playlist {Name} for {User} with {Count} items", name, user.Username, ids.Count);
             return new PlaylistSyncResult(existing.Id, name, ids.Count, PlaylistSyncOutcome.Updated);
         }
@@ -84,8 +92,14 @@ public sealed class PlaylistService
             UserId = user.Id,
             Public = false,
         }).ConfigureAwait(false);
+        var id = Guid.Parse(created.Id);
+        if (_libraryManager.GetItemById(id) is { } playlist)
+        {
+            await _covers.ApplyOnceAsync(playlist, packId, routeId, CoverShape.Square, CancellationToken.None).ConfigureAwait(false);
+        }
+
         _logger.LogInformation("Created playlist {Name} for {User} with {Count} items", name, user.Username, ids.Count);
-        return new PlaylistSyncResult(Guid.Parse(created.Id), name, ids.Count, PlaylistSyncOutcome.Created);
+        return new PlaylistSyncResult(id, name, ids.Count, PlaylistSyncOutcome.Created);
     }
 }
 
