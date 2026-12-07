@@ -106,26 +106,26 @@ public sealed class PlaylistService
     }
 }
 
-/// <summary>What a playlist sync did.</summary>
+/// <summary>What a playlist or collection sync did.</summary>
 [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<PlaylistSyncOutcome>))]
 public enum PlaylistSyncOutcome
 {
-    /// <summary>A new playlist was made.</summary>
+    /// <summary>A new playlist or collection was made.</summary>
     [System.Text.Json.Serialization.JsonStringEnumMemberName("created")]
     Created,
 
-    /// <summary>The existing playlist's items were replaced.</summary>
+    /// <summary>The existing playlist's or collection's items were replaced.</summary>
     [System.Text.Json.Serialization.JsonStringEnumMemberName("updated")]
     Updated,
 
-    /// <summary>The user owns nothing on this route yet, so no playlist was made.</summary>
+    /// <summary>The user owns nothing on this route yet, so nothing was made.</summary>
     [System.Text.Json.Serialization.JsonStringEnumMemberName("nothingOwned")]
     NothingOwned,
 }
 
-/// <summary>Result of syncing a route's playlist.</summary>
-/// <param name="PlaylistId">The playlist, if there is one.</param>
-/// <param name="Name">Playlist name.</param>
+/// <summary>Result of syncing a route's playlist or collection.</summary>
+/// <param name="PlaylistId">The playlist or collection, if there is one.</param>
+/// <param name="Name">Its name.</param>
 /// <param name="ItemCount">Items in it.</param>
 /// <param name="Outcome">What happened.</param>
 public sealed record PlaylistSyncResult(Guid? PlaylistId, string Name, int ItemCount, PlaylistSyncOutcome Outcome);
