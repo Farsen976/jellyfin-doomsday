@@ -27,7 +27,7 @@
     <td rowspan="2"><img src="docs/media/mobile.jpg" alt="The map on a phone"></td>
   </tr>
   <tr>
-    <td><img src="docs/media/finale.jpg" alt="A locked poster and the Avengers: Doomsday finale introducing Doctor Doom"></td>
+    <td><img src="docs/media/finale.jpg" alt="The Avengers: Doomsday finale, with Doctor Doom on his throne"></td>
   </tr>
 </table>
 
@@ -48,6 +48,8 @@ Install **Doomsday** from the catalog and restart. Or unzip `Jellyfin.Plugin.Doo
 Open `https://<your-jellyfin>/Doomsday/`. You're signed in automatically if you use Jellyfin's web app in that browser; otherwise use Quick Connect or your password.
 
 Optional, for a built-in feel: with [File Transformation](https://github.com/IAmParadox27/jellyfin-plugin-file-transformation) installed, a **Doomsday** button appears in Jellyfin's header; add [Plugin Pages](https://github.com/IAmParadox27/jellyfin-plugin-pages) too and the map opens inside Jellyfin, with a side-menu entry.
+
+<img src="docs/media/inapp.jpg" alt="The map open inside Jellyfin, with the Doomsday button in the header" width="720">
 
 ## Develop
 
