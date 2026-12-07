@@ -71,35 +71,38 @@ public sealed class PlaylistService
         var existing = _playlistManager.GetPlaylists(user.Id)
             .FirstOrDefault(p => p.OwnerUserId == user.Id && string.Equals(p.Name, name, StringComparison.Ordinal));
 
-        if (existing is not null)
+        var outcome = PlaylistSyncOutcome.Updated;
+        var playlistId = existing?.Id ?? Guid.Empty;
+        if (existing is null)
         {
-            await _playlistManager.UpdatePlaylist(new PlaylistUpdateRequest
+            // Made empty, so the cover goes on before Jellyfin has items to build a collage from.
+            var created = await _playlistManager.CreatePlaylist(new PlaylistCreationRequest
             {
-                Id = existing.Id,
+                Name = name,
+                ItemIdList = [],
+                MediaType = MediaType.Video,
                 UserId = user.Id,
-                Ids = ids,
+                Public = false,
             }).ConfigureAwait(false);
-            await _covers.ApplyOnceAsync(existing, packId, routeId, CoverShape.Square, CancellationToken.None).ConfigureAwait(false);
-            _logger.LogInformation("Updated playlist {Name} for {User} with {Count} items", name, user.Username, ids.Count);
-            return new PlaylistSyncResult(existing.Id, name, ids.Count, PlaylistSyncOutcome.Updated);
+            playlistId = Guid.Parse(created.Id);
+            outcome = PlaylistSyncOutcome.Created;
         }
 
-        var created = await _playlistManager.CreatePlaylist(new PlaylistCreationRequest
-        {
-            Name = name,
-            ItemIdList = ids,
-            MediaType = MediaType.Video,
-            UserId = user.Id,
-            Public = false,
-        }).ConfigureAwait(false);
-        var id = Guid.Parse(created.Id);
-        if (_libraryManager.GetItemById(id) is { } playlist)
+        // Cover first: the refresh UpdatePlaylist queues then finds it in place and leaves it alone.
+        if (_libraryManager.GetItemById(playlistId) is { } playlist)
         {
             await _covers.ApplyOnceAsync(playlist, packId, routeId, CoverShape.Square, CancellationToken.None).ConfigureAwait(false);
         }
 
-        _logger.LogInformation("Created playlist {Name} for {User} with {Count} items", name, user.Username, ids.Count);
-        return new PlaylistSyncResult(id, name, ids.Count, PlaylistSyncOutcome.Created);
+        await _playlistManager.UpdatePlaylist(new PlaylistUpdateRequest
+        {
+            Id = playlistId,
+            UserId = user.Id,
+            Ids = ids,
+        }).ConfigureAwait(false);
+
+        _logger.LogInformation("{Outcome} playlist {Name} for {User} with {Count} items", outcome, name, user.Username, ids.Count);
+        return new PlaylistSyncResult(playlistId, name, ids.Count, outcome);
     }
 }
 

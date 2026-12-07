@@ -1,8 +1,7 @@
-using System.Net.Mime;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Library;
-using MediaBrowser.Controller.Providers;
 using MediaBrowser.Model.Entities;
+using MediaBrowser.Model.IO;
 using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.Doomsday.Covers;
@@ -25,12 +24,14 @@ public sealed class RouteCovers
 {
     private static readonly System.Reflection.Assembly PluginAssembly = typeof(RouteCovers).Assembly;
 
-    private readonly IProviderManager _providerManager;
+    private readonly ILibraryManager _libraryManager;
+    private readonly IFileSystem _fileSystem;
     private readonly ILogger<RouteCovers> _logger;
 
-    public RouteCovers(IProviderManager providerManager, ILogger<RouteCovers> logger)
+    public RouteCovers(ILibraryManager libraryManager, IFileSystem fileSystem, ILogger<RouteCovers> logger)
     {
-        _providerManager = providerManager;
+        _libraryManager = libraryManager;
+        _fileSystem = fileSystem;
         _logger = logger;
     }
 
@@ -102,17 +103,47 @@ public sealed class RouteCovers
             return false;
         }
 
-        var stream = PluginAssembly.GetManifestResourceStream(ResourceName(packId, routeId, shape));
-        if (stream is null)
+        var resource = PluginAssembly.GetManifestResourceStream(ResourceName(packId, routeId, shape));
+        if (resource is null || Plugin.Instance is not { } plugin)
         {
+            resource?.Dispose();
             return false;
         }
 
         try
         {
-            // SaveImage takes ownership of the stream.
-            await _providerManager.SaveImage(item, stream, MediaTypeNames.Image.Jpeg, ImageType.Primary, null, ct).ConfigureAwait(false);
-            await item.UpdateToRepositoryAsync(ItemUpdateType.ImageUpdate, ct).ConfigureAwait(false);
+            // The cover lives in the plugin's data folder, one copy per item, rather than the item's
+            // metadata folder: Jellyfin regenerates playlist and collection collages over any image in
+            // there. A copy per item means deleting one cover in Jellyfin can't break another.
+            var dir = Path.Combine(plugin.DataFolderPath, "covers");
+            Directory.CreateDirectory(dir);
+            var path = Path.Combine(dir, item.Id.ToString("N", System.Globalization.CultureInfo.InvariantCulture) + ".jpg");
+            await using (resource.ConfigureAwait(false))
+            {
+                var file = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None, 81920, useAsync: true);
+                await using (file.ConfigureAwait(false))
+                {
+                    await resource.CopyToAsync(file, ct).ConfigureAwait(false);
+                }
+            }
+
+            // Write through the library's cached instance: a refresh Jellyfin has queued for this item
+            // (playlist and collection edits queue one) saves that instance, and would otherwise put
+            // the old image back.
+            var target = _libraryManager.GetItemById(item.Id) ?? item;
+
+            // An image Jellyfin kept in the item's metadata folder (a collage, from before covers)
+            // would be found again on the next refresh and put back, so it goes.
+            if (target.GetImageInfo(ImageType.Primary, 0) is { IsLocalFile: true } previous
+                && !string.Equals(previous.Path, path, StringComparison.Ordinal)
+                && _fileSystem.ContainsSubPath(target.GetInternalMetadataPath(), previous.Path)
+                && File.Exists(previous.Path))
+            {
+                File.Delete(previous.Path);
+            }
+
+            target.SetImagePath(ImageType.Primary, 0, _fileSystem.GetFileInfo(path));
+            await target.UpdateToRepositoryAsync(ItemUpdateType.ImageUpdate, ct).ConfigureAwait(false);
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
