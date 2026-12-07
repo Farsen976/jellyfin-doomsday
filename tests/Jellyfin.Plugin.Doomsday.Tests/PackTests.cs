@@ -45,6 +45,15 @@ public class PackTests
     }
 
     [Fact]
+    public void McuNodesHaveImdbAndTvdbIds()
+    {
+        var mcu = Registry.Get("mcu")!;
+        Assert.All(mcu.Nodes, n => Assert.NotNull(n.Imdb));
+        Assert.All(mcu.Nodes.Where(n => n.Type == NodeType.Tv), n => Assert.NotNull(n.Tvdb));
+        Assert.Equal("tt0371746", mcu.Nodes.Single(n => n.Key == "iron-man").Imdb);
+    }
+
+    [Fact]
     public void TvNodesParseSeasons()
     {
         var loki = Registry.Get("mcu")!.Nodes.Single(n => n.Key == "loki-s2");
