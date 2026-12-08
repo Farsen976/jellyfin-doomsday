@@ -323,6 +323,10 @@
     border-radius: 8px;
     overflow: hidden;
   }
+  /* Room for the brand bar above the hero's first line on the standalone page. */
+  .app:not(.embedded) :global(.hero) {
+    padding-top: calc(clamp(28px, 6vw, 64px) + 44px);
+  }
   .brandbar {
     position: absolute;
     z-index: 3;
