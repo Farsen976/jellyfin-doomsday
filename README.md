@@ -17,11 +17,12 @@
 ## What you get
 
 - **Five franchises:** the MCU, Star Wars, Star Trek, Middle-earth and X-Men. Each person picks the ones they want; the ones you already have titles for come pre-ticked.
-- **Three routes each:** release order, story order, and a short essentials list (the MCU's is *Road to Doomsday*, 20 titles).
+- **Watch orders fans actually use:** release order and story order for each, researched from current guides and up to date as of December 2026, plus a third where fans use one: the MCU's *Road to Doomsday* (20 essentials), Star Wars' *Machete order*, and Middle-earth's *film saga* (Peter Jackson's films only, no Rings of Power).
 - **Your real progress:** watched titles light up from your Jellyfin history on any client. Titles you don't own show as locked, grayscale posters. Titles are found by TMDB, IMDb or TVDB id, or by title and year, so localized libraries work too.
-- **Characters you've met:** each chapter introduces its characters (346 hand-curated debuts across the five franchises), in colour once you've seen them.
+- **Characters you've met:** each chapter introduces its characters (355 hand-curated debuts across the five franchises), in colour once you've seen them.
 - **One-click playlists:** save a route as a native Jellyfin playlist, with its own cover, that plays in order on your TV, phone, or any app.
 - **Ordered collections:** save a route as a Jellyfin collection that keeps the route's order instead of sorting by date, for everyone on your server (needs collection management rights).
+- **Artwork for what you don't own yet:** posters and backdrops come from your server's TMDB provider, so a franchise you're just starting still looks the part.
 - **A countdown** to Dec 18, 2026, and Doctor Doom waiting at the end of the MCU road.
 
 <img src="docs/media/picker.jpg" alt="The franchise picker: MCU and Star Wars ticked, with how much of each is in the library" width="720">
@@ -59,6 +60,8 @@ Optional, for a built-in feel: with [File Transformation](https://github.com/IAm
 In the plugin settings, admins can hide a franchise for everyone, and give any franchise its own header button or menu link that opens Doomsday straight on it, in that franchise's colours.
 
 <img src="docs/media/franchise-buttons.jpg" alt="Doomsday, Star Trek and Star Wars buttons in Jellyfin's header" width="480">
+
+<img src="docs/media/starwars.jpg" alt="Star Wars open inside Jellyfin from its header button, with the release, chronological and Machete order routes" width="720">
 
 Each route can be saved from the map as a private playlist or a shared collection, and each comes with its own cover. The playlist is the one to watch from: it plays in order in every Jellyfin app. The collection keeps the route's order in Jellyfin's web app, but its page lists movies before shows, and apps that sort collections by name or date (many TV apps do by default) show their own order.
 
