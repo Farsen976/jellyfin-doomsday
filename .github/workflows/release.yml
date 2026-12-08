@@ -8,7 +8,7 @@ on:
   push:
     tags: ["v*.*.*"]
 
-# Publishing a release also pushes its tag; run once per tag.
+# One run at a time per tag.
 concurrency:
   group: release-${{ github.event.release.tag_name || github.ref_name }}
 
@@ -16,7 +16,28 @@ permissions:
   contents: write
 
 jobs:
+  # Publishing a release also pushes its tag, which starts a second run. That run would rebuild the
+  # zip (different bytes) and rewrite the manifest checksum, leaving a window where they disagree.
+  # A tag push only builds when no release exists for it yet.
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.check.outputs.build }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" = "push" ] && gh release view "${{ github.ref_name }}" -R "$GITHUB_REPOSITORY" --json isDraft -q 'select(.isDraft == false)' | grep -q .; then
+            echo "Release ${{ github.ref_name }} is published; its release run builds it."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
   release:
+    needs: check
+    if: needs.check.outputs.build == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
