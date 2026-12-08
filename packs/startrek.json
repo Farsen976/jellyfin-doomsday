@@ -73,15 +73,15 @@
     },
     "chronological": {
       "name": "In-universe",
-      "description": "The prime timeline in story order from the 22nd century to the 32nd, with the alternate Kelvin timeline films at the end.",
+      "description": "The prime timeline in story order from the 22nd century to the 32nd, with the alternate Kelvin timeline films before Picard, as startrekviewingguide.com places them. That site also has an episode-by-episode version of this order.",
       "keys": [
         "enterprise",
         "discovery-s1-2", "short-treks", "strange-new-worlds", "tos", "tas", "motion-picture", "wrath-of-khan",
         "search-for-spock", "voyage-home", "final-frontier", "undiscovered-country",
         "section-31", "tng", "generations", "ds9", "voyager", "first-contact", "insurrection", "nemesis", "lower-decks", "prodigy",
+        "star-trek-2009", "into-darkness", "beyond",
         "picard",
-        "discovery-s3-5", "starfleet-academy",
-        "star-trek-2009", "into-darkness", "beyond"
+        "discovery-s3-5", "starfleet-academy"
       ]
     }
   }
