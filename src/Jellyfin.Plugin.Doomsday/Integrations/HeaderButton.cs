@@ -48,24 +48,19 @@ public sealed class HeaderButtonRegistration : IHostedService
                 return;
             }
 
-            if (HeaderButtons.Any())
+            // Always loaded: besides the buttons, it sends Plugin Pages links to /Doomsday/ when the
+            // browser's cached web app doesn't have Plugin Pages' page yet. Without either it does nothing.
+            OptionalPlugins.InvokeWithJson(api, "RegisterTransformation", new
             {
-                OptionalPlugins.InvokeWithJson(api, "RegisterTransformation", new
-                {
-                    id = TransformationId,
-                    // The exact name, not a regex: File Transformation runs only the first matching
-                    // pipeline, so we must join the one Plugin Pages and others use for index.html.
-                    fileNamePattern = "index.html",
-                    callbackAssembly = typeof(HeaderInjection).Assembly.FullName,
-                    callbackClass = typeof(HeaderInjection).FullName,
-                    callbackMethod = nameof(HeaderInjection.Transform),
-                });
-                _logger.LogInformation("Added a Doomsday button to the Jellyfin header via File Transformation");
-            }
-            else
-            {
-                api.GetMethod("RemoveTransformation")?.Invoke(null, [TransformationId]);
-            }
+                id = TransformationId,
+                // The exact name, not a regex: File Transformation runs only the first matching
+                // pipeline, so we must join the one Plugin Pages and others use for index.html.
+                fileNamePattern = "index.html",
+                callbackAssembly = typeof(HeaderInjection).Assembly.FullName,
+                callbackClass = typeof(HeaderInjection).FullName,
+                callbackMethod = nameof(HeaderInjection.Transform),
+            });
+            _logger.LogInformation("Added Doomsday's header script via File Transformation");
         }
 #pragma warning disable CA1031 // An optional integration must never break server startup.
         catch (Exception ex)
@@ -79,14 +74,6 @@ public sealed class HeaderButtonRegistration : IHostedService
 /// <summary>The buttons header.js draws: the main Doomsday button and any per-franchise ones.</summary>
 public static class HeaderButtons
 {
-    /// <summary>Gets whether any header button is switched on.</summary>
-    /// <returns>True if the script should be injected.</returns>
-    public static bool Any()
-    {
-        var config = Plugin.Instance?.Configuration;
-        return config is null || config.ShowInJellyfinHeader || config.HeaderPacks.Any(PathStateService.IsVisible);
-    }
-
     /// <summary>Lists the buttons to draw, main button first.</summary>
     /// <param name="packs">Installed packs.</param>
     /// <returns>Buttons, as header.js expects them.</returns>
