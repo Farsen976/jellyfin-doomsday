@@ -19,7 +19,8 @@
     'M21.5 25.5L29.5 27.5L29.5 30.5L22 29.5Z M42.5 25.5L34.5 27.5L34.5 30.5L42 29.5Z' +
     'M29 32L30.2 32L30.6 40L29.4 40Z M35 32L33.8 32L33.4 40L34.6 40Z M25 42H39V44H25Z M26.5 46H37.5V48H26.5Z"/></svg>';
 
-  if (!BUTTONS.length) return;
+  // Nothing to do without buttons, unless menu links (Plugin Pages) may need rescuing.
+  if (!BUTTONS.length && !IN_APP) return;
 
   var css =
     '.doomsdayHeaderButtons{display:inline-flex;align-self:center;align-items:center;flex:none;gap:.4em;margin-right:.4em}' +
@@ -45,9 +46,39 @@
     return window.ApiClient ? window.ApiClient.getUrl(path) : '../' + path;
   }
 
+  // Set when Jellyfin answered "Page not found" for Plugin Pages' route: Plugin Pages is installed
+  // on the server, but this browser is running a cached copy of the web app from before it was.
+  var NO_PAGES_KEY = 'doomsday_no_plugin_pages';
+
+  function standalone(pack) {
+    return url('Doomsday/') + (pack ? '?pack=' + encodeURIComponent(pack) : '');
+  }
+
+  function inApp() {
+    if (!IN_APP) return false;
+    try {
+      return sessionStorage.getItem(NO_PAGES_KEY) !== '1';
+    } catch (e) {
+      return true;
+    }
+  }
+
   function href(b) {
-    if (IN_APP) return ROUTE;
-    return url('Doomsday/') + (b.pack ? '?pack=' + encodeURIComponent(b.pack) : '');
+    return inApp() ? ROUTE : standalone(b.pack);
+  }
+
+  // If Jellyfin shows its not-found page for a Doomsday link (ours or Plugin Pages' menu link),
+  // open the standalone page instead, on the same franchise, and link there from now on.
+  function rescue() {
+    var m = location.hash.match(/[?&]pageUrl=\/Doomsday\/embed(?:\?pack=([a-z0-9-]+))?/);
+    if (!m || !document.getElementById('fallbackPage')) return false;
+    try {
+      sessionStorage.setItem(NO_PAGES_KEY, '1');
+    } catch (e) {
+      /* the redirect still works */
+    }
+    location.replace(standalone(m[1] || stored(PACK_KEY)));
+    return true;
   }
 
   function stored(key) {
@@ -101,6 +132,8 @@
   }
 
   function ensure() {
+    if (IN_APP && rescue()) return;
+    if (!BUTTONS.length) return;
     var target = slot();
     if (!target) return;
     var group = document.querySelector('.doomsdayHeaderButtons');
@@ -114,7 +147,7 @@
     if (group.parentElement !== target.parent) {
       target.parent.insertBefore(group, target.before);
     }
-    var onPage = IN_APP && location.hash.indexOf('pageUrl=/Doomsday/') !== -1;
+    var onPage = inApp() && location.hash.indexOf('pageUrl=/Doomsday/') !== -1;
     var current = stored(PACK_KEY);
     var packActive = false;
     Array.prototype.forEach.call(group.children, function (a, i) {
