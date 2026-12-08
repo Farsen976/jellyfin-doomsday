@@ -48,14 +48,6 @@
         "unexpected-journey", "desolation-of-smaug", "battle-of-the-five-armies",
         "fellowship-of-the-ring", "two-towers", "return-of-the-king"
       ]
-    },
-    "essentials": {
-      "name": "The essentials",
-      "description": "The six Peter Jackson films, from Bilbo's journey to the fall of Sauron.",
-      "keys": [
-        "unexpected-journey", "desolation-of-smaug", "battle-of-the-five-armies",
-        "fellowship-of-the-ring", "two-towers", "return-of-the-king"
-      ]
     }
   }
 }
