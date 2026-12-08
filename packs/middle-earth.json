@@ -48,6 +48,15 @@
         "unexpected-journey", "desolation-of-smaug", "battle-of-the-five-armies",
         "fellowship-of-the-ring", "two-towers", "return-of-the-king"
       ]
+    },
+    "films": {
+      "name": "The film saga",
+      "description": "Only Peter Jackson's film continuity, in story order: The War of the Rohirrim (made as a prequel to his films), The Hobbit, then The Lord of the Rings. Leaves out The Rings of Power, which isn't canon with the films.",
+      "keys": [
+        "war-of-the-rohirrim",
+        "unexpected-journey", "desolation-of-smaug", "battle-of-the-five-armies",
+        "fellowship-of-the-ring", "two-towers", "return-of-the-king"
+      ]
     }
   }
 }
