@@ -64,7 +64,7 @@ public sealed record PackCharacter(string Name, string Actor, string? Image = nu
 public sealed record PackTheme(string Accent, string Emblem)
 {
     /// <summary>The emblems the web app ships (web/public/emblems). Original marks, no studio logos.</summary>
-    public static readonly IReadOnlySet<string> Emblems = new HashSet<string>(StringComparer.Ordinal) { "mask", "suns", "ring", "planet", "helix" };
+    public static readonly IReadOnlySet<string> Emblems = new HashSet<string>(StringComparer.Ordinal) { "mask", "suns", "ring", "planet", "helix", "arrow" };
 
     /// <summary>The look used when a pack doesn't set one.</summary>
     public static readonly PackTheme Default = new("#e62429", "mask");

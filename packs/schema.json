@@ -54,7 +54,8 @@
             "suns",
             "ring",
             "planet",
-            "helix"
+            "helix",
+            "arrow"
           ],
           "description": "Which of the plugin's original emblems to show (web/public/emblems). No studio logos."
         }
