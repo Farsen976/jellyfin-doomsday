@@ -80,6 +80,36 @@ public partial class DoomsdayController : ControllerBase
     }
 
     /// <summary>
+    /// Backdrop for a pack title, for the hero and chapter cards when you don't own anything from
+    /// them yet. Fetched once via Jellyfin's TMDB provider and cached, like posters.
+    /// </summary>
+    /// <param name="type">"movie" or "tv".</param>
+    /// <param name="tmdb">TMDB id.</param>
+    /// <param name="ct">Cancellation.</param>
+    /// <returns>The image.</returns>
+    [HttpGet("api/art/backdrop/{type}/{tmdb:int}")]
+    [AllowAnonymous]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetBackdrop(string type, int tmdb, CancellationToken ct)
+    {
+        var kind = type.Equals("tv", StringComparison.OrdinalIgnoreCase) ? NodeType.Tv : NodeType.Movie;
+        if (!_packs.HasTitle(kind, tmdb))
+        {
+            return NotFound();
+        }
+
+        var file = await _artwork.GetBackdropAsync(kind, tmdb, ct).ConfigureAwait(false);
+        if (file is null)
+        {
+            return NotFound();
+        }
+
+        Response.Headers.CacheControl = "public, max-age=604800";
+        return PhysicalFile(file, MediaTypeNames.Image.Jpeg);
+    }
+
+    /// <summary>
     /// Creates or refreshes the signed-in user's private playlist for a route, in route order,
     /// with only the titles they own. Safe to call repeatedly.
     /// </summary>
