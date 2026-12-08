@@ -103,3 +103,8 @@ export function itemUrl(itemId: string): string {
   if (embedded) return `#/details?id=${itemId}`;
   return `${serverBase}/web/#/details?id=${itemId}`;
 }
+
+/** Jellyfin's home screen, for the standalone page's way back. */
+export function homeUrl(): string {
+  return `${serverBase}/web/`;
+}
