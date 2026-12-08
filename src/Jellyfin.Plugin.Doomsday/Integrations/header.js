@@ -32,7 +32,14 @@
     '.doomsdayHeaderButton svg,.doomsdayHeaderButton i{width:1.45em;height:1.45em;flex:none;' +
     'filter:drop-shadow(0 0 4px color-mix(in srgb,var(--c) 60%,transparent))}' +
     '.doomsdayHeaderButton i{background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}' +
+    // Icon-only franchise buttons when there are several, or on narrower screens; the name stays as a tooltip.
+    '.doomsdayHeaderButtons.compact .doomsdayHeaderButton[data-pack]{padding:0;width:2.2em;justify-content:center}' +
+    '.doomsdayHeaderButtons.compact .doomsdayHeaderButton[data-pack] span{display:none}' +
+    '@media (max-width:1100px){.doomsdayHeaderButton[data-pack]{padding:0;width:2.2em;justify-content:center}.doomsdayHeaderButton[data-pack] span{display:none}}' +
     '@media (max-width:600px){.doomsdayHeaderButton{padding:0 .45em}.doomsdayHeaderButton span{display:none}}';
+
+  // More than two franchise buttons don't fit with their names next to Jellyfin's own icons.
+  var COMPACT = BUTTONS.filter(function (b) { return b.pack; }).length > 2;
 
   function url(path) {
     return window.ApiClient ? window.ApiClient.getUrl(path) : '../' + path;
@@ -99,7 +106,7 @@
     var group = document.querySelector('.doomsdayHeaderButtons');
     if (!group) {
       group = document.createElement('span');
-      group.className = 'doomsdayHeaderButtons';
+      group.className = 'doomsdayHeaderButtons' + (COMPACT ? ' compact' : '');
       BUTTONS.forEach(function (b) {
         group.appendChild(make(b));
       });

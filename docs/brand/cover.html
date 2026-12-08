@@ -71,19 +71,17 @@ html, body { margin: 0; background: #07090a; overflow: hidden; }
     starwars: { kicker: 'Star Wars', accent: '#ffd23f', glow: '#ffb81f', emblem: 'suns', routes: {
       release: { title: 'Release<br>order', sub: 'As it came out' },
       chronological: { title: 'Chrono&shy;logical', sub: 'In story order' },
-      essentials: { title: 'The<br>essentials', sub: 'The saga, short' } } },
+      machete: { title: 'Machete<br>order', sub: 'IV, V, II, III, VI' } } },
     'middle-earth': { kicker: 'Middle-earth', accent: '#c9a45c', glow: '#d9a441', emblem: 'ring', routes: {
       release: { title: 'Release<br>order', sub: 'As it came out' },
       chronological: { title: 'Chrono&shy;logical', sub: 'In story order' },
-      essentials: { title: 'The<br>essentials', sub: 'The six films' } } },
+      films: { title: 'The film<br>saga', sub: 'Jackson canon' } } },
     startrek: { kicker: 'Star Trek', accent: '#4aa8ff', glow: '#3f8cff', emblem: 'planet', routes: {
       release: { title: 'Release<br>order', sub: 'As it came out' },
-      chronological: { title: 'In-<br>universe', sub: 'By stardate' },
-      essentials: { title: 'The<br>essentials', sub: 'Where to start' } } },
+      chronological: { title: 'In-<br>universe', sub: 'By stardate' } } },
     xmen: { kicker: 'X-Men', accent: '#8b6cff', glow: '#7a5cff', emblem: 'helix', routes: {
       release: { title: 'Release<br>order', sub: 'As it came out' },
-      chronological: { title: 'Timeline', sub: 'In story order' },
-      essentials: { title: 'The<br>essentials', sub: 'The must-sees' } } },
+      chronological: { title: 'Timeline', sub: 'In story order' } } },
   };
   const q = new URLSearchParams(location.search);
   const packId = packs[q.get('pack')] ? q.get('pack') : 'mcu';

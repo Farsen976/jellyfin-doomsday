@@ -8,7 +8,8 @@ tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 packs=("$@")
 [ ${#packs[@]} -gt 0 ] || packs=(mcu starwars middle-earth startrek xmen)
 for pack in "${packs[@]}"; do
-  for route in release chronological essentials; do
+  # Every route the pack ships, so covers follow the pack file.
+  for route in $(jq -r '.routes | keys[]' "packs/$pack.json"); do
     for shape in square:1000 poster:1500; do
       name=${shape%%:*}; h=${shape##*:}
       chromium --headless=new --hide-scrollbars --user-data-dir="$tmp/profile" --virtual-time-budget=4000 \
