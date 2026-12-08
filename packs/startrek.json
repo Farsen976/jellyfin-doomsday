@@ -12,9 +12,7 @@
     { "key": "discovery-s1-2", "tmdb": 67198, "imdb": "tt5171438", "tvdb": 328711, "type": "tv", "seasons": [1, 2], "title": "Star Trek: Discovery (Seasons 1-2)", "year": 2017, "group": "23rd century",
       "introduces": [{ "name": "Michael Burnham", "actor": "Sonequa Martin-Green" }, { "name": "Saru", "actor": "Doug Jones" }, { "name": "Gabriel Lorca", "actor": "Jason Isaacs" }, { "name": "Paul Stamets", "actor": "Anthony Rapp" }, { "name": "Sylvia Tilly", "actor": "Mary Wiseman" }, { "name": "Philippa Georgiou", "actor": "Michelle Yeoh" }] },
     { "key": "short-treks", "tmdb": 82491, "imdb": "tt9059594", "tvdb": 376108, "type": "tv", "seasons": [1, 2], "title": "Star Trek: Short Treks", "year": 2018, "group": "23rd century" },
-    { "key": "section-31", "tmdb": 1114894, "imdb": "tt9603060", "type": "movie", "title": "Star Trek: Section 31", "year": 2025, "group": "23rd century",
-      "introduces": [{ "name": "Alok Sahar", "actor": "Omari Hardwick" }] },
-    { "key": "strange-new-worlds", "tmdb": 103516, "imdb": "tt12327578", "tvdb": 382389, "type": "tv", "seasons": [1, 2, 3], "title": "Star Trek: Strange New Worlds", "year": 2022, "group": "23rd century",
+    { "key": "strange-new-worlds", "tmdb": 103516, "imdb": "tt12327578", "tvdb": 382389, "type": "tv", "seasons": [1, 2, 3, 4], "title": "Star Trek: Strange New Worlds", "year": 2022, "group": "23rd century",
       "introduces": [{ "name": "La'An Noonien-Singh", "actor": "Christina Chong" }, { "name": "Erica Ortegas", "actor": "Melissa Navia" }, { "name": "Hemmer", "actor": "Bruce Horak" }] },
     { "key": "tos", "tmdb": 253, "imdb": "tt0060028", "tvdb": 77526, "type": "tv", "seasons": [1, 2, 3], "title": "Star Trek: The Original Series", "year": 1966, "group": "23rd century",
       "introduces": [{ "name": "James T. Kirk", "actor": "William Shatner" }, { "name": "Spock", "actor": "Leonard Nimoy" }, { "name": "Leonard McCoy", "actor": "DeForest Kelley" }, { "name": "Montgomery Scott", "actor": "James Doohan" }, { "name": "Nyota Uhura", "actor": "Nichelle Nichols" }, { "name": "Hikaru Sulu", "actor": "George Takei" }] },
@@ -28,6 +26,8 @@
       "introduces": [{ "name": "Sybok", "actor": "Laurence Luckinbill" }] },
     { "key": "undiscovered-country", "tmdb": 174, "imdb": "tt0102975", "type": "movie", "title": "Star Trek VI: The Undiscovered Country", "year": 1991, "group": "23rd century" },
 
+    { "key": "section-31", "tmdb": 1114894, "imdb": "tt9603060", "type": "movie", "title": "Star Trek: Section 31", "year": 2025, "group": "24th century",
+      "introduces": [{ "name": "Alok Sahar", "actor": "Omari Hardwick" }, { "name": "Rachel Garrett", "actor": "Kacey Rohl" }] },
     { "key": "tng", "tmdb": 655, "imdb": "tt0092455", "tvdb": 71470, "type": "tv", "seasons": [1, 2, 3, 4, 5, 6, 7], "title": "Star Trek: The Next Generation", "year": 1987, "group": "24th century",
       "introduces": [{ "name": "Jean-Luc Picard", "actor": "Patrick Stewart" }, { "name": "William Riker", "actor": "Jonathan Frakes" }, { "name": "Geordi La Forge", "actor": "LeVar Burton" }, { "name": "Worf", "actor": "Michael Dorn" }, { "name": "Deanna Troi", "actor": "Marina Sirtis" }, { "name": "Data", "actor": "Brent Spiner" }] },
     { "key": "generations", "tmdb": 193, "imdb": "tt0111280", "type": "movie", "title": "Star Trek Generations", "year": 1994, "group": "24th century",
@@ -52,7 +52,7 @@
     { "key": "discovery-s3-5", "tmdb": 67198, "imdb": "tt5171438", "tvdb": 328711, "type": "tv", "seasons": [3, 4, 5], "title": "Star Trek: Discovery (Seasons 3-5)", "year": 2020, "group": "32nd century",
       "introduces": [{ "name": "Cleveland Booker", "actor": "David Ajala" }, { "name": "Adira Tal", "actor": "Blu del Barrio" }] },
     { "key": "starfleet-academy", "tmdb": 223530, "imdb": "tt8622160", "tvdb": 433120, "type": "tv", "seasons": [1], "title": "Star Trek: Starfleet Academy", "year": 2026, "group": "32nd century",
-      "introduces": [{ "name": "Nahla Ake", "actor": "Holly Hunter" }, { "name": "Caleb Mir", "actor": "Sandro Rosta" }] },
+      "introduces": [{ "name": "Nahla Ake", "actor": "Holly Hunter" }, { "name": "Caleb Mir", "actor": "Sandro Rosta" }, { "name": "Nus Braka", "actor": "Paul Giamatti" }] },
 
     { "key": "star-trek-2009", "tmdb": 13475, "imdb": "tt0796366", "type": "movie", "title": "Star Trek", "year": 2009, "group": "The Kelvin timeline",
       "introduces": [{ "name": "Nero", "actor": "Eric Bana" }] },
@@ -76,9 +76,9 @@
       "description": "The prime timeline in story order from the 22nd century to the 32nd, with the alternate Kelvin timeline films at the end.",
       "keys": [
         "enterprise",
-        "discovery-s1-2", "short-treks", "section-31", "strange-new-worlds", "tos", "tas", "motion-picture", "wrath-of-khan",
+        "discovery-s1-2", "short-treks", "strange-new-worlds", "tos", "tas", "motion-picture", "wrath-of-khan",
         "search-for-spock", "voyage-home", "final-frontier", "undiscovered-country",
-        "tng", "generations", "ds9", "voyager", "first-contact", "insurrection", "nemesis", "lower-decks", "prodigy",
+        "section-31", "tng", "generations", "ds9", "voyager", "first-contact", "insurrection", "nemesis", "lower-decks", "prodigy",
         "picard",
         "discovery-s3-5", "starfleet-academy",
         "star-trek-2009", "into-darkness", "beyond"
