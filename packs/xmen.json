@@ -61,13 +61,6 @@
         "days-of-future-past", "apocalypse", "dark-phoenix",
         "deadpool", "deadpool-2", "new-mutants", "logan", "deadpool-wolverine"
       ]
-    },
-    "essentials": {
-      "name": "The essentials",
-      "description": "The short list: the films that define Fox's X-Men, ending with Deadpool & Wolverine.",
-      "keys": [
-        "x-men", "x2", "first-class", "days-of-future-past", "deadpool", "logan", "deadpool-2", "deadpool-wolverine"
-      ]
     }
   }
 }
