@@ -83,14 +83,6 @@
         "discovery-s3-5", "starfleet-academy",
         "star-trek-2009", "into-darkness", "beyond"
       ]
-    },
-    "essentials": {
-      "name": "The essentials",
-      "description": "The core crews and the best of the films: what a newcomer needs to follow any modern Star Trek.",
-      "keys": [
-        "tos", "wrath-of-khan", "voyage-home", "tng", "undiscovered-country", "ds9", "first-contact", "voyager",
-        "star-trek-2009", "discovery-s1-2", "picard", "lower-decks", "discovery-s3-5", "strange-new-worlds"
-      ]
     }
   }
 }
