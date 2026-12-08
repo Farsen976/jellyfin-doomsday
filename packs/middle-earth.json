@@ -10,6 +10,8 @@
       "introduces": [{ "name": "Arondir", "actor": "Ismael Cruz Córdova" }, { "name": "Durin IV", "actor": "Owain Arthur" }, { "name": "Nori Brandyfoot", "actor": "Markella Kavenagh" }, { "name": "Míriel", "actor": "Cynthia Addai-Robinson" }, { "name": "Celebrimbor", "actor": "Charles Edwards" }, { "name": "Adar", "actor": "Joseph Mawle" }] },
     { "key": "rings-of-power-s2", "tmdb": 84773, "imdb": "tt7631058", "tvdb": 367506, "type": "tv", "seasons": [2], "title": "The Rings of Power (Season 2)", "year": 2024, "group": "The Second Age",
       "introduces": [{ "name": "Tom Bombadil", "actor": "Rory Kinnear" }] },
+    { "key": "rings-of-power-s3", "tmdb": 84773, "imdb": "tt7631058", "tvdb": 367506, "type": "tv", "seasons": [3], "title": "The Rings of Power (Season 3)", "year": 2026, "group": "The Second Age",
+      "introduces": [{ "name": "Anárion", "actor": "Andrew Richardson" }, { "name": "Thráin", "actor": "Eddie Marsan" }, { "name": "Khamûl", "actor": "Zubin Varla" }, { "name": "Marnûkh", "actor": "Adam Young" }] },
 
     { "key": "war-of-the-rohirrim", "tmdb": 839033, "imdb": "tt14824600", "type": "movie", "title": "The Lord of the Rings: The War of the Rohirrim", "year": 2024, "group": "The War of the Rohirrim",
       "introduces": [{ "name": "Helm Hammerhand", "actor": "Brian Cox" }, { "name": "Héra", "actor": "Gaia Wise" }, { "name": "Wulf", "actor": "Luke Pasqualino" }] },
@@ -35,22 +37,14 @@
       "keys": [
         "fellowship-of-the-ring", "two-towers", "return-of-the-king",
         "unexpected-journey", "desolation-of-smaug", "battle-of-the-five-armies",
-        "rings-of-power-s1", "rings-of-power-s2", "war-of-the-rohirrim"
+        "rings-of-power-s1", "rings-of-power-s2", "war-of-the-rohirrim", "rings-of-power-s3"
       ]
     },
     "chronological": {
       "name": "Chronological",
       "description": "Story order, from the forging of the Rings in the Second Age to the end of the Third.",
       "keys": [
-        "rings-of-power-s1", "rings-of-power-s2", "war-of-the-rohirrim",
-        "unexpected-journey", "desolation-of-smaug", "battle-of-the-five-armies",
-        "fellowship-of-the-ring", "two-towers", "return-of-the-king"
-      ]
-    },
-    "essentials": {
-      "name": "The essentials",
-      "description": "The six Peter Jackson films, from Bilbo's journey to the fall of Sauron.",
-      "keys": [
+        "rings-of-power-s1", "rings-of-power-s2", "rings-of-power-s3", "war-of-the-rohirrim",
         "unexpected-journey", "desolation-of-smaug", "battle-of-the-five-armies",
         "fellowship-of-the-ring", "two-towers", "return-of-the-king"
       ]
