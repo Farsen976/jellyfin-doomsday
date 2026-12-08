@@ -40,7 +40,7 @@
     { "key": "deadpool-wolverine", "tmdb": 533535, "imdb": "tt6263850", "type": "movie", "title": "Deadpool & Wolverine", "year": 2024, "group": "The Disney era",
       "introduces": [{ "name": "Cassandra Nova", "actor": "Emma Corrin" }, { "name": "Mr. Paradox", "actor": "Matthew Macfadyen" }] },
     { "key": "x-men-97-s2", "tmdb": 138502, "imdb": "tt16026746", "tvdb": 412432, "type": "tv", "seasons": [2], "title": "X-Men '97 (Season 2)", "year": 2026, "group": "The Disney era",
-      "introduces": [{ "name": "Apocalypse", "actor": "Ross Marquand" }, { "name": "Psylocke", "actor": "Naoko Mori" }] }
+      "introduces": [{ "name": "Psylocke", "actor": "Naoko Mori" }] }
   ],
   "routes": {
     "release": {
