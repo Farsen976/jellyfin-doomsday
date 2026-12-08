@@ -110,7 +110,28 @@ public sealed record HeaderButton(string? Pack, string Label, string Accent, str
 /// <summary>The File Transformation callback: adds our script to the web app's index.html.</summary>
 public static class HeaderInjection
 {
-    internal const string ScriptTag = "<script src=\"../Doomsday/header.js\" defer></script>";
+    private const string ScriptPath = "../Doomsday/header.js";
+
+    /// <summary>
+    /// Gets the script tag. Its URL carries a version that changes with the plugin and its button
+    /// settings, so browsers fetch the new script even where a CDN (e.g. Cloudflare's Browser Cache
+    /// TTL) overrides our no-cache header and tells them to keep the old one for hours.
+    /// </summary>
+    internal static string ScriptTag => $"<script src=\"{ScriptPath}?v={Version()}\" defer></script>";
+
+    private static string Version()
+    {
+        var config = Plugin.Instance?.Configuration;
+        var state = string.Join(
+            '|',
+            typeof(HeaderInjection).Assembly.GetName().Version?.ToString() ?? "0",
+            PluginPagesRegistration.Registered,
+            config?.ShowInJellyfinHeader,
+            string.Join(',', config?.HeaderPacks ?? []),
+            string.Join(',', config?.HiddenPacks ?? []));
+        var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(state));
+        return Convert.ToHexStringLower(hash.AsSpan(0, 5));
+    }
 
     /// <summary>Returns index.html with the header script added (once). Anything else comes back unchanged:
     /// File Transformation treats the pattern as a regex too, so web app chunks such as
@@ -121,7 +142,7 @@ public static class HeaderInjection
     {
         ArgumentNullException.ThrowIfNull(payload);
         var html = payload.Contents ?? string.Empty;
-        if (html.Contains(ScriptTag, StringComparison.Ordinal))
+        if (html.Contains(ScriptPath, StringComparison.Ordinal))
         {
             return html;
         }
