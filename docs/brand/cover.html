@@ -80,8 +80,7 @@ html, body { margin: 0; background: #07090a; overflow: hidden; }
       chronological: { title: 'In-<br>universe', sub: 'By stardate' } } },
     xmen: { kicker: 'X-Men', accent: '#8b6cff', glow: '#7a5cff', emblem: 'helix', routes: {
       release: { title: 'Release<br>order', sub: 'As it came out' },
-      chronological: { title: 'Timeline', sub: 'In story order' },
-      essentials: { title: 'The<br>essentials', sub: 'The must-sees' } } },
+      chronological: { title: 'Timeline', sub: 'In story order' } } },
   };
   const q = new URLSearchParams(location.search);
   const packId = packs[q.get('pack')] ? q.get('pack') : 'mcu';

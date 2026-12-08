@@ -35,36 +35,31 @@
     { "key": "new-mutants", "tmdb": 340102, "imdb": "tt4682266", "type": "movie", "title": "The New Mutants", "year": 2020, "group": "The last Fox years",
       "introduces": [{ "name": "Wolfsbane", "actor": "Maisie Williams" }, { "name": "Magik", "actor": "Anya Taylor-Joy" }, { "name": "Cannonball", "actor": "Charlie Heaton" }, { "name": "Mirage", "actor": "Blu Hunt" }, { "name": "Sunspot", "actor": "Henry Zaga" }] },
 
-    { "key": "x-men-97", "tmdb": 138502, "imdb": "tt16026746", "tvdb": 412432, "type": "tv", "seasons": [1], "title": "X-Men '97", "year": 2024, "group": "The Disney era",
+    { "key": "x-men-97", "tmdb": 138502, "imdb": "tt16026746", "tvdb": 412432, "type": "tv", "seasons": [1], "title": "X-Men '97 (Season 1)", "year": 2024, "group": "The Disney era",
       "introduces": [{ "name": "Morph", "actor": "J.P. Karliak" }, { "name": "Bastion", "actor": "Theo James" }] },
     { "key": "deadpool-wolverine", "tmdb": 533535, "imdb": "tt6263850", "type": "movie", "title": "Deadpool & Wolverine", "year": 2024, "group": "The Disney era",
-      "introduces": [{ "name": "Cassandra Nova", "actor": "Emma Corrin" }, { "name": "Mr. Paradox", "actor": "Matthew Macfadyen" }] }
+      "introduces": [{ "name": "Cassandra Nova", "actor": "Emma Corrin" }, { "name": "Mr. Paradox", "actor": "Matthew Macfadyen" }] },
+    { "key": "x-men-97-s2", "tmdb": 138502, "imdb": "tt16026746", "tvdb": 412432, "type": "tv", "seasons": [2], "title": "X-Men '97 (Season 2)", "year": 2026, "group": "The Disney era",
+      "introduces": [{ "name": "Apocalypse", "actor": "Ross Marquand" }, { "name": "Psylocke", "actor": "Naoko Mori" }] }
   ],
   "routes": {
     "release": {
       "name": "Release order",
-      "description": "Every film from X-Men to Deadpool & Wolverine, in the order it came out.",
+      "description": "Every film from X-Men to Deadpool & Wolverine, plus both seasons of X-Men '97, in the order they came out. The order most guides suggest for a first watch.",
       "keys": [
         "x-men", "x2", "last-stand",
         "origins-wolverine", "first-class", "the-wolverine", "days-of-future-past",
         "deadpool", "apocalypse", "logan", "deadpool-2", "dark-phoenix", "new-mutants",
-        "x-men-97", "deadpool-wolverine"
+        "x-men-97", "deadpool-wolverine", "x-men-97-s2"
       ]
     },
     "chronological": {
       "name": "Timeline",
-      "description": "Story order by when each title is set; Days of Future Past rewrites the timeline, so the films after it (and the separate X-Men '97, set in 1997) follow the new one.",
+      "description": "Story order, one timeline at a time: the original timeline through The Wolverine, then Days of Future Past resets history and the rest follow the new one. Deadpool & Wolverine comes after Logan because it picks up from Logan's death. X-Men '97 is its own continuity, so it's left out.",
       "keys": [
         "first-class", "origins-wolverine", "x-men", "x2", "last-stand", "the-wolverine",
-        "days-of-future-past", "apocalypse", "dark-phoenix", "x-men-97", "new-mutants",
-        "deadpool", "deadpool-2", "logan", "deadpool-wolverine"
-      ]
-    },
-    "essentials": {
-      "name": "The essentials",
-      "description": "The short list: the films that define Fox's X-Men, ending with Deadpool & Wolverine.",
-      "keys": [
-        "x-men", "x2", "first-class", "days-of-future-past", "deadpool", "logan", "deadpool-2", "deadpool-wolverine"
+        "days-of-future-past", "apocalypse", "dark-phoenix",
+        "deadpool", "deadpool-2", "new-mutants", "logan", "deadpool-wolverine"
       ]
     }
   }
