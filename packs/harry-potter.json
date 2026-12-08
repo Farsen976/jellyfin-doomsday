@@ -265,6 +265,10 @@
         {
           "name": "Credence Barebone",
           "actor": "Ezra Miller"
+        },
+        {
+          "name": "Gellert Grindelwald",
+          "actor": "Johnny Depp"
         }
       ]
     },
@@ -277,10 +281,6 @@
       "year": 2018,
       "group": "Fantastic Beasts",
       "introduces": [
-        {
-          "name": "Gellert Grindelwald",
-          "actor": "Johnny Depp"
-        },
         {
           "name": "Young Albus Dumbledore",
           "actor": "Jude Law"
