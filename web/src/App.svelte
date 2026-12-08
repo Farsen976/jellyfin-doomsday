@@ -40,6 +40,10 @@
   let selected = $state<NodeState | null>(null);
 
   const pack = $derived(packs.find((p) => p.Id === packId) ?? packs[0]);
+  // On its own page, the browser tab names the franchise you're looking at.
+  $effect(() => {
+    if (!embedded && pack) document.title = `${pack.ShortName ?? pack.Name} · Doomsday`;
+  });
   // The chosen franchises, plus the open one if a header link opened one that isn't chosen.
   const shown = $derived.by(() => {
     const ids = chosen.includes(packId) ? chosen : [...chosen, packId];
@@ -246,7 +250,7 @@
       <nav class="brandbar">
         <span class="lead">
           <a class="home" href={homeUrl()} title="Back to Jellyfin's home screen"><span aria-hidden="true">←</span> Jellyfin</a>
-          <span class="brand"><PackEmblem emblem={pack.Theme?.Emblem} color="var(--red)" size={26} />Doomsday</span>
+          <span class="brand"><PackEmblem emblem="mask" color="var(--red)" size={26} />Doomsday</span>
         </span>
         {#if session?.userName}
           <button class="who" onclick={doSignOut} title="Sign out">{session.userName}</button>
