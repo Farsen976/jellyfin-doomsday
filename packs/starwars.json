@@ -93,13 +93,12 @@
         "resistance", "force-awakens", "last-jedi", "rise-of-skywalker"
       ]
     },
-    "essentials": {
-      "name": "The essentials",
-      "description": "The nine Skywalker saga films plus the side stories everyone should see, in story order.",
+    "machete": {
+      "name": "Machete order",
+      "description": "Rod Hilton's famous film order: IV, V, then the prequels as a flashback before VI, keeping Vader's reveal intact. Skips Episode I, then the sequels.",
       "keys": [
-        "phantom-menace", "attack-of-the-clones", "clone-wars-s7", "revenge-of-the-sith",
-        "andor", "rogue-one", "a-new-hope", "empire-strikes-back", "return-of-the-jedi",
-        "mandalorian-s1", "mandalorian-s2", "force-awakens", "last-jedi", "rise-of-skywalker"
+        "a-new-hope", "empire-strikes-back", "attack-of-the-clones", "revenge-of-the-sith", "return-of-the-jedi",
+        "force-awakens", "last-jedi", "rise-of-skywalker"
       ]
     }
   }
