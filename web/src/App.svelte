@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
-  import { api, HttpError } from './lib/api';
+  import { api, homeUrl, HttpError } from './lib/api';
   import { restoreSession, saveSession, signOut } from './lib/auth';
   import Login from './lib/Login.svelte';
   import NodeCard from './lib/NodeCard.svelte';
@@ -244,7 +244,10 @@
   {:else}
     {#if !embedded}
       <nav class="brandbar">
-        <span class="brand"><PackEmblem emblem={pack.Theme?.Emblem} color="var(--red)" size={26} />Doomsday</span>
+        <span class="lead">
+          <a class="home" href={homeUrl()} title="Back to Jellyfin's home screen"><span aria-hidden="true">←</span> Jellyfin</a>
+          <span class="brand"><PackEmblem emblem={pack.Theme?.Emblem} color="var(--red)" size={26} />Doomsday</span>
+        </span>
         {#if session?.userName}
           <button class="who" onclick={doSignOut} title="Sign out">{session.userName}</button>
         {/if}
@@ -336,6 +339,28 @@
     font-size: 22px;
     letter-spacing: 0.32em;
     text-transform: uppercase;
+  }
+  .lead {
+    display: inline-flex;
+    align-items: center;
+    gap: 18px;
+    min-width: 0;
+  }
+  .home {
+    flex: none;
+    border: 1px solid var(--line-strong);
+    background: rgba(10, 10, 11, 0.5);
+    border-radius: 4px;
+    padding: 6px 12px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    backdrop-filter: blur(6px);
+  }
+  .home:hover,
+  .home:focus-visible {
+    color: var(--fg);
+    border-color: var(--red);
   }
   .who {
     border: 1px solid var(--line-strong);
