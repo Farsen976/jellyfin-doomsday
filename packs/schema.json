@@ -57,7 +57,8 @@
             "helix",
             "arrow",
             "zap",
-            "sight"
+            "sight",
+            "hero-mask"
           ],
           "description": "Which of the plugin's original emblems to show (web/public/emblems). No studio logos."
         }
