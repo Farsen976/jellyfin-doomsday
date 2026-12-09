@@ -16,7 +16,11 @@ public sealed record PackSummary(string Id, string Name, IReadOnlyList<RouteSumm
 }
 
 /// <summary>A route and how many nodes it has.</summary>
-public sealed record RouteSummary(string Id, string Name, string? Description, int Count);
+public sealed record RouteSummary(string Id, string Name, string? Description, int Count)
+{
+    /// <summary>Gets a value indicating whether this is the user's own order rather than one of the pack's.</summary>
+    public bool Custom { get; init; }
+}
 
 /// <summary>One user's view of one route.</summary>
 public sealed record PathState(

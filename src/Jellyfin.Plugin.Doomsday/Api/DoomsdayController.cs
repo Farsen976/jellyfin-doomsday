@@ -36,9 +36,11 @@ public partial class DoomsdayController : ControllerBase
     private readonly ArtworkCache _artwork;
     private readonly PackRegistry _packs;
     private readonly PackChoices _choices;
+    private readonly CustomRoutes _custom;
 
-    public DoomsdayController(IUserManager userManager, PathStateService paths, PlaylistService playlists, CollectionService collections, ArtworkCache artwork, PackRegistry packs, PackChoices choices)
+    public DoomsdayController(IUserManager userManager, PathStateService paths, PlaylistService playlists, CollectionService collections, ArtworkCache artwork, PackRegistry packs, PackChoices choices, CustomRoutes custom)
     {
+        _custom = custom;
         _choices = choices;
         _userManager = userManager;
         _paths = paths;
@@ -162,13 +164,90 @@ public partial class DoomsdayController : ControllerBase
         return result is null ? NotFound() : result;
     }
 
-    /// <summary>Lists the available packs and their routes.</summary>
+    /// <summary>Lists the available packs and their routes, including the user's own orders.</summary>
     /// <returns>Pack summaries.</returns>
     [HttpGet("api/packs")]
     [Authorize]
     [Produces(MediaTypeNames.Application.Json)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public ActionResult<IReadOnlyList<PackSummary>> GetPacks() => Ok(_paths.ListPacks());
+    public ActionResult<IReadOnlyList<PackSummary>> GetPacks() => Ok(_paths.ListPacks(User.GetJellyfinUserId()));
+
+    /// <summary>Every title in a pack, in the pack's order, for building your own watch order.</summary>
+    /// <param name="packId">Pack id.</param>
+    /// <returns>The titles.</returns>
+    [HttpGet("api/packs/{packId}/titles")]
+    [Authorize]
+    [Produces(MediaTypeNames.Application.Json)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public ActionResult<IReadOnlyList<PackTitle>> GetTitles(string packId)
+    {
+        var pack = _packs.Get(packId);
+        if (pack is null || !PathStateService.IsVisible(pack.Id))
+        {
+            return NotFound();
+        }
+
+        return pack.Nodes.Select(n => new PackTitle(n.Key, n.Title, n.Year, n.Type, n.Tmdb, n.Group, n.Seasons)).ToList();
+    }
+
+    /// <summary>
+    /// Saves the signed-in user's own watch order for a pack. It shows up as an extra route
+    /// ("mine") that works like the pack's own, playlists included.
+    /// </summary>
+    /// <param name="packId">Pack id.</param>
+    /// <param name="request">Name, the route it started from, and the titles in order.</param>
+    /// <returns>The saved route.</returns>
+    [HttpPut("api/me/packs/{packId}/route")]
+    [Authorize]
+    [Produces(MediaTypeNames.Application.Json)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public ActionResult<RouteSummary> SetCustomRoute(string packId, [FromBody] CustomRouteRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var user = CurrentUser();
+        if (user is null)
+        {
+            return Unauthorized();
+        }
+
+        var pack = _packs.Get(packId);
+        if (pack is null || !PathStateService.IsVisible(pack.Id))
+        {
+            return NotFound();
+        }
+
+        var route = CustomRoutes.Clean(pack, request.Name, request.Base, request.Keys, out var error);
+        if (route is null)
+        {
+            return BadRequest(error);
+        }
+
+        _custom.Set(user.Id, pack.Id, route);
+        return new RouteSummary(CustomRoutes.RouteId, route.Name, null, route.Keys.Count) { Custom = true };
+    }
+
+    /// <summary>Deletes the signed-in user's own watch order for a pack.</summary>
+    /// <param name="packId">Pack id.</param>
+    /// <returns>No content.</returns>
+    [HttpDelete("api/me/packs/{packId}/route")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public IActionResult DeleteCustomRoute(string packId)
+    {
+        var user = CurrentUser();
+        if (user is null)
+        {
+            return Unauthorized();
+        }
+
+        _custom.Remove(user.Id, packId);
+        return NoContent();
+    }
 
     /// <summary>Headshot for an actor listed in a pack, cached on the server.</summary>
     /// <param name="slug">Actor slug, e.g. "chadwick-boseman".</param>
