@@ -37,7 +37,6 @@
     gap: 8px;
     max-width: 100%;
     overflow-x: auto;
-    scrollbar-width: none;
   }
   .list button {
     flex: none;

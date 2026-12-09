@@ -14,6 +14,7 @@ public static class PackCategories
         ("superheroes", "Superheroes"),
         ("sci-fi", "Sci-fi & space"),
         ("fantasy", "Fantasy & adventure"),
+        ("horror", "Horror"),
         (Other, "More franchises"),
     ];
 
