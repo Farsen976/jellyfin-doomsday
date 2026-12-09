@@ -4,6 +4,8 @@
   "name": "Star Wars",
   "shortName": "Star Wars",
   "version": 1,
+  "category": "sci-fi",
+  "popularity": 95,
   "theme": { "accent": "#ffd23f", "emblem": "suns" },
   "nodes": [
     { "key": "acolyte", "tmdb": 114479, "imdb": "tt12262202", "tvdb": 393197, "type": "tv", "seasons": [1], "title": "The Acolyte", "year": 2024, "group": "The High Republic",

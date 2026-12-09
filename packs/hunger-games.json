@@ -4,6 +4,8 @@
   "name": "The Hunger Games",
   "shortName": "Hunger Games",
   "version": 1,
+  "category": "fantasy",
+  "popularity": 60,
   "theme": { "accent": "#f06e28", "emblem": "arrow" },
   "nodes": [
     { "key": "ballad-of-songbirds-and-snakes", "tmdb": 695721, "imdb": "tt10545296", "type": "movie", "title": "The Hunger Games: The Ballad of Songbirds & Snakes", "year": 2023, "group": "The Early Games",

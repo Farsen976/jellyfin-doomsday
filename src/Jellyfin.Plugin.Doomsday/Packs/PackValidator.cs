@@ -12,6 +12,16 @@ public static partial class PackValidator
         var errors = new List<string>();
         var keys = new HashSet<string>(StringComparer.Ordinal);
 
+        if (pack.Category is not null && !PackCategories.IsKnown(pack.Category))
+        {
+            errors.Add($"unknown category '{pack.Category}' (expected one of: {string.Join(", ", PackCategories.Ids)})");
+        }
+
+        if (pack.Popularity is < 0 or > 100)
+        {
+            errors.Add($"popularity {pack.Popularity} is outside 0 to 100");
+        }
+
         foreach (var node in pack.Nodes)
         {
             if (!keys.Add(node.Key))

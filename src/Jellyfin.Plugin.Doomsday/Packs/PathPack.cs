@@ -17,6 +17,12 @@ public sealed record PathPack
     /// <summary>Gets how the franchise looks: accent colour and emblem.</summary>
     public PackTheme? Theme { get; init; }
 
+    /// <summary>Gets which shelf the franchise sits on in lists, e.g. "superheroes" (see <see cref="PackCategories"/>).</summary>
+    public string? Category { get; init; }
+
+    /// <summary>Gets a rough popularity from 1 to 100; within a shelf, more popular franchises come first.</summary>
+    public int Popularity { get; init; }
+
     public PackFinale? Finale { get; init; }
 
     public required IReadOnlyList<PathNode> Nodes { get; init; }

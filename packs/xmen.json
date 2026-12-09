@@ -4,6 +4,8 @@
   "name": "X-Men",
   "shortName": "X-Men",
   "version": 1,
+  "category": "superheroes",
+  "popularity": 70,
   "theme": { "accent": "#8b6cff", "emblem": "helix" },
   "nodes": [
     { "key": "x-men", "tmdb": 36657, "imdb": "tt0120903", "type": "movie", "title": "X-Men", "year": 2000, "group": "The original trilogy",

@@ -4,6 +4,8 @@
   "name": "Middle-earth",
   "shortName": "Middle-earth",
   "version": 1,
+  "category": "fantasy",
+  "popularity": 85,
   "theme": { "accent": "#c9a45c", "emblem": "ring" },
   "nodes": [
     { "key": "rings-of-power-s1", "tmdb": 84773, "imdb": "tt7631058", "tvdb": 367506, "type": "tv", "seasons": [1], "title": "The Rings of Power (Season 1)", "year": 2022, "group": "The Second Age",

@@ -4,6 +4,8 @@
   "name": "Harry Potter",
   "shortName": "Potter",
   "version": 1,
+  "category": "fantasy",
+  "popularity": 90,
   "theme": {
     "accent": "#d4af37",
     "emblem": "zap"

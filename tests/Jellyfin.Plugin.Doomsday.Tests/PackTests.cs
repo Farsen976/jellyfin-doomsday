@@ -104,6 +104,42 @@ public class PackTests
     }
 
     [Fact]
+    public void ValidatorChecksCategoryAndPopularity()
+    {
+        var pack = Parse("""
+            {"id":"t","name":"T","version":1,"category":"westerns","popularity":120,
+             "nodes":[{"key":"a","tmdb":1,"type":"movie","title":"A","year":2000}],
+             "routes":{"r":{"name":"R","keys":["a"]}}}
+            """, validate: false);
+        var errors = PackValidator.Validate(pack);
+        Assert.Contains(errors, e => e.Contains("unknown category 'westerns'", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Contains("popularity 120", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void PacksAreListedByShelfThenPopularity()
+    {
+        var all = Registry.All;
+        Assert.Equal("mcu", all[0].Id);
+        Assert.All(all, p => Assert.NotNull(p.Category));
+        var ranks = all.Select(p => PackCategories.Rank(p.Category)).ToList();
+        Assert.Equal(ranks.Order().ToList(), ranks);
+        foreach (var shelf in all.GroupBy(p => p.Category))
+        {
+            var pops = shelf.Select(p => p.Popularity).ToList();
+            Assert.Equal(pops.OrderDescending().ToList(), pops);
+        }
+    }
+
+    [Fact]
+    public void CategoryLabelsFallBackToTheLastShelf()
+    {
+        Assert.Equal("Superheroes", PackCategories.Label("superheroes"));
+        Assert.Equal("More franchises", PackCategories.Label(null));
+        Assert.Equal("More franchises", PackCategories.Label("nope"));
+    }
+
+    [Fact]
     public void ValidatorAllowsSameShowWithDistinctSeasons()
     {
         var pack = Parse("""
