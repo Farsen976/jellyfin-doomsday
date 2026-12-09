@@ -48,11 +48,9 @@
   $effect(() => {
     if (!embedded && pack) document.title = `${pack.ShortName ?? pack.Name} · Doomsday`;
   });
-  // The chosen franchises, plus the open one if a header link opened one that isn't chosen.
-  const shown = $derived.by(() => {
-    const ids = chosen.includes(packId) ? chosen : [...chosen, packId];
-    return ids.map((id) => packs.find((p) => p.Id === id)).filter((p): p is PackSummary => !!p);
-  });
+  // The chosen franchises, plus the open one if a header link opened one that isn't chosen, in
+  // the server's order (by shelf, most popular first) so the bar matches the picker.
+  const shown = $derived(packs.filter((p) => p.Id === packId || chosen.includes(p.Id)));
   const nextUp = $derived(path?.Nodes.find((n) => n.Key === path?.NextUpKey));
   // Contiguous runs of the same group (phase) become chapters, in route order.
   const chapters = $derived.by(() => {
