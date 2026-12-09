@@ -57,6 +57,8 @@ export interface PackSummary {
   Theme: PackTheme;
   /** Distinct movies and shows in the pack. */
   Titles: number;
+  /** Heading of the shelf it sits on, e.g. "Superheroes". Packs arrive in shelf order. */
+  Category: string;
   Routes: RouteSummary[];
   Finale?: Finale;
 }

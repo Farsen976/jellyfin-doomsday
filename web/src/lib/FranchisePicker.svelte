@@ -29,8 +29,16 @@
   let busy = $state(false);
   let error = $state<string | null>(null);
 
-  // Most-owned first, so the franchises people care about lead.
-  const ordered = $derived([...packs].sort((a, b) => (owned[b.Id] ?? 0) - (owned[a.Id] ?? 0) || a.Name.localeCompare(b.Name)));
+  // Packs arrive by shelf, most popular first; each shelf gets its own heading.
+  const shelves = $derived.by(() => {
+    const out: { name: string; packs: PackSummary[] }[] = [];
+    for (const p of packs) {
+      const last = out.at(-1);
+      if (last?.name === p.Category) last.packs.push(p);
+      else out.push({ name: p.Category, packs: [p] });
+    }
+    return out;
+  });
 
   function toggle(id: string) {
     const next = new Set(picked);
@@ -39,12 +47,23 @@
     picked = next;
   }
 
+  // Ticks a whole shelf, or clears it when it's already all ticked.
+  function toggleShelf(shelf: PackSummary[]) {
+    const all = shelf.every((p) => picked.has(p.Id));
+    const next = new Set(picked);
+    for (const p of shelf) {
+      if (all) next.delete(p.Id);
+      else next.add(p.Id);
+    }
+    picked = next;
+  }
+
   async function save() {
     busy = true;
     error = null;
     try {
       // Keep the on-screen order so the switcher matches what people saw here.
-      await onsave(ordered.filter((p) => picked.has(p.Id)).map((p) => p.Id));
+      await onsave(packs.filter((p) => picked.has(p.Id)).map((p) => p.Id));
     } catch {
       error = 'Couldn’t save that. Try again.';
       busy = false;
@@ -59,20 +78,32 @@
     {chosen ? 'Pick the franchises to show.' : 'We ticked the ones you already have.'} You can change this any time.
   </p>
 
-  <div class="grid">
-    {#each ordered as p (p.Id)}
-      {@const have = owned[p.Id] ?? 0}
-      <button type="button" class="card" style:--c={p.Theme.Accent} aria-pressed={picked.has(p.Id)} onclick={() => toggle(p.Id)}>
-        <span class="check" aria-hidden="true">
-          <svg viewBox="0 0 16 16" width="12" height="12"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
-        </span>
-        <span class="glyph"><PackEmblem emblem={p.Theme.Emblem} color="var(--c)" size={30} /></span>
-        <span class="name">{p.Name}</span>
-        <span class="own">{have ? `You have ${have} of ${p.Titles}` : `None on this server · ${p.Titles} titles`}</span>
-        <span class="meter"><i style:width="{(100 * have) / Math.max(1, p.Titles)}%"></i></span>
-      </button>
-    {/each}
-  </div>
+  {#each shelves as shelf (shelf.name)}
+    {@const all = shelf.packs.every((p) => picked.has(p.Id))}
+    <section class="shelf" aria-labelledby="shelf-{shelf.name}">
+      <header>
+        <h2 id="shelf-{shelf.name}">{shelf.name}</h2>
+        <span class="n">{shelf.packs.length}</span>
+        {#if shelf.packs.length > 1}
+          <button type="button" class="all" onclick={() => toggleShelf(shelf.packs)}>{all ? 'Clear' : 'Pick all'}</button>
+        {/if}
+      </header>
+      <div class="grid">
+        {#each shelf.packs as p (p.Id)}
+          {@const have = owned[p.Id] ?? 0}
+          <button type="button" class="card" style:--c={p.Theme.Accent} aria-pressed={picked.has(p.Id)} onclick={() => toggle(p.Id)}>
+            <span class="check" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="12" height="12"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </span>
+            <span class="glyph"><PackEmblem emblem={p.Theme.Emblem} color="var(--c)" size={30} /></span>
+            <span class="name">{p.Name}</span>
+            <span class="own">{have ? `You have ${have} of ${p.Titles}` : `None on this server · ${p.Titles} titles`}</span>
+            <span class="meter"><i style:width="{(100 * have) / Math.max(1, p.Titles)}%"></i></span>
+          </button>
+        {/each}
+      </div>
+    </section>
+  {/each}
 
   <div class="bar">
     <span class="count" aria-live="polite">
@@ -102,6 +133,43 @@
   .hint {
     margin: 0 0 26px;
     color: var(--muted);
+  }
+  .shelf + .shelf {
+    margin-top: 26px;
+  }
+  .shelf header {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  h2 {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .n {
+    font-size: 12px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .all {
+    margin-left: auto;
+    padding: 4px 2px;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 13px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .all:hover {
+    color: var(--fg);
   }
   .grid {
     display: grid;
@@ -194,6 +262,35 @@
   .actions {
     display: flex;
     gap: 10px;
+  }
+  /* On phones each franchise is a compact row, so a long list stays short. */
+  @media (max-width: 560px) {
+    .grid {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .card {
+      grid-template-columns: 40px 1fr;
+      align-items: center;
+      gap: 4px 12px;
+      padding: 12px 46px 12px 12px;
+    }
+    .glyph {
+      grid-row: span 2;
+      width: 40px;
+      height: 40px;
+    }
+    .name {
+      font-size: 19px;
+    }
+    .meter {
+      grid-column: 1 / -1;
+      height: 4px;
+    }
+    .check {
+      top: 50%;
+      transform: translateY(-50%);
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .card,
