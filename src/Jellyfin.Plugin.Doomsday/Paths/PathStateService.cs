@@ -38,7 +38,9 @@ public sealed class PathStateService
             p.Name,
             [
                 .. p.Routes.Select(r => new RouteSummary(r.Key, r.Value.Name, r.Value.Description, r.Value.Keys.Count)),
-                .. userId is { } id && _custom.GetRoute(id, p) is { } mine ? [Summary(CustomRoutes.RouteId, mine)] : Array.Empty<RouteSummary>(),
+                .. userId is { } id && _custom.GetRoute(id, p) is { } mine
+                    ? [Summary(CustomRoutes.RouteId, mine) with { Base = _custom.Get(id, p.Id)?.Base }]
+                    : Array.Empty<RouteSummary>(),
             ],
             p.Finale)
         {

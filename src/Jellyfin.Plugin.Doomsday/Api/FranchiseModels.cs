@@ -18,6 +18,15 @@ public sealed record AdminPack(string Id, string Name, string ShortName);
 /// <summary>A title in a pack, for the order editor.</summary>
 public sealed record PackTitle(string Key, string Title, int Year, Jellyfin.Plugin.Doomsday.Packs.NodeType Type, int Tmdb, string? Group, IReadOnlyList<int>? Seasons);
 
+/// <summary>A pack's titles and the keys of each of its routes, for the order editor.</summary>
+/// <param name="Titles">Every title, in the pack's order.</param>
+/// <param name="Routes">Each route's keys, by route id.</param>
+public sealed record PackTitles(IReadOnlyList<PackTitle> Titles, IReadOnlyDictionary<string, IReadOnlyList<string>> Routes)
+{
+    /// <summary>Gets the user's own order for the pack, if they made one.</summary>
+    public IReadOnlyList<string>? Mine { get; init; }
+}
+
 /// <summary>Someone's own watch order for a pack.</summary>
 /// <param name="Name">What to call it; blank means "My order".</param>
 /// <param name="Base">The route it started from.</param>

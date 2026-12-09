@@ -172,15 +172,17 @@ public partial class DoomsdayController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK)]
     public ActionResult<IReadOnlyList<PackSummary>> GetPacks() => Ok(_paths.ListPacks(User.GetJellyfinUserId()));
 
-    /// <summary>Every title in a pack, in the pack's order, for building your own watch order.</summary>
+    /// <summary>
+    /// Every title in a pack and the order of each of its routes, for building your own watch order.
+    /// </summary>
     /// <param name="packId">Pack id.</param>
-    /// <returns>The titles.</returns>
+    /// <returns>The titles in the pack's order, each route's keys, and the user's own order.</returns>
     [HttpGet("api/packs/{packId}/titles")]
     [Authorize]
     [Produces(MediaTypeNames.Application.Json)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public ActionResult<IReadOnlyList<PackTitle>> GetTitles(string packId)
+    public ActionResult<PackTitles> GetTitles(string packId)
     {
         var pack = _packs.Get(packId);
         if (pack is null || !PathStateService.IsVisible(pack.Id))
@@ -188,7 +190,12 @@ public partial class DoomsdayController : ControllerBase
             return NotFound();
         }
 
-        return pack.Nodes.Select(n => new PackTitle(n.Key, n.Title, n.Year, n.Type, n.Tmdb, n.Group, n.Seasons)).ToList();
+        return new PackTitles(
+            pack.Nodes.Select(n => new PackTitle(n.Key, n.Title, n.Year, n.Type, n.Tmdb, n.Group, n.Seasons)).ToList(),
+            pack.Routes.ToDictionary(r => r.Key, r => r.Value.Keys, StringComparer.Ordinal))
+        {
+            Mine = User.GetJellyfinUserId() is { } userId ? _custom.GetRoute(userId, pack)?.Keys : null,
+        };
     }
 
     /// <summary>
@@ -227,7 +234,7 @@ public partial class DoomsdayController : ControllerBase
         }
 
         _custom.Set(user.Id, pack.Id, route);
-        return new RouteSummary(CustomRoutes.RouteId, route.Name, null, route.Keys.Count) { Custom = true };
+        return new RouteSummary(CustomRoutes.RouteId, route.Name, null, route.Keys.Count) { Custom = true, Base = route.Base };
     }
 
     /// <summary>Deletes the signed-in user's own watch order for a pack.</summary>

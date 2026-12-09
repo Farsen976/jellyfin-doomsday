@@ -20,6 +20,9 @@ public sealed record RouteSummary(string Id, string Name, string? Description, i
 {
     /// <summary>Gets a value indicating whether this is the user's own order rather than one of the pack's.</summary>
     public bool Custom { get; init; }
+
+    /// <summary>Gets the pack route a custom order started from.</summary>
+    public string? Base { get; init; }
 }
 
 /// <summary>One user's view of one route.</summary>
