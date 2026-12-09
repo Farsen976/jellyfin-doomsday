@@ -58,7 +58,8 @@
             "arrow",
             "zap",
             "sight",
-            "hero-mask"
+            "hero-mask",
+            "deco"
           ],
           "description": "Which of the plugin's original emblems to show (web/public/emblems). No studio logos."
         }
