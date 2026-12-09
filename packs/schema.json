@@ -56,7 +56,8 @@
             "planet",
             "helix",
             "arrow",
-            "zap"
+            "zap",
+            "sight"
           ],
           "description": "Which of the plugin's original emblems to show (web/public/emblems). No studio logos."
         }
