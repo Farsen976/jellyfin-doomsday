@@ -96,6 +96,9 @@ public sealed record PackFinale
 
     /// <summary>Gets an optional TMDB image file (e.g. "abc.jpg") for the finale's background.</summary>
     public string? Backdrop { get; init; }
+
+    /// <summary>Gets whether the finale releases on a streaming platform.</summary>
+    public bool Streaming { get; init; }
 }
 
 /// <summary>Media kind, matching TMDB's and Seerr's "movie" / "tv".</summary>

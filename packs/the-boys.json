@@ -10,7 +10,8 @@
     "tmdb": 259878,
     "type": "tv",
     "releaseDate": "2027-03-03",
-    "introduces": [{ "name": "Young Soldier Boy", "actor": "Jensen Ackles" }, { "name": "Clara Vought", "actor": "Aya Cash" }]
+    "introduces": [{ "name": "Ben (Soldier Boy)", "actor": "Jensen Ackles" }, { "name": "Clara Vought", "actor": "Aya Cash" }],
+    "streaming": true
   },
   "nodes": [
     { "key": "the-boys-s1", "tmdb": 76479, "imdb": "tt1190634", "type": "tv", "seasons": [1], "title": "The Boys (Season 1)", "year": 2019, "group": "The Seven",

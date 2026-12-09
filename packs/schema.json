@@ -104,6 +104,10 @@
           "type": "string",
           "pattern": "^[A-Za-z0-9]{10,64}\\.(jpg|png)$",
           "description": "Optional TMDB image file (e.g. \"abc.jpg\") for the finale's background."
+        },
+        "streaming": {
+          "type": "boolean",
+          "description": "Whether the finale releases on a streaming platform rather than theaters."
         }
       }
     },

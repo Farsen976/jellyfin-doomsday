@@ -40,6 +40,7 @@ export interface Finale {
   ReleaseDate: string; // yyyy-mm-dd
   /** Curated TMDB image file for the background. */
   Backdrop?: string;
+  Streaming?: boolean;
 }
 
 export interface PackTheme {
