@@ -22,6 +22,7 @@
 - **Characters you've met:** each chapter introduces its characters (hand-curated debuts for every franchise), in colour once you've seen them.
 - **One-click playlists:** save a route as a native Jellyfin playlist, with its own cover, that plays in order on your TV, phone, or any app.
 - **Ordered collections:** save a route as a Jellyfin collection that keeps the route's order instead of sorting by date, for everyone on your server (needs collection management rights).
+- **Your own order:** disagree with a guide? Drag a franchise's titles into your own order, skip some, add others. It gets its own tab and playlist, just for you.
 - **Artwork for what you don't own yet:** posters and backdrops come from your server's TMDB provider, so a franchise you're just starting still looks the part.
 - **A countdown** to Dec 18, 2026, and Doctor Doom waiting at the end of the MCU road.
 

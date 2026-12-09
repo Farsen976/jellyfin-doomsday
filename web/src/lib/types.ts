@@ -8,6 +8,29 @@ export interface RouteSummary {
   Name: string;
   Description?: string;
   Count: number;
+  /** The user's own order rather than one of the pack's (route id "mine"). */
+  Custom?: boolean;
+  /** For a custom order, the pack route it started from. */
+  Base?: string;
+}
+
+/** A title in a pack, for the order editor. */
+export interface PackTitle {
+  Key: string;
+  Title: string;
+  Year: number;
+  Type: NodeType;
+  Tmdb: number;
+  Group?: string;
+  Seasons?: number[];
+}
+
+export interface PackTitles {
+  Titles: PackTitle[];
+  /** Each of the pack's routes as keys in order, by route id. */
+  Routes: Record<string, string[]>;
+  /** The user's own order, if they made one. */
+  Mine?: string[];
 }
 
 export interface Finale {

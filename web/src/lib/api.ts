@@ -1,4 +1,4 @@
-import type { FranchiseChoice, PackSummary, PathState, PlaylistSyncResult } from './types';
+import type { FranchiseChoice, PackSummary, PackTitles, PathState, PlaylistSyncResult, RouteSummary } from './types';
 
 // The app is served at <jellyfin>/Doomsday/. Everything before /Doomsday is the server's base URL
 // (which may include a reverse-proxy prefix like /jellyfin). In `vite dev` it's the dev origin.
@@ -73,6 +73,11 @@ export const api = {
   franchises: (token: string) => request<FranchiseChoice>('/Doomsday/api/me/franchises', { token }),
   setFranchises: (token: string, packs: string[]) =>
     request<void>('/Doomsday/api/me/franchises', { token, method: 'PUT', body: JSON.stringify({ Packs: packs }) }),
+  titles: (token: string, pack: string) => request<PackTitles>(`/Doomsday/api/packs/${encodeURIComponent(pack)}/titles`, { token }),
+  saveOwnRoute: (token: string, pack: string, route: { Name: string; Base?: string; Keys: string[] }) =>
+    request<RouteSummary>(`/Doomsday/api/me/packs/${encodeURIComponent(pack)}/route`, { token, method: 'PUT', body: JSON.stringify(route) }),
+  deleteOwnRoute: (token: string, pack: string) =>
+    request<void>(`/Doomsday/api/me/packs/${encodeURIComponent(pack)}/route`, { token, method: 'DELETE' }),
   route: (token: string, pack: string, route: string) =>
     request<PathState>(`/Doomsday/api/packs/${encodeURIComponent(pack)}/routes/${encodeURIComponent(route)}`, { token }),
   syncPlaylist: (token: string, pack: string, route: string) =>

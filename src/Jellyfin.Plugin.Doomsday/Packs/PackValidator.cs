@@ -92,6 +92,11 @@ public static partial class PackValidator
 
         foreach (var (routeId, route) in pack.Routes)
         {
+            if (routeId == Paths.CustomRoutes.RouteId)
+            {
+                errors.Add($"route id '{routeId}' is kept for each person's own order");
+            }
+
             var seen = new HashSet<string>(StringComparer.Ordinal);
             foreach (var key in route.Keys)
             {

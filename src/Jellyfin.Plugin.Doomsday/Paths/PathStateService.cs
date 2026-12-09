@@ -17,23 +17,31 @@ public sealed class PathStateService
     private readonly ILibraryManager _libraryManager;
     private readonly IUserDataManager _userDataManager;
     private readonly PackRegistry _packs;
+    private readonly CustomRoutes _custom;
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, (Guid? Id, DateTime At)> _people = new(StringComparer.OrdinalIgnoreCase);
 
-    public PathStateService(ILibraryManager libraryManager, IUserDataManager userDataManager, PackRegistry packs)
+    public PathStateService(ILibraryManager libraryManager, IUserDataManager userDataManager, PackRegistry packs, CustomRoutes custom)
     {
         _libraryManager = libraryManager;
         _userDataManager = userDataManager;
         _packs = packs;
+        _custom = custom;
     }
 
-    /// <summary>Lists packs and their routes.</summary>
+    /// <summary>Lists packs and their routes, with the user's own order last where they made one.</summary>
+    /// <param name="userId">Jellyfin user id, for their own orders; null for the packs' routes only.</param>
     /// <returns>Pack summaries.</returns>
-    public IReadOnlyList<PackSummary> ListPacks() => _packs.All
+    public IReadOnlyList<PackSummary> ListPacks(Guid? userId = null) => _packs.All
         .Where(p => IsVisible(p.Id))
         .Select(p => new PackSummary(
             p.Id,
             p.Name,
-            p.Routes.Select(r => new RouteSummary(r.Key, r.Value.Name, r.Value.Description, r.Value.Keys.Count)).ToList(),
+            [
+                .. p.Routes.Select(r => new RouteSummary(r.Key, r.Value.Name, r.Value.Description, r.Value.Keys.Count)),
+                .. userId is { } id && _custom.GetRoute(id, p) is { } mine
+                    ? [Summary(CustomRoutes.RouteId, mine) with { Base = _custom.Get(id, p.Id)?.Base }]
+                    : Array.Empty<RouteSummary>(),
+            ],
             p.Finale)
         {
             ShortName = p.ShortName ?? p.Name,
@@ -41,6 +49,22 @@ public sealed class PathStateService
             Titles = p.Nodes.Select(n => (n.Type, n.Tmdb)).Distinct().Count(),
         })
         .ToList();
+
+    /// <summary>
+    /// A route of a pack as the user sees it: one of the pack's own, or their own order
+    /// (<see cref="CustomRoutes.RouteId"/>). Null if there's no such route.
+    /// </summary>
+    /// <param name="userId">Jellyfin user id.</param>
+    /// <param name="pack">The pack.</param>
+    /// <param name="routeId">Route id.</param>
+    /// <returns>The route, or null.</returns>
+    public PathRoute? FindRoute(Guid userId, PathPack pack, string routeId)
+    {
+        ArgumentNullException.ThrowIfNull(pack);
+        return routeId == CustomRoutes.RouteId
+            ? _custom.GetRoute(userId, pack)
+            : pack.Routes.GetValueOrDefault(routeId);
+    }
 
     /// <summary>Whether a pack is shown on this server (admins can hide franchises).</summary>
     /// <param name="packId">Pack id.</param>
@@ -62,7 +86,7 @@ public sealed class PathStateService
     public PathState? GetState(User user, string packId, string routeId)
     {
         var pack = _packs.Get(packId);
-        if (pack is null || !IsVisible(pack.Id) || !pack.Routes.TryGetValue(routeId, out var route))
+        if (pack is null || !IsVisible(pack.Id) || FindRoute(user.Id, pack, routeId) is not { } route)
         {
             return null;
         }
@@ -103,7 +127,7 @@ public sealed class PathStateService
 
         return new PathState(
             pack.Id,
-            new RouteSummary(routeId, route.Name, route.Description, route.Keys.Count),
+            Summary(routeId, route),
             states,
             progress,
             next is int i ? states[i].Key : null,
@@ -151,7 +175,7 @@ public sealed class PathStateService
     private List<Guid>? GetRouteItems(User user, string packId, string routeId, Func<PathNode, Series, IEnumerable<BaseItem>> expandSeries)
     {
         var pack = _packs.Get(packId);
-        if (pack is null || !IsVisible(pack.Id) || !pack.Routes.TryGetValue(routeId, out var route))
+        if (pack is null || !IsVisible(pack.Id) || FindRoute(user.Id, pack, routeId) is not { } route)
         {
             return null;
         }
@@ -286,6 +310,9 @@ public sealed class PathStateService
         _people[actor] = (id, DateTime.UtcNow);
         return id;
     }
+
+    private static RouteSummary Summary(string id, PathRoute route) =>
+        new(id, route.Name, route.Description, route.Keys.Count) { Custom = id == CustomRoutes.RouteId };
 
     private static Artwork ArtworkOf(BaseItem item) =>
         new(item.HasImage(ImageType.Backdrop, 0), item.HasImage(ImageType.Logo, 0));

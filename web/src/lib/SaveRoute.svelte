@@ -2,7 +2,13 @@
   import { api, playlistUrl } from './api';
   import type { PlaylistSyncResult } from './types';
 
-  let { token, packId, routeId, owned }: { token: string; packId: string; routeId: string; owned: number } = $props();
+  let {
+    token,
+    packId,
+    routeId,
+    owned,
+    custom = false,
+  }: { token: string; packId: string; routeId: string; owned: number; custom?: boolean } = $props();
 
   type Kind = 'playlist' | 'collection';
   let busy = $state<Kind | null>(null);
@@ -47,7 +53,8 @@
       </svg>
       {busy === 'playlist' ? 'Saving…' : done('playlist') ? 'Update playlist' : 'Save as playlist'}
     </button>
-    {#if canCollect}
+    <!-- Collections are shared by the server, so a person's own order only makes a playlist. -->
+    {#if canCollect && !custom}
       <button class="btn" onclick={() => save('collection')} disabled={busy !== null || owned === 0} title={owned === 0 ? empty : 'A collection everyone on this server can browse, in this order'}>
         <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
           <path d="M4 4h8v12H4zM14 6h2v10h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />

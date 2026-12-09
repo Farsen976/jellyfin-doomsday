@@ -21,10 +21,12 @@ public sealed class PlaylistService
     private readonly PackRegistry _packs;
     private readonly ILibraryManager _libraryManager;
     private readonly RouteCovers _covers;
+    private readonly CustomRoutes _custom;
     private readonly ILogger<PlaylistService> _logger;
 
-    public PlaylistService(IPlaylistManager playlistManager, PathStateService paths, PackRegistry packs, ILibraryManager libraryManager, RouteCovers covers, ILogger<PlaylistService> logger)
+    public PlaylistService(IPlaylistManager playlistManager, PathStateService paths, PackRegistry packs, ILibraryManager libraryManager, RouteCovers covers, CustomRoutes custom, ILogger<PlaylistService> logger)
     {
+        _custom = custom;
         _playlistManager = playlistManager;
         _paths = paths;
         _packs = packs;
@@ -56,7 +58,7 @@ public sealed class PlaylistService
     {
         ArgumentNullException.ThrowIfNull(user);
         var pack = _packs.Get(packId);
-        if (pack is null || !pack.Routes.TryGetValue(routeId, out var route))
+        if (pack is null || _paths.FindRoute(user.Id, pack, routeId) is not { } route)
         {
             return null;
         }
@@ -91,7 +93,8 @@ public sealed class PlaylistService
         // Cover first: the refresh UpdatePlaylist queues then finds it in place and leaves it alone.
         if (_libraryManager.GetItemById(playlistId) is { } playlist)
         {
-            await _covers.ApplyOnceAsync(playlist, packId, routeId, CoverShape.Square, CancellationToken.None).ConfigureAwait(false);
+            var coverRoute = routeId == CustomRoutes.RouteId ? _custom.Get(user.Id, packId)?.Base ?? routeId : routeId;
+            await _covers.ApplyOnceAsync(playlist, packId, coverRoute, CoverShape.Square, CancellationToken.None).ConfigureAwait(false);
         }
 
         await _playlistManager.UpdatePlaylist(new PlaylistUpdateRequest

@@ -6,6 +6,7 @@
   import NodeCard from './lib/NodeCard.svelte';
   import PathMap from './lib/PathMap.svelte';
   import SaveRoute from './lib/SaveRoute.svelte';
+  import RouteEditor from './lib/RouteEditor.svelte';
   import Hero from './lib/Hero.svelte';
   import Ticker from './lib/Ticker.svelte';
   import Chapter from './lib/Chapter.svelte';
@@ -38,8 +39,11 @@
   let routeId = $state(readRoute());
   let path = $state<PathState | null>(null);
   let selected = $state<NodeState | null>(null);
+  let ordering = $state(false);
 
   const pack = $derived(packs.find((p) => p.Id === packId) ?? packs[0]);
+  // The person's own order for this franchise, if they made one (route id "mine").
+  const ownRoute = $derived(pack?.Routes.find((r) => r.Custom));
   // On its own page, the browser tab names the franchise you're looking at.
   $effect(() => {
     if (!embedded && pack) document.title = `${pack.ShortName ?? pack.Name} · Doomsday`;
@@ -197,6 +201,16 @@
     }
   }
 
+  // After saving or deleting their own order: refresh the routes, then show the right one.
+  async function afterOrder(saved: boolean) {
+    ordering = false;
+    const base = ownRoute?.Base;
+    packs = await api.packs(session!.token);
+    const routes = packs.find((p) => p.Id === packId)?.Routes ?? [];
+    const next = saved ? 'mine' : routeId === 'mine' ? (base ?? routes[0]?.Id) : routeId;
+    await pickRoute(routes.some((r) => r.Id === next) ? next! : routes[0].Id);
+  }
+
   async function pickRoute(id: string) {
     routeId = id;
     selected = null;
@@ -278,13 +292,19 @@
       <div class="controls">
         <div class="routes" role="tablist" aria-label="Routes">
           {#each pack.Routes as r (r.Id)}
-            <button role="tab" class:active={r.Id === routeId} aria-selected={r.Id === routeId} onclick={() => pickRoute(r.Id)}>
-              <span class="r-name">{r.Name}</span>
+            <button role="tab" class:active={r.Id === routeId} class:own={r.Custom} aria-selected={r.Id === routeId} onclick={() => pickRoute(r.Id)} title={r.Custom ? 'Your own order' : r.Description}>
+              <span class="r-name">{#if r.Custom}<svg class="pen" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 14l1-4 8-8 3 3-8 8zM10 3l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></svg>{/if}{r.Name}</span>
               <span class="r-count">{r.Count}</span>
             </button>
           {/each}
         </div>
-        <SaveRoute token={session!.token} {packId} {routeId} owned={path.Progress.Owned} />
+        <div class="actions">
+          <button class="btn order" onclick={() => (ordering = true)} title="Put this franchise in the order you want to watch it">
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M6 3v14M3 14l3 3 3-3M14 17V3M11 6l3-3 3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            {ownRoute ? 'Edit my order' : 'Make my own order'}
+          </button>
+          <SaveRoute token={session!.token} {packId} {routeId} owned={path.Progress.Owned} custom={path.Route.Custom === true} />
+        </div>
       </div>
 
       <section class="board" aria-label="Map">
@@ -304,6 +324,18 @@
         {/if}
       </section>
     </div>
+
+    {#if ordering}
+      <RouteEditor
+        token={session!.token}
+        {pack}
+        startFrom={routeId === 'mine' ? (ownRoute?.Base ?? pack.Routes[0].Id) : routeId}
+        custom={ownRoute}
+        onsaved={() => afterOrder(true)}
+        ondeleted={() => afterOrder(false)}
+        onclose={() => (ordering = false)}
+      />
+    {/if}
 
     {#if selected}
       <NodeCard node={selected} onclose={() => (selected = null)} />
@@ -433,6 +465,23 @@
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }
+  .r-name .pen {
+    margin-right: 6px;
+    vertical-align: -1px;
+    color: var(--red);
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+  }
+  .actions .order {
+    min-height: 36px;
+    padding: 0 14px;
+    font-size: 14px;
+  }
   .r-count {
     font-size: 12px;
     font-weight: 650;
@@ -440,6 +489,9 @@
   }
   .controls :global(.playlist) {
     padding-bottom: 12px;
+  }
+  .actions :global(.save) {
+    flex: 1 1 auto;
   }
   /* Narrow: the three routes share the full width instead of scrolling sideways. */
   @container controls (max-width: 680px) {

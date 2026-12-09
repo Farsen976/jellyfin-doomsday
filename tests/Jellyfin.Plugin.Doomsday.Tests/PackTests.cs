@@ -93,6 +93,17 @@ public class PackTests
     }
 
     [Fact]
+    public void ValidatorKeepsTheCustomRouteIdFree()
+    {
+        var pack = Parse("""
+            {"id":"t","name":"T","version":1,
+             "nodes":[{"key":"a","tmdb":1,"type":"movie","title":"A","year":2000}],
+             "routes":{"mine":{"name":"Mine","keys":["a"]}}}
+            """, validate: false);
+        Assert.Contains(PackValidator.Validate(pack), e => e.Contains("route id 'mine' is kept", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void ValidatorAllowsSameShowWithDistinctSeasons()
     {
         var pack = Parse("""

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { itemUrl, posterUrl } from './api';
   import { lockedPosterUrl } from './art';
+  import { portal } from './portal';
   import type { NodeState } from './types';
 
   let { node, onclose }: { node: NodeState; onclose: () => void } = $props();
@@ -24,6 +25,7 @@
 
 <svelte:window onkeydown={(e) => e.key === 'Escape' && onclose()} />
 
+<div class="layer" use:portal>
 <div class="scrim" onclick={onclose} aria-hidden="true"></div>
 <div class="sheet {node.Status}" role="dialog" aria-modal="true" aria-labelledby="dd-card-title">
   <div class="art">
@@ -54,8 +56,13 @@
     <button class="btn" onclick={onclose}>Close</button>
   </div>
 </div>
+</div>
 
 <style>
+  .layer {
+    position: relative;
+    z-index: 10000;
+  }
   .scrim {
     position: fixed;
     inset: 0;
