@@ -16,12 +16,7 @@
   <p class="kicker">The road ends here</p>
   <p class="title">{finale.Title}</p>
   <p class="when">
-    {#if days > 0}<strong>{days}</strong> {days === 1 ? 'day' : 'days'}{' · '}{/if}{#if finale.Streaming}
-    In streaming
-  {:else}
-    In theaters
-  {/if}
-    {formatDate(finale.ReleaseDate)}
+    {#if days > 0}<strong>{days}</strong> {days === 1 ? 'day' : 'days'}{' · '}{/if}{finale.Streaming ? 'Streaming' : 'In theaters'} {formatDate(finale.ReleaseDate)}
   </p>
   {#if characters.length}
     <div class="intro">

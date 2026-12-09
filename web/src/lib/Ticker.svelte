@@ -14,12 +14,7 @@
   <div class="copy">
     <p class="kicker">The final stop</p>
     <p class="title">{finale.Title}</p>
-    <p class="date">{#if finale.Streaming}
-      In streaming
-    {:else}
-      In theaters
-    {/if}
-      · {formatDate(finale.ReleaseDate)}</p>
+    <p class="date">{finale.Streaming ? 'Streaming' : 'In theaters'} {formatDate(finale.ReleaseDate)}</p>
   </div>
   <div class="clock"><Countdown date={finale.ReleaseDate} title={finale.Title} /></div>
 </div>
