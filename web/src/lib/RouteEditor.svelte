@@ -3,6 +3,7 @@
   import { flip } from 'svelte/animate';
   import { api } from './api';
   import { lockedPosterUrl } from './art';
+  import { portal } from './portal';
   import type { PackSummary, PackTitle, RouteSummary } from './types';
 
   // Someone's own watch order for a franchise: drag titles (or use the arrow keys on a handle),
@@ -226,6 +227,7 @@
 
 <svelte:window onkeydown={(e) => e.key === 'Escape' && dragKey === null && close()} />
 
+<div class="layer" use:portal>
 <div class="scrim" onclick={close} aria-hidden="true"></div>
 <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dd-order-title">
   <header>
@@ -343,8 +345,13 @@
   </footer>
   <p class="sr" aria-live="polite">{announce}</p>
 </div>
+</div>
 
 <style>
+  .layer {
+    position: relative;
+    z-index: 10000;
+  }
   .scrim {
     position: fixed;
     inset: 0;
