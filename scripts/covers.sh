@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 out=src/Jellyfin.Plugin.Doomsday/Covers
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 packs=("$@")
-[ ${#packs[@]} -gt 0 ] || packs=(mcu starwars middle-earth startrek xmen hunger-games harry-potter)
+[ ${#packs[@]} -gt 0 ] || packs=(mcu starwars middle-earth startrek xmen hunger-games harry-potter alien-predator)
 for pack in "${packs[@]}"; do
   # Every route the pack ships, so covers follow the pack file.
   for route in $(jq -r '.routes | keys[]' "packs/$pack.json"); do

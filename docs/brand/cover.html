@@ -91,6 +91,9 @@ html, body { margin: 0; background: #07090a; overflow: hidden; }
     'harry-potter': { kicker: 'Harry Potter', accent: '#d4af37', glow: '#edbd4a', emblem: 'zap', routes: {
       release: { title: 'Release<br>order', sub: 'As it came out' },
       chronological: { title: 'Chrono&shy;logical', sub: 'In story order' } } },
+    'alien-predator': { kicker: 'Alien & Predator', accent: '#9bd22e', glow: '#b4ef3a', emblem: 'sight', routes: {
+      release: { title: 'Release<br>order', sub: 'As it came out' },
+      chronological: { title: 'Chrono&shy;logical', sub: 'In story order' } } },
   };
   const q = new URLSearchParams(location.search);
   const packId = packs[q.get('pack')] ? q.get('pack') : 'mcu';
