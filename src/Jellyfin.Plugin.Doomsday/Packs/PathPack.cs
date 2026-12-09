@@ -64,7 +64,7 @@ public sealed record PackCharacter(string Name, string Actor, string? Image = nu
 public sealed record PackTheme(string Accent, string Emblem)
 {
     /// <summary>The emblems the web app ships (web/public/emblems). Original marks, no studio logos.</summary>
-    public static readonly IReadOnlySet<string> Emblems = new HashSet<string>(StringComparer.Ordinal) { "mask", "suns", "ring", "planet", "helix", "arrow", "zap", "sight" };
+    public static readonly IReadOnlySet<string> Emblems = new HashSet<string>(StringComparer.Ordinal) { "mask", "suns", "ring", "planet", "helix", "arrow", "zap", "sight", "hero-mask" };
 
     /// <summary>The look used when a pack doesn't set one.</summary>
     public static readonly PackTheme Default = new("#e62429", "mask");
@@ -96,6 +96,9 @@ public sealed record PackFinale
 
     /// <summary>Gets an optional TMDB image file (e.g. "abc.jpg") for the finale's background.</summary>
     public string? Backdrop { get; init; }
+
+    /// <summary>Gets whether the finale releases on a streaming platform.</summary>
+    public bool Streaming { get; init; }
 }
 
 /// <summary>Media kind, matching TMDB's and Seerr's "movie" / "tv".</summary>
