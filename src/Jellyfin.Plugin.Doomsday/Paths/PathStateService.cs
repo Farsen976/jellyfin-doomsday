@@ -47,6 +47,7 @@ public sealed class PathStateService
             ShortName = p.ShortName ?? p.Name,
             Theme = p.Theme ?? PackTheme.Default,
             Titles = p.Nodes.Select(n => (n.Type, n.Tmdb)).Distinct().Count(),
+            Category = PackCategories.Label(p.Category),
         })
         .ToList();
 

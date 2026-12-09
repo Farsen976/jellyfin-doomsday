@@ -4,6 +4,8 @@
   "name": "The Boys",
   "shortName": "The Boys",
   "version": 1,
+  "category": "superheroes",
+  "popularity": 65,
   "theme": { "accent": "#b3121b", "emblem": "hero-mask" },
   "finale": {
     "title": "Vought Rising",

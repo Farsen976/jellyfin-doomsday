@@ -366,7 +366,7 @@ public partial class DoomsdayController : ControllerBase
     [Produces(MediaTypeNames.Application.Json)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public ActionResult<IReadOnlyList<AdminPack>> GetAllPacks() =>
-        Ok(_packs.All.Select(p => new AdminPack(p.Id, p.Name, p.ShortName ?? p.Name)).ToList());
+        Ok(_packs.All.Select(p => new AdminPack(p.Id, p.Name, p.ShortName ?? p.Name, PackCategories.Label(p.Category))).ToList());
 
     /// <summary>The franchises the signed-in user chose to see, and how much of each they own.</summary>
     /// <returns>Their choice (null if they haven't chosen) and owned counts per pack.</returns>

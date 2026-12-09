@@ -13,7 +13,8 @@ public sealed record FranchiseChoiceRequest(IReadOnlyList<string> Packs);
 /// <param name="Id">Pack id.</param>
 /// <param name="Name">Full name.</param>
 /// <param name="ShortName">Short label.</param>
-public sealed record AdminPack(string Id, string Name, string ShortName);
+/// <param name="Category">Heading of the shelf it sits on, e.g. "Superheroes".</param>
+public sealed record AdminPack(string Id, string Name, string ShortName, string Category);
 
 /// <summary>A title in a pack, for the order editor.</summary>
 public sealed record PackTitle(string Key, string Title, int Year, Jellyfin.Plugin.Doomsday.Packs.NodeType Type, int Tmdb, string? Group, IReadOnlyList<int>? Seasons);

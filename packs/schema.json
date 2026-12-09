@@ -65,6 +65,21 @@
         }
       }
     },
+    "category": {
+      "enum": [
+        "superheroes",
+        "sci-fi",
+        "fantasy",
+        "other"
+      ],
+      "description": "Which shelf the franchise sits on in the picker and the admin page. Defaults to \"other\"."
+    },
+    "popularity": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Rough popularity from 1 to 100. Within a shelf, more popular franchises are listed first."
+    },
     "finale": {
       "description": "An upcoming title the path builds toward. Shown as the last node with a countdown.",
       "type": "object",

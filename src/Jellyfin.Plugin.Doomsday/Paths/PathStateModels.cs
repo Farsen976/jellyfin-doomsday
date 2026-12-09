@@ -13,6 +13,9 @@ public sealed record PackSummary(string Id, string Name, IReadOnlyList<RouteSumm
 
     /// <summary>Gets how many distinct titles (movies and shows) the pack has.</summary>
     public required int Titles { get; init; }
+
+    /// <summary>Gets the heading of the shelf it sits on, e.g. "Superheroes".</summary>
+    public required string Category { get; init; }
 }
 
 /// <summary>A route and how many nodes it has.</summary>

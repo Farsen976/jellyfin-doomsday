@@ -4,6 +4,8 @@
   "name": "Marvel Cinematic Universe",
   "shortName": "MCU",
   "version": 1,
+  "category": "superheroes",
+  "popularity": 100,
   "theme": { "accent": "#e62429", "emblem": "mask" },
   "finale": {
     "title": "Avengers: Doomsday",

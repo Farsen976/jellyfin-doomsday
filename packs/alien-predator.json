@@ -4,6 +4,8 @@
   "name": "Alien & Predator",
   "shortName": "Alien & Predator",
   "version": 1,
+  "category": "sci-fi",
+  "popularity": 55,
   "theme": {
     "accent": "#9bd22e",
     "emblem": "sight"
