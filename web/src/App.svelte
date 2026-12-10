@@ -209,6 +209,14 @@
     await pickRoute(routes.some((r) => r.Id === next) ? next! : routes[0].Id);
   }
 
+  // Mark a title watched (or take it back), then show the route and the card with the new status.
+  async function markWatched(watched: boolean) {
+    const key = selected!.Key;
+    await api.setWatched(session!.token, packId, key, watched);
+    path = await api.route(session!.token, packId, routeId);
+    selected = path.Nodes.find((n) => n.Key === key) ?? null;
+  }
+
   async function pickRoute(id: string) {
     routeId = id;
     selected = null;
@@ -336,7 +344,7 @@
     {/if}
 
     {#if selected}
-      <NodeCard node={selected} onclose={() => (selected = null)} />
+      <NodeCard node={selected} onclose={() => (selected = null)} onmark={markWatched} />
     {/if}
   {/if}
 </div>

@@ -18,7 +18,7 @@
     return lo === hi ? `${lo}` : `${lo} – ${hi}`;
   });
   const watched = $derived(nodes.filter((n) => n.Status === 'watched').length);
-  const owned = $derived(nodes.filter((n) => n.Status !== 'missing').length);
+  const owned = $derived(nodes.filter((n) => !!n.ItemId).length);
   // Last owned title with a backdrop sets the scene (often the phase's big team-up); with nothing
   // owned, the chapter's last title, from TMDB.
   const scene = $derived([...nodes].reverse().find((n) => n.ItemId && n.Art?.Backdrop) ?? nodes.at(-1));

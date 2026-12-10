@@ -78,6 +78,11 @@ export const api = {
     request<RouteSummary>(`/Doomsday/api/me/packs/${encodeURIComponent(pack)}/route`, { token, method: 'PUT', body: JSON.stringify(route) }),
   deleteOwnRoute: (token: string, pack: string) =>
     request<void>(`/Doomsday/api/me/packs/${encodeURIComponent(pack)}/route`, { token, method: 'DELETE' }),
+  setWatched: (token: string, pack: string, key: string, watched: boolean) =>
+    request<void>(`/Doomsday/api/me/packs/${encodeURIComponent(pack)}/titles/${encodeURIComponent(key)}/watched`, {
+      token,
+      method: watched ? 'PUT' : 'DELETE',
+    }),
   route: (token: string, pack: string, route: string) =>
     request<PathState>(`/Doomsday/api/packs/${encodeURIComponent(pack)}/routes/${encodeURIComponent(route)}`, { token }),
   syncPlaylist: (token: string, pack: string, route: string) =>
