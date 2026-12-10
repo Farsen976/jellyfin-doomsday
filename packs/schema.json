@@ -59,7 +59,8 @@
             "zap",
             "sight",
             "hero-mask",
-            "deco"
+            "deco",
+            "skull"
           ],
           "description": "Which of the plugin's original emblems to show (web/public/emblems). No studio logos."
         }
@@ -70,6 +71,7 @@
         "superheroes",
         "sci-fi",
         "fantasy",
+        "horror",
         "other"
       ],
       "description": "Which shelf the franchise sits on in the picker and the admin page. Defaults to \"other\"."
