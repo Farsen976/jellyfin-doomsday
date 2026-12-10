@@ -4,12 +4,37 @@
   import { portal } from './portal';
   import type { NodeState } from './types';
 
-  let { node, onclose }: { node: NodeState; onclose: () => void } = $props();
+  let {
+    node,
+    onclose,
+    onmark,
+  }: {
+    node: NodeState;
+    onclose: () => void;
+    /** Marks the title watched (true) or takes the mark back (false). */
+    onmark?: (watched: boolean) => Promise<void>;
+  } = $props();
+
+  let busy = $state(false);
+  let markError = $state<string | null>(null);
+
+  async function mark(watched: boolean) {
+    if (!onmark || busy) return;
+    busy = true;
+    markError = null;
+    try {
+      await onmark(watched);
+    } catch {
+      markError = watched ? "Couldn't mark it watched. Try again." : "Couldn't undo that. Try again.";
+    } finally {
+      busy = false;
+    }
+  }
 
   const statusLine = $derived.by(() => {
     switch (node.Status) {
       case 'watched':
-        return 'Watched';
+        return node.MarkedWatched ? 'Watched elsewhere' : 'Watched';
       case 'inProgress':
         return node.Episodes ? `${node.Episodes.Watched} of ${node.Episodes.Owned} episodes watched` : 'In progress';
       case 'owned':
@@ -32,10 +57,12 @@
     {#if owned}
       <img src={posterUrl(node.ItemId!, 320)} alt="" />
     {:else}
-      <img class="locked-art" src={lockedPosterUrl(node.Type, node.Tmdb)} alt="" />
+      <img class:locked-art={!node.MarkedWatched} src={lockedPosterUrl(node.Type, node.Tmdb)} alt="" />
+      {#if !node.MarkedWatched}
       <div class="locked" aria-hidden="true">
         <svg viewBox="0 0 40 40" width="34" height="34"><path d="M12 18v-5a8 8 0 0 1 16 0v5M9 18h22v16H9z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" /></svg>
       </div>
+      {/if}
     {/if}
   </div>
   <div class="body">
@@ -45,6 +72,14 @@
     {#if node.Episodes && node.Episodes.Owned > 0}
       <div class="bar" aria-hidden="true"><span style="width: {(node.Episodes.Watched / node.Episodes.Owned) * 100}%"></span></div>
     {/if}
+    {#if node.MarkedWatched}
+      <p class="note">You marked this watched. It counts on every route it's on.</p>
+    {:else if node.Status === 'missing' && onmark}
+      <p class="note">Seen it somewhere else? Mark it watched without adding it to your library.</p>
+    {/if}
+    {#if markError}
+      <p class="note error" role="alert">{markError}</p>
+    {/if}
   </div>
   <div class="actions">
     {#if owned}
@@ -52,6 +87,14 @@
         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor" /></svg>
         {node.Status === 'watched' ? 'Watch again' : node.Status === 'inProgress' ? 'Continue' : 'Watch'} in Jellyfin
       </a>
+    {/if}
+    {#if onmark && node.MarkedWatched}
+      <button class="btn" disabled={busy} onclick={() => mark(false)}>Not watched yet</button>
+    {:else if onmark && node.Status === 'missing'}
+      <button class="btn primary" disabled={busy} onclick={() => mark(true)}>
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        Mark as watched
+      </button>
     {/if}
     <button class="btn" onclick={onclose}>Close</button>
   </div>
@@ -176,6 +219,15 @@
     margin: 0;
     color: var(--muted);
     font-size: 14px;
+  }
+  .note {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .note.error {
+    color: #ff8a80;
   }
   .bar {
     height: 6px;

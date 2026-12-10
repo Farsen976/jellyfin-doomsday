@@ -57,6 +57,12 @@ public sealed record NodeState(
     Guid? ItemId,
     EpisodeProgress? Episodes)
 {
+    /// <summary>
+    /// Gets a value indicating whether the title counts as watched only because the person marked it
+    /// by hand (seen somewhere else), rather than from Jellyfin's watch data.
+    /// </summary>
+    public bool MarkedWatched { get; init; }
+
     /// <summary>Gets which artwork the library has for this title (owned titles only).</summary>
     public Artwork? Art { get; init; }
 

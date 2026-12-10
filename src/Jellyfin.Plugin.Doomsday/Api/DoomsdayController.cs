@@ -37,10 +37,12 @@ public partial class DoomsdayController : ControllerBase
     private readonly PackRegistry _packs;
     private readonly PackChoices _choices;
     private readonly CustomRoutes _custom;
+    private readonly WatchedElsewhere _marks;
 
-    public DoomsdayController(IUserManager userManager, PathStateService paths, PlaylistService playlists, CollectionService collections, ArtworkCache artwork, PackRegistry packs, PackChoices choices, CustomRoutes custom)
+    public DoomsdayController(IUserManager userManager, PathStateService paths, PlaylistService playlists, CollectionService collections, ArtworkCache artwork, PackRegistry packs, PackChoices choices, CustomRoutes custom, WatchedElsewhere marks)
     {
         _custom = custom;
+        _marks = marks;
         _choices = choices;
         _userManager = userManager;
         _paths = paths;
@@ -256,6 +258,31 @@ public partial class DoomsdayController : ControllerBase
         return NoContent();
     }
 
+    /// <summary>
+    /// Marks a title as watched for the signed-in user, for something they saw outside Jellyfin and
+    /// don't have in the library. It counts as watched on every route and franchise it's in.
+    /// </summary>
+    /// <param name="packId">Pack id.</param>
+    /// <param name="key">Node key in the pack.</param>
+    /// <returns>No content.</returns>
+    [HttpPut("api/me/packs/{packId}/titles/{key}/watched")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public IActionResult MarkWatched(string packId, string key) => SetWatched(packId, key, true);
+
+    /// <summary>Takes back a by-hand "watched" mark for the signed-in user.</summary>
+    /// <param name="packId">Pack id.</param>
+    /// <param name="key">Node key in the pack.</param>
+    /// <returns>No content.</returns>
+    [HttpDelete("api/me/packs/{packId}/titles/{key}/watched")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public IActionResult UnmarkWatched(string packId, string key) => SetWatched(packId, key, false);
+
     /// <summary>Headshot for an actor listed in a pack, cached on the server.</summary>
     /// <param name="slug">Actor slug, e.g. "chadwick-boseman".</param>
     /// <param name="ct">Cancellation.</param>
@@ -413,6 +440,27 @@ public partial class DoomsdayController : ControllerBase
         }
 
         _choices.Set(user.Id, packs);
+        return NoContent();
+    }
+
+    private IActionResult SetWatched(string packId, string key, bool watched)
+    {
+        var user = CurrentUser();
+        if (user is null)
+        {
+            return Unauthorized();
+        }
+
+        var pack = _packs.Get(packId);
+        var node = pack is not null && PathStateService.IsVisible(pack.Id)
+            ? pack.Nodes.FirstOrDefault(n => string.Equals(n.Key, key, StringComparison.Ordinal))
+            : null;
+        if (node is null)
+        {
+            return NotFound();
+        }
+
+        _marks.Set(user.Id, node, watched);
         return NoContent();
     }
 

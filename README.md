@@ -18,7 +18,7 @@
 
 - **Your franchises:** the MCU, Star Wars, Star Trek, Middle-earth, X-Men & many more community-led ones. Each person picks the ones they want; the ones you already have titles for come pre-ticked.
 - **Watch orders fans actually use:** release order and story order for each, researched from current guides and up to date as of December 2026, plus a third where fans use one: the MCU's *Road to Doomsday* (20 essentials), Star Wars' *Machete order*, and Middle-earth's *film saga* (Peter Jackson's films only, no Rings of Power).
-- **Your real progress:** watched titles light up from your Jellyfin history on any client. Titles you don't own show as locked, grayscale posters. Titles are found by TMDB, IMDb or TVDB id, or by title and year, so localized libraries work too.
+- **Your real progress:** watched titles light up from your Jellyfin history on any client. Titles you don't own show as locked, grayscale posters, and you can mark one watched if you saw it somewhere else. Titles are found by TMDB, IMDb or TVDB id, or by title and year, so localized libraries work too.
 - **Characters you've met:** each chapter introduces its characters (hand-curated debuts for every franchise), in colour once you've seen them.
 - **One-click playlists:** save a route as a native Jellyfin playlist, with its own cover, that plays in order on your TV, phone, or any app.
 - **Ordered collections:** save a route as a Jellyfin collection that keeps the route's order instead of sorting by date, for everyone on your server (needs collection management rights).
