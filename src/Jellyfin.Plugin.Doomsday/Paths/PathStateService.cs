@@ -18,10 +18,12 @@ public sealed class PathStateService
     private readonly IUserDataManager _userDataManager;
     private readonly PackRegistry _packs;
     private readonly CustomRoutes _custom;
+    private readonly WatchedElsewhere _marks;
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, (Guid? Id, DateTime At)> _people = new(StringComparer.OrdinalIgnoreCase);
 
-    public PathStateService(ILibraryManager libraryManager, IUserDataManager userDataManager, PackRegistry packs, CustomRoutes custom)
+    public PathStateService(ILibraryManager libraryManager, IUserDataManager userDataManager, PackRegistry packs, CustomRoutes custom, WatchedElsewhere marks)
     {
+        _marks = marks;
         _libraryManager = libraryManager;
         _userDataManager = userDataManager;
         _packs = packs;
@@ -112,8 +114,15 @@ public sealed class PathStateService
             });
         }
 
+        var marked = _marks.For(user.Id);
         for (var k = 0; k < states.Count; k++)
         {
+            var (status, byHand) = StatusRules.WithMark(states[k].Status, marked.Contains(WatchedElsewhere.TitleId(routeNodes[k])));
+            if (byHand)
+            {
+                states[k] = states[k] with { Status = status, MarkedWatched = true };
+            }
+
             if (routeNodes[k].Introduces is { Count: > 0 } intro)
             {
                 states[k] = states[k] with { Introduces = ResolveCharacters(intro) };
@@ -123,7 +132,7 @@ public sealed class PathStateService
         var next = StatusRules.NextUp(states.Select(s => s.Status).ToList());
         var progress = new PathProgress(
             states.Count,
-            states.Count(s => s.Status != NodeStatus.Missing),
+            states.Count(s => s.ItemId is not null),
             states.Count(s => s.Status == NodeStatus.Watched));
 
         return new PathState(
