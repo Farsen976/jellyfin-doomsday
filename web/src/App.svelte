@@ -20,6 +20,8 @@
   let { embedded = false, pack: initialPack }: { embedded?: boolean; pack?: string } = $props();
 
   const ROUTE_KEY = 'doomsday_route';
+  /** The route someone last had open in each franchise, e.g. doomsday_route:starwars. */
+  const packRouteKey = (id: string) => `${ROUTE_KEY}:${id}`;
   const PACK_KEY = 'doomsday_pack';
   const TIP_KEY = 'doomsday_franchise_tip';
   /** Set by a header button just before it opens the app; read once. */
@@ -168,8 +170,9 @@
     packId = id;
     selected = null;
     store(PACK_KEY, id);
+    // Back to the route you had open in this franchise, else the last one you picked anywhere.
     const p = packs.find((x) => x.Id === id)!;
-    if (!p.Routes.some((r) => r.Id === routeId)) routeId = p.Routes[0].Id;
+    routeId = [stored(packRouteKey(id)), routeId].find((r) => r && p.Routes.some((x) => x.Id === r)) ?? p.Routes[0].Id;
     await loadRoute();
   }
 
@@ -221,6 +224,7 @@
     routeId = id;
     selected = null;
     store(ROUTE_KEY, id);
+    store(packRouteKey(packId), id);
     await loadRoute();
   }
 
