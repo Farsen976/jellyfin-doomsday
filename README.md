@@ -26,7 +26,7 @@
 - **Artwork for what you don't own yet:** posters and backdrops come from your server's TMDB provider, so a franchise you're just starting still looks the part.
 - **A countdown** to Dec 18, 2026, and Doctor Doom waiting at the end of the MCU road.
 
-<img src="docs/media/picker.jpg" alt="The franchise picker: MCU and Star Wars ticked, with how much of each is in the library" width="720">
+<img src="docs/media/picker.jpg" alt="The franchise picker: franchises on shelves, each with its emblem and how much of it is in the library" width="720">
 
 <table>
   <tr>
