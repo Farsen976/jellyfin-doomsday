@@ -202,6 +202,11 @@
           "description": {
             "type": "string"
           },
+          "tagline": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "The short line under the route's name on its covers, e.g. \"IV, V, II, III, VI\". Defaults to \"As it came out\" for release and \"In story order\" for chronological."
+          },
           "keys": {
             "type": "array",
             "items": {

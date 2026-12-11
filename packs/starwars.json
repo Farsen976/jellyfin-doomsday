@@ -97,6 +97,7 @@
     },
     "machete": {
       "name": "Machete order",
+      "tagline": "IV, V, II, III, VI",
       "description": "Rod Hilton's famous film order: IV, V, then the prequels as a flashback before VI, keeping Vader's reveal intact. Skips Episode I, then the sequels.",
       "keys": [
         "a-new-hope", "empire-strikes-back", "attack-of-the-clones", "revenge-of-the-sith", "return-of-the-jedi",

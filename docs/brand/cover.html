@@ -2,7 +2,8 @@
 <!-- Source for the playlist and collection covers in src/Jellyfin.Plugin.Doomsday/Covers/.
      Open as cover.html?pack=mcu&route=release&shape=square (1000x1000, playlists) or shape=poster
      (1000x1500, collections); scripts/covers.sh renders every pack's routes in both shapes.
-     Emblems are copies of web/public/emblems: the plugin's own marks, never studio logos. -->
+     Everything comes from the pack (packs/<id>.json) and its emblem (web/public/emblems), so a new
+     franchise needs nothing here. Opening it from disk needs --allow-file-access-from-files. -->
 <meta charset="utf-8">
 <style>
 @font-face { font-family: BSD; src: url(big-shoulders-display-latin-800-normal.woff2); font-weight: 800; }
@@ -16,6 +17,8 @@ html, body { margin: 0; background: #07090a; overflow: hidden; }
 .cover::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 180px rgba(0,0,0,.85); }
 .mask { position: absolute; left: 50%; top: 56px; width: 350px; height: 350px; transform: translateX(-50%);
   filter: drop-shadow(0 0 70px color-mix(in srgb, var(--glow) 50%, transparent)) drop-shadow(0 24px 36px rgba(0,0,0,.85)); }
+.emblem { width: 100%; height: 100%; background: linear-gradient(162deg, #a9bdb6 0%, #4d625b 45%, #18231f 100%);
+  -webkit-mask: var(--emblem) center / contain no-repeat; mask: var(--emblem) center / contain no-repeat; }
 .poster .mask { top: 150px; width: 520px; height: 520px; }
 .text { position: absolute; left: 0; right: 0; top: 432px; text-align: center; z-index: 1; }
 .poster .text { top: 760px; }
@@ -33,14 +36,9 @@ html, body { margin: 0; background: #07090a; overflow: hidden; }
 .cover.mcu.essentials { --accent: #5ce39a; }
 </style>
 <div class="cover" id="cover">
-  <svg class="mask" viewBox="0 0 64 64">
-    <defs><linearGradient id="iron" x1="0" y1="0" x2="0.3" y2="1">
-      <stop offset="0" stop-color="#a9bdb6"/><stop offset=".45" stop-color="#4d625b"/><stop offset="1" stop-color="#18231f"/></linearGradient></defs>
-    <path fill="url(#iron)" fill-rule="evenodd" d="M32 2 C17 2 8 13 7 28 L6 47 C10 55 20 61 32 62 C44 61 54 55 58 47 L57 28 C56 13 47 2 32 2 Z M32 10 C22 10 16 17 15.5 27 L15.5 43 C18 50 25 54.5 32 55.5 C39 54.5 46 50 48.5 43 L48.5 27 C48 17 42 10 32 10 Z" />
-    <path fill="url(#iron)" fill-rule="evenodd" d="M32 13.5 C24.5 13.5 19.5 19 19.5 27 L19.5 41.5 C21.5 47.5 26.5 51 32 52 C37.5 51 42.5 47.5 44.5 41.5 L44.5 27 C44.5 19 39.5 13.5 32 13.5 Z M21.5 25.5 L29.5 27.5 L29.5 30.5 L22 29.5 Z M42.5 25.5 L34.5 27.5 L34.5 30.5 L42 29.5 Z M29 32 L30.2 32 L30.6 40 L29.4 40 Z M35 32 L33.8 32 L33.4 40 L34.6 40 Z M25 42 H39 V44 H25 Z M26.5 46 H37.5 V48 H26.5 Z" />
-  </svg>
+  <div class="mask"><div class="emblem"></div></div>
   <div class="text">
-    <div class="kicker" id="kicker">MCU · Doomsday</div>
+    <div class="kicker" id="kicker"></div>
     <div class="title" id="title"></div>
     <div class="bar"></div>
     <div class="sub" id="sub"></div>
@@ -54,77 +52,34 @@ html, body { margin: 0; background: #07090a; overflow: hidden; }
     <g fill="#26312c" stroke="#07090a" stroke-width="5"><circle cx="610" cy="118" r="11"/><circle cx="800" cy="150" r="11"/><circle cx="930" cy="188" r="11"/></g>
   </svg>
 </div>
-<script>
-  // Emblem paths copied from web/public/emblems (64x64), drawn with the pack's metal gradient.
-  const emblems = {
-    suns: '<circle cx="23" cy="25" r="11"/><circle cx="44" cy="33" r="7"/><path d="M2 49C12 43 21 42 31 46C40 50 50 49 62 43V62H2Z"/><rect x="2" y="39.5" width="60" height="3" rx="1.5"/>',
-    ring: '<path fill-rule="evenodd" d="M32 6C18 6 8 13 8 22S18 38 32 38S56 31 56 22S46 6 32 6ZM32 12C42 12 49 16.5 49 22S42 32 32 32S15 27.5 15 22S22 12 32 12Z"/><path d="M4 60L22 40L29 47L38 36L60 60Z"/>',
-    planet: '<circle cx="32" cy="34" r="15"/><ellipse cx="32" cy="34" rx="28" ry="9" fill="none" stroke="url(#iron)" stroke-width="4" transform="rotate(-18 32 34)"/><path d="M52 4L54 10L60 12L54 14L52 20L50 14L44 12L50 10Z"/>',
-    helix: '<g fill="none" stroke="url(#iron)" stroke-width="5" stroke-linecap="round"><path d="M20 4C20 18 44 18 44 32S20 46 20 60"/><path d="M44 4C44 18 20 18 20 32S44 46 44 60"/></g><g stroke="url(#iron)" stroke-width="3" stroke-linecap="round"><path d="M24 10H40M27 24H37M27 40H37M24 54H40"/></g>',
-    arrow: '<path fill="none" stroke="url(#iron)" stroke-width="5" stroke-linecap="round" d="M13 13C33 5 59 31 51 51"/><path fill="none" stroke="url(#iron)" stroke-width="2.5" stroke-linejoin="round" d="M13 13L18 46L51 51"/><path stroke="url(#iron)" stroke-width="4" stroke-linecap="round" d="M11 53L48 16"/><path d="M58 6L41 12L52 23Z"/><path d="M5 50L15 49L14 59L11 53Z"/>',
-    zap: '<path fill="url(#iron)" stroke="url(#iron)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M36 4L14 36h18l-4 24 22-32H32l4-24z"/>',
-    sight: '<circle cx="32" cy="32" r="26" fill="none" stroke="url(#iron)" stroke-width="3.5"/><path stroke="url(#iron)" stroke-width="3.5" stroke-linecap="round" d="M32 2V12M32 52V62M2 32H12M52 32H62"/><circle cx="32" cy="22" r="5.5"/><circle cx="23.5" cy="37" r="5.5"/><circle cx="40.5" cy="37" r="5.5"/>',
-    'hero-mask': '<path fill="url(#iron)" fill-rule="evenodd" d="M7 27.6C11.2 23.8 18.6 23.2 24.4 25.4C27.5 26.6 29.8 27.5 32 27.5C34.2 27.5 36.5 26.6 39.6 25.4C45.4 23.2 52.8 23.8 57 27.6C57.3 27.9 57.3 28.4 57.1 28.8C54.3 33.9 50.4 38.4 45.2 39.6C40.7 40.6 37.3 39.2 34.4 37.3C33.4 36.6 32.7 36.2 32 36.2C31.3 36.2 30.6 36.6 29.6 37.3C26.7 39.2 23.3 40.6 18.8 39.6C13.6 38.4 9.7 33.9 6.9 28.8C6.7 28.4 6.7 27.9 7 27.6ZM14.4 31.1C17.8 28.4 23.6 28.6 26.9 32.4C27.3 32.8 27.1 33.4 26.6 33.5C22.4 34.3 17.5 33.8 14.4 31.8C14 31.6 14 31.4 14.4 31.1ZM49.6 31.1C46.2 28.4 40.4 28.6 37.1 32.4C36.7 32.8 36.9 33.4 37.4 33.5C41.6 34.3 46.5 33.8 49.6 31.8C50 31.6 50 31.4 49.6 31.1Z" />',
-    deco: '<path fill-rule="evenodd" d="M26 62V25H28V17H30V9H31.4L32 2L32.6 9H34V17H36V25H38V62ZM30.5 28V58H31.5V28ZM32.5 28V58H33.5V28Z"/><path d="M11 62V35H13V29H21V35H23V62Z"/><path d="M41 62V31H43V23H51V31H53V62Z"/><path d="M3 62V45H9V62Z"/><path d="M55 62V41H61V62Z"/><path opacity=".55" d="M15.5 28L3 3L10 1.5L18.5 28Z"/>',
-    skull: '<path fill="url(#iron)" fill-rule="evenodd" d="M32 6C19.3 6 9 15.6 9 27.5C9 34.4 12.5 40.5 18 44.3V51.5C18 53.4 19.6 55 21.5 55H24V58H28V55H30V58H34V55H36V58H40V55H42.5C44.4 55 46 53.4 46 51.5V44.3C51.5 40.5 55 34.4 55 27.5C55 15.6 44.7 6 32 6ZM22.5 34C19.5 34 17 31.5 17 28.5C17 25.5 19.5 23 22.5 23C25.5 23 28 25.5 28 28.5C28 31.5 25.5 34 22.5 34ZM41.5 34C38.5 34 36 31.5 36 28.5C36 25.5 38.5 23 41.5 23C44.5 23 47 25.5 47 28.5C47 31.5 44.5 34 41.5 34ZM32 36.5L35 42.5H29L32 36.5Z" />'
-  };
-  // Per pack: kicker, colours, emblem, and the words for each route.
-  const packs = {
-    mcu: { kicker: 'MCU · Doomsday', routes: {
-      release: { title: 'Release<br>order', sub: 'As it came out' },
-      chronological: { title: 'Chrono&shy;logical', sub: 'In story order' },
-      essentials: { title: 'Road to<br>Doomsday', sub: 'The essentials' } } },
-    starwars: { kicker: 'Star Wars', accent: '#ffd23f', glow: '#ffb81f', emblem: 'suns', routes: {
-      release: { title: 'Release<br>order', sub: 'As it came out' },
-      chronological: { title: 'Chrono&shy;logical', sub: 'In story order' },
-      machete: { title: 'Machete<br>order', sub: 'IV, V, II, III, VI' } } },
-    'middle-earth': { kicker: 'Middle-earth', accent: '#c9a45c', glow: '#d9a441', emblem: 'ring', routes: {
-      release: { title: 'Release<br>order', sub: 'As it came out' },
-      chronological: { title: 'Chrono&shy;logical', sub: 'In story order' },
-      films: { title: 'The film<br>saga', sub: 'Jackson canon' } } },
-    startrek: { kicker: 'Star Trek', accent: '#4aa8ff', glow: '#3f8cff', emblem: 'planet', routes: {
-      release: { title: 'Release<br>order', sub: 'As it came out' },
-      chronological: { title: 'In-<br>universe', sub: 'By stardate' } } },
-    xmen: { kicker: 'X-Men', accent: '#8b6cff', glow: '#7a5cff', emblem: 'helix', routes: {
-      release: { title: 'Release<br>order', sub: 'As it came out' },
-      chronological: { title: 'Timeline', sub: 'In story order' } } },
-    'hunger-games': { kicker: 'The Hunger Games', accent: '#f06e28', glow: '#ff7a29', emblem: 'arrow', routes: {
-      release: { title: 'Release<br>order', sub: 'As it came out' },
-      chronological: { title: 'Chrono&shy;logical', sub: 'In story order' } } },
-    'harry-potter': { kicker: 'Harry Potter', accent: '#d4af37', glow: '#edbd4a', emblem: 'zap', routes: {
-      release: { title: 'Release<br>order', sub: 'As it came out' },
-      chronological: { title: 'Chrono&shy;logical', sub: 'In story order' } } },
-    'alien-predator': { kicker: 'Alien & Predator', accent: '#9bd22e', glow: '#b4ef3a', emblem: 'sight', routes: {
-      release: { title: 'Release<br>order', sub: 'As it came out' },
-      chronological: { title: 'Chrono&shy;logical', sub: 'In story order' } } },
-    'the-boys': { kicker: 'The Boys', accent: '#b3121b', glow: '#f41d26', emblem: 'hero-mask', routes: {
-      release: { title: 'Release<br>order', sub: 'As it came out' },
-      chronological: { title: 'Chrono&shy;logical', sub: 'In story order' },
-      essentials: { title: 'Main series<br>only', sub: 'Skips the spin-offs' } } },
-    dcau: { kicker: 'DC Animated Universe', accent: '#d6457a', glow: '#c2366c', emblem: 'deco', routes: {
-      release: { title: 'Release<br>order', sub: 'As it aired' },
-      chronological: { title: 'Chrono&shy;logical', sub: 'In story order' },
-      batman: { title: 'Batman<br>only', sub: 'Gotham to Neo-Gotham' } } },
-    'final-destination': { kicker: 'Final Destination', accent: '#1b56e1', glow: '#0739ba', emblem: 'skull', routes: {
-      release: { title: 'Release<br>order', sub: 'As it came out' },
-      chronological: { title: 'Chrono&shy;logical', sub: 'In story order' } } },
-  };
+<script type="module">
+  // Everything comes from the pack file, so adding a franchise needs no change here.
   const q = new URLSearchParams(location.search);
-  const packId = packs[q.get('pack')] ? q.get('pack') : 'mcu';
-  const pack = packs[packId];
-  const id = q.get('route') ?? 'release';
-  const r = pack.routes[id] ?? pack.routes.release;
+  const packId = q.get('pack') ?? 'mcu';
+  const routeId = q.get('route') ?? 'release';
+  const pack = await (await fetch(`../../packs/${packId}.json`)).json();
+  const route = pack.routes[routeId] ?? pack.routes.release;
+  const emblem = pack.theme?.emblem ?? 'mask';
+  const accent = pack.theme?.accent ?? '#e62429';
+  const branded = emblem === 'mask';  // Doomsday's own mask keeps the Doomsday green and name.
+
   const cover = document.getElementById('cover');
-  cover.classList.add(packId, id, q.get('shape') === 'poster' ? 'poster' : 'square');
-  if (pack.accent) cover.style.setProperty('--accent', pack.accent);
-  if (pack.glow) { cover.style.setProperty('--glow', pack.glow); cover.style.setProperty('--kick', pack.accent); }
-  if (pack.emblem) {
-    const mask = document.querySelector('.mask');
-    [...mask.querySelectorAll(':scope > path')].forEach((p) => p.remove());
-    mask.insertAdjacentHTML('beforeend', `<g fill="url(#iron)">${emblems[pack.emblem]}</g>`);
-  }
-  document.getElementById('kicker').textContent = pack.kicker;
-  document.getElementById('title').innerHTML = r.title;
-  document.getElementById('sub').textContent = r.sub;
-  document.fonts.ready.then(() => document.body.dataset.ready = '1');
+  cover.classList.add(packId, routeId, q.get('shape') === 'poster' ? 'poster' : 'square');
+  // A rule rather than inline styles, so per-route accents above (the MCU's) still win.
+  const look = document.createElement('style');
+  look.textContent = `.cover { --accent: ${accent}; ${branded ? '' : `--glow: ${accent}; --kick: ${accent};`} }`;
+  document.head.append(look);
+  cover.style.setProperty('--emblem', `url("../../web/public/emblems/${emblem}.svg")`);
+
+  const short = pack.shortName ?? pack.name;
+  document.getElementById('kicker').textContent =
+    branded ? `${short} · Doomsday` : pack.name.length <= 22 ? pack.name : short;
+  // The last word gets its own line: "Release / order", "Road to / Doomsday".
+  const words = route.name.split(' ');
+  const last = words.pop();
+  document.getElementById('title').append(...(words.length ? [words.join(' '), document.createElement('br')] : []), last);
+  const defaults = { release: 'As it came out', chronological: 'In story order' };
+  document.getElementById('sub').textContent = route.tagline ?? defaults[routeId] ?? '';
+  await document.fonts.ready;
+  document.body.dataset.ready = '1';
 </script>

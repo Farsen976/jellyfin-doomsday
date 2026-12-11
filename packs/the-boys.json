@@ -53,6 +53,7 @@
     },
     "essentials": {
       "name": "Main series only",
+      "tagline": "Skips the spin-offs",
       "description": "Just the five seasons of The Boys, for a fast catch-up before Vought Rising. Skips the Gen V spin-off and the Diabolical shorts.",
       "keys": [
         "the-boys-s1", "the-boys-s2", "the-boys-s3", "the-boys-s4", "the-boys-s5"

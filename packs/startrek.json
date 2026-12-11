@@ -75,6 +75,7 @@
     },
     "chronological": {
       "name": "In-universe",
+      "tagline": "By stardate",
       "description": "The prime timeline in story order from the 22nd century to the 32nd, with the alternate Kelvin timeline films before Picard, as startrekviewingguide.com places them. That site also has an episode-by-episode version of this order.",
       "keys": [
         "enterprise",

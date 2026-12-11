@@ -90,6 +90,9 @@ public sealed record PathRoute
 
     public string? Description { get; init; }
 
+    /// <summary>Gets the line under the route's name on its covers, e.g. "IV, V, II, III, VI".
+    /// Release and chronological routes have a default.</summary>
+    public string? Tagline { get; init; }
 
     public required IReadOnlyList<string> Keys { get; init; }
 }

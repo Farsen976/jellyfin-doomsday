@@ -38,6 +38,7 @@
   "routes": {
     "release": {
       "name": "Release order",
+      "tagline": "As it aired",
       "description": "Every show and film as it aired, from Batman: The Animated Series in 1992 to the 2019 reunion film Justice League vs. the Fatal Five.",
       "keys": [
         "btas", "mask-of-the-phantasm", "stas", "tnba", "subzero", "batman-beyond", "static-shock",
@@ -54,6 +55,7 @@
     },
     "batman": {
       "name": "Batman only",
+      "tagline": "Gotham to Neo-Gotham",
       "description": "Just Batman's story, from the first animated series through The New Batman Adventures and on to Batman Beyond. Skips Superman, the League, Static Shock and The Zeta Project.",
       "keys": [
         "btas", "mask-of-the-phantasm", "subzero", "tnba", "mystery-of-the-batwoman", "batman-beyond", "return-of-the-joker"
