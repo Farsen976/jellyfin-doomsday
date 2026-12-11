@@ -1,0 +1,275 @@
+{
+  "$schema": "./schema.json",
+  "id": "scream",
+  "name": "Scream",
+  "shortName": "Scream",
+  "version": 1,
+  "category": "horror",
+  "popularity": 74,
+  "theme": {
+    "accent": "#b91c1c",
+    "emblem": "knife"
+  },
+  "nodes": [
+    {
+      "key": "scream",
+      "tmdb": 4232,
+      "imdb": "tt0117571",
+      "type": "movie",
+      "title": "Scream",
+      "year": 1996,
+      "group": "The Woodsboro Murders",
+      "introduces": [
+        {
+          "name": "Sidney Prescott",
+          "actor": "Neve Campbell"
+        },
+        {
+          "name": "Gale Weathers",
+          "actor": "Courteney Cox"
+        },
+        {
+          "name": "Dewey Riley",
+          "actor": "David Arquette"
+        },
+        {
+          "name": "Ghostface",
+          "actor": "Roger L. Jackson"
+        },
+        {
+          "name": "Billy Loomis",
+          "actor": "Skeet Ulrich"
+        },
+        {
+          "name": "Stu Macher",
+          "actor": "Matthew Lillard"
+        },
+        {
+          "name": "Randy Meeks",
+          "actor": "Jamie Kennedy"
+        },
+        {
+          "name": "Tatum Riley",
+          "actor": "Rose McGowan"
+        },
+        {
+          "name": "Casey Becker",
+          "actor": "Drew Barrymore"
+        },
+        {
+          "name": "Cotton Weary",
+          "actor": "Liev Schreiber"
+        }
+      ]
+    },
+    {
+      "key": "scream-2",
+      "tmdb": 4233,
+      "imdb": "tt0120082",
+      "type": "movie",
+      "title": "Scream 2",
+      "year": 1997,
+      "group": "Windsor College",
+      "introduces": [
+        {
+          "name": "Mickey Altieri",
+          "actor": "Timothy Olyphant"
+        },
+        {
+          "name": "Debbie Salt",
+          "actor": "Laurie Metcalf"
+        },
+        {
+          "name": "Hallie McDaniel",
+          "actor": "Elise Neal"
+        },
+        {
+          "name": "Derek Feldman",
+          "actor": "Jerry O'Connell"
+        }
+      ]
+    },
+    {
+      "key": "scream-3",
+      "tmdb": 4234,
+      "imdb": "tt0134084",
+      "type": "movie",
+      "title": "Scream 3",
+      "year": 2000,
+      "group": "Stab 3: Return to Woodsboro",
+      "introduces": [
+        {
+          "name": "Roman Bridger",
+          "actor": "Scott Foley"
+        },
+        {
+          "name": "Jennifer Jolie",
+          "actor": "Parker Posey"
+        },
+        {
+          "name": "Mark Kincaid",
+          "actor": "Patrick Dempsey"
+        },
+        {
+          "name": "Martha Meeks",
+          "actor": "Heather Matarazzo"
+        }
+      ]
+    },
+    {
+      "key": "scream-4",
+      "tmdb": 41446,
+      "imdb": "tt1262416",
+      "type": "movie",
+      "title": "Scream 4",
+      "year": 2011,
+      "group": "Woodsboro Remake",
+      "introduces": [
+        {
+          "name": "Kirby Reed",
+          "actor": "Hayden Panettiere"
+        },
+        {
+          "name": "Jill Roberts",
+          "actor": "Emma Roberts"
+        },
+        {
+          "name": "Charlie Walker",
+          "actor": "Rory Culkin"
+        },
+        {
+          "name": "Judy Hicks",
+          "actor": "Marley Shelton"
+        }
+      ]
+    },
+    {
+      "key": "scream-5",
+      "tmdb": 646385,
+      "imdb": "tt11245972",
+      "type": "movie",
+      "title": "Scream (2022)",
+      "year": 2022,
+      "group": "The Core Four",
+      "introduces": [
+        {
+          "name": "Sam Carpenter",
+          "actor": "Melissa Barrera"
+        },
+        {
+          "name": "Tara Carpenter",
+          "actor": "Jenna Ortega"
+        },
+        {
+          "name": "Mindy Meeks-Martin",
+          "actor": "Jasmin Savoy Brown"
+        },
+        {
+          "name": "Chad Meeks-Martin",
+          "actor": "Mason Gooding"
+        },
+        {
+          "name": "Richie Kirsch",
+          "actor": "Jack Quaid"
+        },
+        {
+          "name": "Amber Freeman",
+          "actor": "Mikey Madison"
+        }
+      ]
+    },
+    {
+      "key": "scream-6",
+      "tmdb": 934433,
+      "imdb": "tt17663992",
+      "type": "movie",
+      "title": "Scream VI",
+      "year": 2023,
+      "group": "The Core Four",
+      "introduces": [
+        {
+          "name": "Wayne Bailey",
+          "actor": "Dermot Mulroney"
+        },
+        {
+          "name": "Ethan Landry",
+          "actor": "Jack Champion"
+        },
+        {
+          "name": "Quinn Bailey",
+          "actor": "Liana Liberato"
+        },
+        {
+          "name": "Danny Brackett",
+          "actor": "Josh Segarra"
+        }
+      ]
+    },
+    {
+      "key": "scream-7",
+      "tmdb": 1159559,
+      "imdb": "tt27047903",
+      "type": "movie",
+      "title": "Scream 7",
+      "year": 2026,
+      "group": "Sidney's Return",
+      "introduces": [
+        {
+          "name": "Tatum Evans",
+          "actor": "Isabel May"
+        },
+        {
+          "name": "Mark Evans",
+          "actor": "Joel McHale"
+        },
+        {
+          "name": "Hannah Thurman",
+          "actor": "Mckenna Grace"
+        },
+        {
+          "name": "Lucas Bowden",
+          "actor": "Asa Germann"
+        },
+        {
+          "name": "Chloe Parker",
+          "actor": "Celeste O'Connor"
+        },
+        {
+          "name": "Madison",
+          "actor": "Michelle Randolph"
+        },
+        {
+          "name": "Scott",
+          "actor": "Jimmy Tatro"
+        }
+      ]
+    }
+  ],
+  "routes": {
+    "release": {
+      "name": "Release order",
+      "description": "Every Scream movie in theatrical release order, from the original 1996 Woodsboro massacre through Scream 7.",
+      "keys": [
+        "scream",
+        "scream-2",
+        "scream-3",
+        "scream-4",
+        "scream-5",
+        "scream-6",
+        "scream-7"
+      ]
+    },
+    "sidney": {
+      "name": "Sidney Prescott saga",
+      "description": "Focuses on the entries centered directly around Sidney Prescott's story, skipping Scream VI.",
+      "keys": [
+        "scream",
+        "scream-2",
+        "scream-3",
+        "scream-4",
+        "scream-5",
+        "scream-7"
+      ]
+    }
+  }
+}
