@@ -38,7 +38,7 @@
   </tr>
 </table>
 
-No studio artwork ships with the plugin; the emblems and covers are original. Posters, logos and photos come from your own library, or are fetched once through your server's TMDB provider and cached there.
+No studio artwork ships with the plugin: the covers are its own, and the emblems are from [game-icons.net](https://game-icons.net) under CC BY 3.0 ([credits](web/public/emblems/CREDITS.md)). Posters, logos and photos come from your own library, or are fetched once through your server's TMDB provider and cached there.
 
 ## Install
 
@@ -84,7 +84,7 @@ dev/up.sh                                    # Jellyfin 12.4 on :8097 with place
 
 ## Contributing
 
-Debut fixes, new titles and new franchises are welcome (adding one is a JSON file and a cover script); see [CONTRIBUTING.md](CONTRIBUTING.md).
+Debut fixes, new titles and new franchises are welcome (adding one is a single JSON file); see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Sponsors
 

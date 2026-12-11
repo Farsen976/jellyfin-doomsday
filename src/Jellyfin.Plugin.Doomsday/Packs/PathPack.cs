@@ -66,14 +66,21 @@ public sealed record PackCharacter(string Name, string Actor, string? Image = nu
 
 /// <summary>A franchise's look in the app and on its header button.</summary>
 /// <param name="Accent">Accent colour, "#rrggbb".</param>
-/// <param name="Emblem">One of the plugin's own emblems (see <see cref="PackTheme.Emblems"/>).</param>
-public sealed record PackTheme(string Accent, string Emblem)
+/// <param name="Emblem">The name of an emblem in web/public/emblems (added with scripts/emblem.sh);
+/// leave it out for Doomsday's own mask.</param>
+public sealed record PackTheme(string Accent, string Emblem = PackTheme.DefaultEmblem)
 {
-    /// <summary>The emblems the web app ships (web/public/emblems). Original marks, no studio logos.</summary>
-    public static readonly IReadOnlySet<string> Emblems = new HashSet<string>(StringComparer.Ordinal) { "mask", "suns", "ring", "planet", "helix", "arrow", "zap", "sight", "hero-mask", "deco", "skull" };
+    /// <summary>Doomsday's own mask, for packs that don't pick an emblem.</summary>
+    public const string DefaultEmblem = "mask";
 
     /// <summary>The look used when a pack doesn't set one.</summary>
-    public static readonly PackTheme Default = new("#e62429", "mask");
+    public static readonly PackTheme Default = new("#e62429");
+
+    /// <summary>Whether the plugin ships an emblem by this name.</summary>
+    /// <param name="emblem">Emblem name, e.g. "skull-crack".</param>
+    /// <returns>True if web/emblems/{emblem}.svg is embedded.</returns>
+    public static bool EmblemExists(string? emblem) =>
+        !string.IsNullOrEmpty(emblem) && typeof(PackTheme).Assembly.GetManifestResourceInfo($"web/emblems/{emblem}.svg") is not null;
 }
 
 /// <summary>An ordering of node keys.</summary>
@@ -82,6 +89,7 @@ public sealed record PathRoute
     public required string Name { get; init; }
 
     public string? Description { get; init; }
+
 
     public required IReadOnlyList<string> Keys { get; init; }
 }

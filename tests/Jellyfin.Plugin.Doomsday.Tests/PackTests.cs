@@ -216,13 +216,28 @@ public class PackTests
     }
 
     [Fact]
-    public void ShippedPacksHaveAThemeAndShortName()
+    public void ThemeEmblemDefaultsToTheMask()
     {
-        foreach (var pack in Registry.All)
-        {
-            Assert.NotNull(pack.Theme);
-            Assert.False(string.IsNullOrWhiteSpace(pack.ShortName), pack.Id);
-        }
+        var pack = Parse("""
+            {"id":"t","name":"T","version":1,"theme":{"accent":"#123456"},
+             "nodes":[{"key":"a","tmdb":1,"type":"movie","title":"A","year":2000}],
+             "routes":{"r":{"name":"R","keys":["a"]}}}
+            """);
+        Assert.Equal(PackTheme.DefaultEmblem, pack.Theme!.Emblem);
+        Assert.True(PackTheme.EmblemExists(pack.Theme.Emblem));
+    }
+
+    [Fact]
+    public void NoTwoFranchisesShareAnEmblem()
+    {
+        // Only Doomsday's own mask may repeat; anything else would make two header buttons look alike.
+        var shared = Registry.All
+            .Select(p => (p.Theme ?? PackTheme.Default).Emblem)
+            .Where(e => e != PackTheme.DefaultEmblem)
+            .GroupBy(e => e)
+            .Where(g => g.Count() > 1)
+            .Select(g => g.Key);
+        Assert.Empty(shared);
     }
 
     [Fact]

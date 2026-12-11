@@ -6,7 +6,7 @@
   "version": 1,
   "category": "sci-fi",
   "popularity": 75,
-  "theme": { "accent": "#4aa8ff", "emblem": "planet" },
+  "theme": { "accent": "#4aa8ff", "emblem": "ringed-planet" },
   "nodes": [
     { "key": "enterprise", "tmdb": 314, "imdb": "tt0244365", "tvdb": 73893, "type": "tv", "seasons": [1, 2, 3, 4], "title": "Star Trek: Enterprise", "year": 2001, "group": "22nd century",
       "introduces": [{ "name": "Jonathan Archer", "actor": "Scott Bakula" }, { "name": "T'Pol", "actor": "Jolene Blalock" }, { "name": "Trip Tucker", "actor": "Connor Trinneer" }, { "name": "Malcolm Reed", "actor": "Dominic Keating" }, { "name": "Hoshi Sato", "actor": "Linda Park" }, { "name": "Phlox", "actor": "John Billingsley" }] },

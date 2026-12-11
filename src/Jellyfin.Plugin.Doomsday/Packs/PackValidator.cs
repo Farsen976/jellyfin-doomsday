@@ -129,9 +129,9 @@ public static partial class PackValidator
                 errors.Add($"theme accent '{theme.Accent}' isn't a colour like #e62429");
             }
 
-            if (!PackTheme.Emblems.Contains(theme.Emblem ?? string.Empty))
+            if (!PackTheme.EmblemExists(theme.Emblem))
             {
-                errors.Add($"theme emblem '{theme.Emblem}' isn't one of {string.Join(", ", PackTheme.Emblems)}");
+                errors.Add($"theme emblem '{theme.Emblem}' isn't in web/public/emblems; add one with scripts/emblem.sh");
             }
         }
 
