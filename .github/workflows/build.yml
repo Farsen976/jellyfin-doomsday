@@ -27,6 +27,11 @@ jobs:
           npm run check
           npm run build
 
+      - name: Covers
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          scripts/covers.sh
+
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
