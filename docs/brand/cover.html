@@ -30,8 +30,10 @@ html, body { margin: 0; background: #07090a; overflow: hidden; }
 .poster .sub { margin-top: 24px; }
 .bar { width: 200px; height: 10px; margin: 26px auto 0; background: var(--accent); }
 .sub { margin-top: 20px; font: 800 36px BSD; letter-spacing: .16em; color: #9aa7a0; text-transform: uppercase; }
-.road { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 170px; }
-.poster .road { height: 240px; }
+/* Drawn at its own proportions (1000x240) so the stops stay round and on the road; the square
+   cover tucks it lower so the road sits where it did. */
+.road { position: absolute; left: 0; bottom: -12px; width: 1000px; height: 240px; }
+.poster .road { bottom: 0; }
 .cover.mcu.chronological { --accent: #f4b13e; }
 .cover.mcu.essentials { --accent: #5ce39a; }
 </style>
@@ -43,13 +45,11 @@ html, body { margin: 0; background: #07090a; overflow: hidden; }
     <div class="bar"></div>
     <div class="sub" id="sub"></div>
   </div>
-  <svg class="road" viewBox="0 0 1000 240" preserveAspectRatio="none">
-    <path d="M-20 170 C 160 110 260 210 430 160 S 700 90 800 150 S 940 210 1020 170" fill="none" stroke="#1b2420" stroke-width="30" stroke-linecap="round"/>
+  <svg class="road" viewBox="0 0 1000 240">
+    <path id="road" d="M-20 170 C 160 110 260 210 430 160 S 700 90 800 150 S 940 210 1020 170" fill="none" stroke="#1b2420" stroke-width="30" stroke-linecap="round"/>
     <path d="M-20 170 C 160 110 260 210 430 160 S 700 90 800 150 S 940 210 1020 170" fill="none" stroke="#3b4a43" stroke-width="3" stroke-dasharray="16 14"/>
-    <path d="M-20 170 C 160 110 260 210 430 160" fill="none" stroke="var(--accent)" stroke-width="6"/>
-    <g fill="#f4f4f1" stroke="#07090a" stroke-width="5"><circle cx="110" cy="138" r="12"/><circle cx="280" cy="176" r="12"/></g>
-    <circle cx="430" cy="160" r="15" fill="var(--accent)" stroke="#f4f4f1" stroke-width="5"/>
-    <g fill="#26312c" stroke="#07090a" stroke-width="5"><circle cx="610" cy="118" r="11"/><circle cx="800" cy="150" r="11"/><circle cx="930" cy="188" r="11"/></g>
+    <path id="done" d="M-20 170 C 160 110 260 210 430 160 S 700 90 800 150 S 940 210 1020 170" fill="none" stroke="var(--accent)" stroke-width="6"/>
+    <g id="stops"></g>
   </svg>
 </div>
 <script type="module">
@@ -80,6 +80,23 @@ html, body { margin: 0; background: #07090a; overflow: hidden; }
   document.getElementById('title').append(...(words.length ? [words.join(' '), document.createElement('br')] : []), last);
   const defaults = { release: 'As it came out', chronological: 'In story order' };
   document.getElementById('sub').textContent = route.tagline ?? defaults[routeId] ?? '';
+  // Stops sit on the road itself: three passed, the one you're at, then three to go.
+  const road = document.getElementById('road');
+  const total = road.getTotalLength();
+  const at = (f) => road.getPointAtLength(f * total);
+  const here = 0.44;
+  const done = document.getElementById('done');
+  done.setAttribute('stroke-dasharray', `${here * total} ${total}`);
+  const stops = document.getElementById('stops');
+  const stop = (f, r, fill, stroke) => {
+    const { x, y } = at(f);
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    Object.entries({ cx: x, cy: y, r, fill, stroke, 'stroke-width': 5 }).forEach(([k, v]) => c.setAttribute(k, v));
+    stops.append(c);
+  };
+  [0.12, 0.28].forEach((f) => stop(f, 12, '#f4f4f1', '#07090a'));
+  [0.62, 0.79, 0.93].forEach((f) => stop(f, 11, '#26312c', '#07090a'));
+  stop(here, 15, 'var(--accent)', '#f4f4f1');
   await document.fonts.ready;
   document.body.dataset.ready = '1';
 </script>
