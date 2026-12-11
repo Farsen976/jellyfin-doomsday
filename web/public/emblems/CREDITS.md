@@ -13,3 +13,4 @@
 - `domino-mask`: [domino-mask](https://game-icons.net/1x1/lorc/domino-mask.html) by Lorc, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 - `gargoyle`: [gargoyle](https://game-icons.net/1x1/delapouite/gargoyle.html) by Delapouite, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 - `skull-crack`: [skull-crack](https://game-icons.net/1x1/lorc/skull-crack.html) by Lorc, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+- `steelwing-emblem`: [steelwing-emblem](https://game-icons.net/1x1/lorc/steelwing-emblem.html) by Lorc, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
