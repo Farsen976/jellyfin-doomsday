@@ -16,7 +16,7 @@
 
 ## What you get
 
-- **Road maps** for 11 franchises: the MCU, Star Wars, Star Trek, Middle-earth, X-Men and more from the community.
+- **Road maps** for 13 franchises: the MCU, the DCEU, Star Wars, Star Trek, Middle-earth, X-Men, Transformers and more from the community.
 - **Real watch orders:** release, story order, and fan favourites like the *Machete order* and *Road to Doomsday*.
 - **Your progress** from Jellyfin's watch history, and you can mark titles you saw elsewhere.
 - **Character debuts** for every chapter.
