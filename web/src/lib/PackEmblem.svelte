@@ -1,6 +1,6 @@
 <script lang="ts">
   // A franchise's emblem (web/public/emblems), drawn in its accent colour through a CSS mask so one
-  // SVG works at any size and colour. These are the plugin's own marks, not studio logos.
+  // SVG works at any size and colour. Doomsday's mask, or game-icons.net icons (see emblems/CREDITS.md).
   import { serverBase } from './api';
 
   let { emblem = 'mask', color = 'currentColor', size = 28 }: { emblem?: string; color?: string; size?: number } = $props();

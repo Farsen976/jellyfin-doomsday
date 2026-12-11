@@ -6,7 +6,7 @@
   "version": 1,
   "category": "fantasy",
   "popularity": 60,
-  "theme": { "accent": "#f06e28", "emblem": "arrow" },
+  "theme": { "accent": "#f06e28", "emblem": "sparrow" },
   "nodes": [
     { "key": "ballad-of-songbirds-and-snakes", "tmdb": 695721, "imdb": "tt10545296", "type": "movie", "title": "The Hunger Games: The Ballad of Songbirds & Snakes", "year": 2023, "group": "The Early Games",
       "introduces": [{ "name": "Lucy Gray Baird", "actor": "Rachel Zegler" }, { "name": "Dean Casca Highbottom", "actor": "Peter Dinklage" }, { "name": "Lucky Flickerman", "actor": "Jason Schwartzman" }, { "name": "Sejanus Plinth", "actor": "Josh Rivera" }, { "name": "Dr. Volumnia Gaul", "actor": "Viola Davis" }] },

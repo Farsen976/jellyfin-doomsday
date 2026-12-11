@@ -38,8 +38,7 @@
       "description": "How the franchise looks in the app and on its header button.",
       "type": "object",
       "required": [
-        "accent",
-        "emblem"
+        "accent"
       ],
       "additionalProperties": false,
       "properties": {
@@ -49,20 +48,9 @@
           "description": "Accent colour for buttons, progress and the active route, e.g. \"#e62429\"."
         },
         "emblem": {
-          "enum": [
-            "mask",
-            "suns",
-            "ring",
-            "planet",
-            "helix",
-            "arrow",
-            "zap",
-            "sight",
-            "hero-mask",
-            "deco",
-            "skull"
-          ],
-          "description": "Which of the plugin's original emblems to show (web/public/emblems). No studio logos."
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "An emblem in web/public/emblems: add one from game-icons.net with scripts/emblem.sh <artist>/<icon>, then use its name, e.g. \"skull-crack\". Leave it out for Doomsday's mask. No studio logos."
         }
       }
     },
@@ -213,6 +201,11 @@
           },
           "description": {
             "type": "string"
+          },
+          "tagline": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "The short line under the route's name on its covers, e.g. \"IV, V, II, III, VI\". Defaults to \"As it came out\" for release and \"In story order\" for chronological."
           },
           "keys": {
             "type": "array",

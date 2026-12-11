@@ -6,7 +6,7 @@
   "version": 1,
   "category": "superheroes",
   "popularity": 50,
-  "theme": { "accent": "#d6457a", "emblem": "deco" },
+  "theme": { "accent": "#d6457a", "emblem": "gargoyle" },
   "nodes": [
     { "key": "btas", "tmdb": 2098, "imdb": "tt0103359", "tvdb": 76168, "type": "tv", "title": "Batman: The Animated Series", "year": 1992, "group": "Gotham",
       "introduces": [{ "name": "Batman", "actor": "Kevin Conroy" }, { "name": "The Joker", "actor": "Mark Hamill" }, { "name": "Alfred Pennyworth", "actor": "Efrem Zimbalist Jr." }, { "name": "Commissioner Gordon", "actor": "Bob Hastings" }, { "name": "Harvey Bullock", "actor": "Robert Costanzo" }, { "name": "Robin (Dick Grayson)", "actor": "Loren Lester" }, { "name": "Harley Quinn", "actor": "Arleen Sorkin" }, { "name": "Catwoman", "actor": "Adrienne Barbeau" }, { "name": "Two-Face", "actor": "Richard Moll" }, { "name": "Poison Ivy", "actor": "Diane Pershing" }, { "name": "The Penguin", "actor": "Paul Williams" }, { "name": "Mr. Freeze", "actor": "Michael Ansara" }, { "name": "The Riddler", "actor": "John Glover" }, { "name": "Scarecrow", "actor": "Henry Polic II" }, { "name": "Mad Hatter", "actor": "Roddy McDowall" }, { "name": "Clayface", "actor": "Ron Perlman" }, { "name": "Ra's al Ghul", "actor": "David Warner" }, { "name": "Talia al Ghul", "actor": "Helen Slater" }, { "name": "Bane", "actor": "Henry Silva" }, { "name": "Batgirl", "actor": "Melissa Gilbert" }, { "name": "Zatanna", "actor": "Julie Brown" }] },
@@ -38,6 +38,7 @@
   "routes": {
     "release": {
       "name": "Release order",
+      "tagline": "As it aired",
       "description": "Every show and film as it aired, from Batman: The Animated Series in 1992 to the 2019 reunion film Justice League vs. the Fatal Five.",
       "keys": [
         "btas", "mask-of-the-phantasm", "stas", "tnba", "subzero", "batman-beyond", "static-shock",
@@ -54,6 +55,7 @@
     },
     "batman": {
       "name": "Batman only",
+      "tagline": "Gotham to Neo-Gotham",
       "description": "Just Batman's story, from the first animated series through The New Batman Adventures and on to Batman Beyond. Skips Superman, the League, Static Shock and The Zeta Project.",
       "keys": [
         "btas", "mask-of-the-phantasm", "subzero", "tnba", "mystery-of-the-batwoman", "batman-beyond", "return-of-the-joker"
