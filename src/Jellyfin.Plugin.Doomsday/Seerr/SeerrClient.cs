@@ -135,7 +135,11 @@ public sealed class SeerrClient
         }
     }
 
-    /// <summary>Turns Seerr's media status for a title into one state, per season for a partial show.</summary>
+    /// <summary>
+    /// Turns Seerr's details for a title into one state. For a show this goes season by season, because
+    /// Seerr refuses to request a season that's available or already in someone's request, even when its
+    /// media status still says unknown.
+    /// </summary>
     /// <param name="title">Seerr's movie or tv details.</param>
     /// <param name="node">The pack title.</param>
     /// <returns>The state.</returns>
@@ -147,27 +151,30 @@ public sealed class SeerrClient
             return SeerrState.None;
         }
 
-        if (node.Type == NodeType.Tv && node.Seasons is { Count: > 0 } wanted && info["seasons"] is JsonArray seasons)
+        var show = FromMediaStatus(info["status"]?.GetValue<int>() ?? 1);
+        var wanted = node.Type != NodeType.Tv ? []
+            : node.Seasons is { Count: > 0 } chosen ? chosen.ToList()
+            : SeasonNumbers(title);
+        if (wanted.Count == 0)
         {
-            var states = wanted
-                .Select(n => seasons.FirstOrDefault(s => s?["seasonNumber"]?.GetValue<int>() == n)?["status"]?.GetValue<int>() ?? 1)
-                .Select(FromMediaStatus)
-                .ToList();
-            if (states.All(s => s == SeerrState.Available))
-            {
-                return SeerrState.Available;
-            }
-
-            // A season without its own status may still be covered by a request for the whole show.
-            var show = FromMediaStatus(info["status"]?.GetValue<int>() ?? 1);
-            return states.Contains(SeerrState.Processing) ? SeerrState.Processing
-                : states.Contains(SeerrState.Pending) || show is SeerrState.Pending ? SeerrState.Pending
-                : show is SeerrState.Processing ? SeerrState.Processing
-                : states.Contains(SeerrState.Blocked) ? SeerrState.Blocked
-                : SeerrState.None;
+            return show;
         }
 
-        return FromMediaStatus(info["status"]?.GetValue<int>() ?? 1);
+        var states = wanted.Select(n => SeasonState(info, n, show)).ToList();
+        if (states.All(s => s == SeerrState.Available))
+        {
+            return SeerrState.Available;
+        }
+
+        if (states.Contains(SeerrState.None))
+        {
+            return states.All(s => s == SeerrState.None) ? SeerrState.None : SeerrState.Partial;
+        }
+
+        return states.Contains(SeerrState.Processing) ? SeerrState.Processing
+            : states.Contains(SeerrState.Pending) ? SeerrState.Pending
+            : states.Contains(SeerrState.Blocked) ? SeerrState.Blocked
+            : SeerrState.Available;
     }
 
     /// <summary>Seerr's MediaStatus: 1 unknown, 2 pending, 3 processing, 4 partly available, 5 available, 6 blocklisted, 7 deleted.</summary>
@@ -191,6 +198,37 @@ public sealed class SeerrClient
             .Select(s => s?["seasonNumber"]?.GetValue<int>() ?? 0)
             .Where(n => n > 0)
             .ToList();
+
+    // One season: its media status, else an open request that covers it, else the show's own status.
+    private static SeerrState SeasonState(JsonNode info, int season, SeerrState show)
+    {
+        var media = FromMediaStatus((info["seasons"] as JsonArray ?? [])
+            .FirstOrDefault(s => s?["seasonNumber"]?.GetValue<int>() == season)?["status"]?.GetValue<int>() ?? 1);
+        if (media is SeerrState.Partial)
+        {
+            return SeerrState.Available;
+        }
+
+        if (media is not SeerrState.None)
+        {
+            return media;
+        }
+
+        // MediaRequestStatus: 1 pending, 2 approved, 3 declined, 4 failed, 5 completed. Seerr treats
+        // every request it hasn't declined or completed as covering its seasons.
+        var open = (info["requests"] as JsonArray ?? [])
+            .Where(r => r?["is4k"]?.GetValue<bool>() != true)
+            .Where(r => r?["status"]?.GetValue<int>() is not (3 or 5))
+            .Where(r => (r?["seasons"] as JsonArray ?? []).Any(s => s?["seasonNumber"]?.GetValue<int>() == season))
+            .Select(r => r!["status"]?.GetValue<int>())
+            .ToList();
+        if (open.Count > 0)
+        {
+            return open.All(s => s == 1) ? SeerrState.Pending : SeerrState.Processing;
+        }
+
+        return show is SeerrState.Pending or SeerrState.Processing or SeerrState.Blocked ? show : SeerrState.None;
+    }
 
     private async Task<int?> SeerrUserAsync(Guid jellyfinUserId, CancellationToken ct)
     {
