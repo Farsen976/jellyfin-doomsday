@@ -115,6 +115,17 @@ public sealed class SeerrClient
                 return new SeerrStatus(state is SeerrState.None ? SeerrState.Pending : state);
             }
 
+            // 202 means everything asked for is already available or requested. Say which, if we can tell.
+            if (response.StatusCode is HttpStatusCode.Accepted
+                && await TitleAsync(node, user.Value, fresh: true, ct).ConfigureAwait(false) is { } current)
+            {
+                var known = StateOf(current, node);
+                if (known is not (SeerrState.None or SeerrState.Partial))
+                {
+                    return new SeerrStatus(known);
+                }
+            }
+
             var message = await MessageOf(response, ct).ConfigureAwait(false);
             if (response.StatusCode is HttpStatusCode.Unauthorized)
             {
