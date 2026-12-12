@@ -110,6 +110,9 @@
 <div class="layer" use:portal>
 <div class="scrim" onclick={onclose} aria-hidden="true"></div>
 <div class="sheet {node.Status}" role="dialog" aria-modal="true" aria-labelledby="dd-card-title">
+  <button class="close" aria-label="Close" onclick={onclose}>
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+  </button>
   <div class="art">
     {#if owned}
       <img src={posterUrl(node.ItemId!, 320)} alt="" />
@@ -256,6 +259,7 @@
   .body {
     grid-area: body;
     min-width: 0;
+    padding-right: 30px;
     display: grid;
     gap: 6px;
     align-content: start;
@@ -314,6 +318,24 @@
     display: block;
     height: 100%;
     background: var(--amber);
+  }
+  .close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .close:hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: var(--fg);
   }
   .actions {
     grid-area: actions;
