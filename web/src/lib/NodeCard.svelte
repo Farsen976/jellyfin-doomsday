@@ -171,7 +171,6 @@
         Mark as watched
       </button>
     {/if}
-    <button class="btn" onclick={onclose}>Close</button>
   </div>
 </div>
 </div>
