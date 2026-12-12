@@ -45,8 +45,61 @@ public class SeerrStatusTests
         Assert.Equal(SeerrState.Pending, SeerrClient.StateOf(Show(2), SeasonTwo));
 
     [Fact]
+    public void SeasonCoveredBySomeoneElsesApprovedRequest()
+    {
+        // What If...?: season 1 still unknown in Seerr, but an approved request covers seasons 1 to 3.
+        var title = WithRequest(Show(4, (1, 1), (2, 5), (3, 5)), status: 2, 1, 2, 3);
+        Assert.Equal(SeerrState.Processing, SeerrClient.StateOf(title, WholeShow with { Seasons = [1] }));
+    }
+
+    [Fact]
+    public void SeasonCoveredByAPendingRequest() =>
+        Assert.Equal(SeerrState.Pending, SeerrClient.StateOf(WithRequest(Show(4, (1, 5), (2, 1)), status: 1, 2), SeasonTwo));
+
+    [Theory]
+    [InlineData(3)]
+    [InlineData(5)]
+    public void DeclinedAndCompletedRequestsDontCount(int status) =>
+        Assert.Equal(SeerrState.None, SeerrClient.StateOf(WithRequest(Show(4, (1, 5), (2, 1)), status, 2), SeasonTwo));
+
+    [Fact]
+    public void A4kRequestDoesntCount()
+    {
+        var title = WithRequest(Show(4, (1, 5), (2, 1)), status: 2, 2);
+        title["mediaInfo"]!["requests"]![0]!["is4k"] = true;
+        Assert.Equal(SeerrState.None, SeerrClient.StateOf(title, SeasonTwo));
+    }
+
+    [Fact]
+    public void WholeShowWithEveryMissingSeasonRequested()
+    {
+        var title = WithRequest(Show(4, (1, 5), (2, 1), (3, 1)), status: 2, 2, 3);
+        title["seasons"] = new JsonArray(new JsonObject { ["seasonNumber"] = 0 }, new JsonObject { ["seasonNumber"] = 1 }, new JsonObject { ["seasonNumber"] = 2 }, new JsonObject { ["seasonNumber"] = 3 });
+        Assert.Equal(SeerrState.Processing, SeerrClient.StateOf(title, WholeShow));
+    }
+
+    [Fact]
+    public void WholeShowWithOneSeasonLeftToRequest()
+    {
+        var title = WithRequest(Show(4, (1, 5), (2, 1), (3, 1)), status: 2, 2);
+        title["seasons"] = new JsonArray(new JsonObject { ["seasonNumber"] = 1 }, new JsonObject { ["seasonNumber"] = 2 }, new JsonObject { ["seasonNumber"] = 3 });
+        Assert.Equal(SeerrState.Partial, SeerrClient.StateOf(title, WholeShow));
+    }
+
+    [Fact]
     public void SeasonNumbersSkipSpecials() =>
         Assert.Equal([1, 2, 3], SeerrClient.SeasonNumbers(JsonNode.Parse("""{"seasons":[{"seasonNumber":0},{"seasonNumber":1},{"seasonNumber":2},{"seasonNumber":3}]}""")));
+
+    private static JsonNode WithRequest(JsonNode title, int status, params int[] seasons)
+    {
+        title["mediaInfo"]!["requests"] = new JsonArray(new JsonObject
+        {
+            ["status"] = status,
+            ["is4k"] = false,
+            ["seasons"] = new JsonArray(seasons.Select(n => (JsonNode)new JsonObject { ["seasonNumber"] = n }).ToArray()),
+        });
+        return title;
+    }
 
     private static JsonNode Show(int status, params (int Season, int Status)[] seasons) =>
         new JsonObject
