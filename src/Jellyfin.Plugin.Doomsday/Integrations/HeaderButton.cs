@@ -130,7 +130,7 @@ public static class HeaderInjection
             string.Join(',', config?.HeaderPacks ?? []),
             string.Join(',', config?.HiddenPacks ?? []));
         var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(state));
-        return Convert.ToHexStringLower(hash.AsSpan(0, 5));
+        return Convert.ToHexString(hash.AsSpan(0, 5)).ToLowerInvariant();
     }
 
     /// <summary>Returns index.html with the header script added (once). Anything else comes back unchanged:
