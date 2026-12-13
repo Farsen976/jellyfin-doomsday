@@ -2,32 +2,44 @@
 
 # DOOMSDAY
 
-**Franchise watch orders for Jellyfin: the MCU, Star Wars, Star Trek, Middle-earth, X-Men and more as road maps, with playlists in any order.**
+**Franchise watch orders for Jellyfin.**<br>
+The MCU, Star Wars, Star Trek, Middle-earth, X-Men and more as road maps, with playlists in any order.
 
-[Browse the watch orders](https://tjklint.com/jellyfin-doomsday/)
-
-<img src="docs/media/demo.gif" alt="Scrolling the Doomsday map: hero, countdown, Phase One chapter, posters along the road" width="720">
-
-![Jellyfin 12.4+](https://img.shields.io/badge/Jellyfin-12.4%2B-00a4dc?style=for-the-badge&logo=jellyfin&logoColor=white)
-![.NET 10](https://img.shields.io/badge/.NET-10-512bd4?style=for-the-badge&logo=dotnet&logoColor=white)
-![Svelte 5](https://img.shields.io/badge/Svelte-5-ff3e00?style=for-the-badge&logo=svelte&logoColor=white)
+[![Jellyfin 12.4+](https://img.shields.io/badge/Jellyfin-12.4%2B-00a4dc?style=for-the-badge&logo=jellyfin&logoColor=white)](#install)
+[![Latest release](https://img.shields.io/github/v/release/tjklint/jellyfin-doomsday?style=for-the-badge&label=Release&color=e23636)](https://github.com/tjklint/jellyfin-doomsday/releases/latest)
 [![Total downloads](https://img.shields.io/github/downloads/tjklint/jellyfin-doomsday/total?style=for-the-badge&logo=github&label=Total%20downloads)](https://github.com/tjklint/jellyfin-doomsday/releases)
 [![GitHub stars](https://img.shields.io/github/stars/tjklint/jellyfin-doomsday?style=for-the-badge&logo=github&label=Stars&color=f5c518)](https://github.com/tjklint/jellyfin-doomsday/stargazers)
+
+**[🗺️ Browse the watch orders](https://tjklint.com/jellyfin-doomsday/)** · **[Install](#install)** · **[Use](#use)** · **[Add a franchise](CONTRIBUTING.md)**
+
+<img src="docs/media/demo.gif" alt="Scrolling the Doomsday map: hero, countdown, Phase One chapter, posters along the road" width="760">
+
+⭐ **Like it? [Star the repo](https://github.com/tjklint/jellyfin-doomsday) to support me** and help other Jellyfin users find it.
 
 </div>
 
 ## What you get
 
-- **Road maps** for 17 franchises: the MCU, the DCEU, Star Wars, Star Trek, Middle-earth, X-Men, Jurassic Park, The Conjuring and more from the community.
-- **Real watch orders:** release, story order, and fan favourites like the *Machete order* and *Road to Doomsday*.
-- **Your progress** from Jellyfin's watch history, and you can mark titles you saw elsewhere.
-- **Character debuts** for every chapter.
-- **Playlists and collections** in route order, with their own covers.
-- **Requests through Seerr** for what you're missing, if your admin connects it.
-- **Your own order:** drag, skip and add titles.
-- **A countdown** to *Avengers: Doomsday*.
+- 🗺️ **Road maps**: 18 franchises, from the MCU to Middle-earth, many added by the community.
+- 🧭 **Real watch orders**: Release, story order, and fan favourites like the *Machete order* and *Road to Doomsday*.
+- ✅ **Your progress**: From Jellyfin's watch history, plus titles you saw elsewhere.
+- 🦸 **Character debuts**: Who shows up first in every chapter.
+- 🎞️ **Playlists and collections**: In route order, with their own covers.
+- 📨 **Seerr requests**: Request what you're missing, if your admin connects Seerr.
+- ✏️ **Your own order**: Drag, skip and add titles.
+- ⏳ **A countdown**: To *Avengers: Doomsday*.
 
-<img src="docs/media/picker.jpg" alt="The franchise picker: franchises on shelves, each with its emblem and how much of it is in the library" width="560">
+<details>
+<summary><b>All 18 franchises</b></summary>
+<br>
+
+Marvel Cinematic Universe · Star Wars · Star Trek · Middle-earth · Harry Potter · James Bond · X-Men · Jurassic Park · Fast & Furious · Transformers · DC Extended Universe · DC Animated Universe · The Boys · The Hunger Games · Alien & Predator · The Conjuring Universe · Final Destination · Avatar: The Last Airbender
+
+</details>
+
+<p align="center">
+  <img src="docs/media/picker.jpg" alt="The franchise picker: franchises on shelves, each with its emblem and how much of it is in the library" width="600">
+</p>
 
 <table>
   <tr>
@@ -39,7 +51,8 @@
   </tr>
 </table>
 
-No studio artwork ships with the plugin: posters come from your library or your server's TMDB provider. Emblems are from [game-icons.net](https://game-icons.net) ([credits](web/public/emblems/CREDITS.md)).
+> [!NOTE]
+> No studio artwork ships with the plugin: posters come from your library or your server's TMDB provider. Emblems are from [game-icons.net](https://game-icons.net) ([credits](web/public/emblems/CREDITS.md)).
 
 ## Install
 
@@ -53,21 +66,27 @@ Install **Doomsday** from the catalog and restart.
 
 ## Use
 
-Open `https://<your-jellyfin>/Doomsday/`. For a header button, install [File Transformation](https://github.com/IAmParadox27/jellyfin-plugin-file-transformation); add [Plugin Pages](https://github.com/IAmParadox27/jellyfin-plugin-pages) to open the map inside Jellyfin.
+Open `https://<your-jellyfin>/Doomsday/`.
 
-<img src="docs/media/inapp.jpg" alt="The map open inside Jellyfin, with the Doomsday button in the header" width="720">
+> [!TIP]
+> Install [File Transformation](https://github.com/IAmParadox27/jellyfin-plugin-file-transformation) for a header button, and [Plugin Pages](https://github.com/IAmParadox27/jellyfin-plugin-pages) to open the map inside Jellyfin.
+
+<img src="docs/media/inapp.jpg" alt="The map open inside Jellyfin, with the Doomsday button in the header" width="100%">
 
 Admins can hide franchises or give one its own header button.
 
 <img src="docs/media/franchise-buttons.jpg" alt="Doomsday, Star Trek and Star Wars buttons in Jellyfin's header" width="480">
 
-<img src="docs/media/starwars.jpg" alt="Star Wars open inside Jellyfin from its header button, with the release, chronological and Machete order routes" width="720">
+<img src="docs/media/starwars.jpg" alt="Star Wars open inside Jellyfin from its header button, with the release, chronological and Machete order routes" width="100%">
 
 Save any route as a playlist (plays in order in every app) or a collection (some apps re-sort these).
 
-<img src="docs/media/covers.jpg" alt="Doomsday's route covers on Jellyfin's Collections and Playlists pages" width="720">
-
-<img src="docs/media/franchise-covers.jpg" alt="Collection covers for Star Wars, Middle-earth, Star Trek and X-Men routes" width="720">
+<table>
+  <tr>
+    <td width="50%"><img src="docs/media/covers.jpg" alt="Doomsday's route covers on Jellyfin's Collections and Playlists pages"></td>
+    <td width="50%"><img src="docs/media/franchise-covers.jpg" alt="Collection covers for Star Wars, Middle-earth, Star Trek and X-Men routes"></td>
+  </tr>
+</table>
 
 ## Develop
 
@@ -87,7 +106,16 @@ New franchises are one JSON file; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Support
 
-If Doomsday made your rewatch better, **[give it a ⭐ on GitHub](https://github.com/tjklint/jellyfin-doomsday)**. Stars help other Jellyfin users find it, and they're the best way to support me.
+<div align="center">
+
+If Doomsday made your rewatch better, **[give it a ⭐ on GitHub](https://github.com/tjklint/jellyfin-doomsday)**.<br>
+Stars help other Jellyfin users find it, and they're the best way to support me.
+
+<a href="https://star-history.com/#tjklint/jellyfin-doomsday&Date">
+  <img src="https://api.star-history.com/svg?repos=tjklint/jellyfin-doomsday&type=Date" alt="Star history for jellyfin-doomsday" width="600">
+</a>
+
+</div>
 
 ## License
 
