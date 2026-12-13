@@ -12,6 +12,7 @@
 ![.NET 10](https://img.shields.io/badge/.NET-10-512bd4?style=for-the-badge&logo=dotnet&logoColor=white)
 ![Svelte 5](https://img.shields.io/badge/Svelte-5-ff3e00?style=for-the-badge&logo=svelte&logoColor=white)
 [![Total downloads](https://img.shields.io/github/downloads/tjklint/jellyfin-doomsday/total?style=for-the-badge&logo=github&label=Total%20downloads)](https://github.com/tjklint/jellyfin-doomsday/releases)
+[![GitHub stars](https://img.shields.io/github/stars/tjklint/jellyfin-doomsday?style=for-the-badge&logo=github&label=Stars&color=f5c518)](https://github.com/tjklint/jellyfin-doomsday/stargazers)
 
 </div>
 
@@ -83,6 +84,10 @@ dev/up.sh                                    # Jellyfin 12.4 on :8097 with place
 ## Contributing
 
 New franchises are one JSON file; see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Support
+
+If Doomsday made your rewatch better, **[give it a ⭐ on GitHub](https://github.com/tjklint/jellyfin-doomsday)**. Stars help other Jellyfin users find it, and they're the best way to support me.
 
 ## License
 
