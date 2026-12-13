@@ -12,7 +12,6 @@
 ![.NET 10](https://img.shields.io/badge/.NET-10-512bd4?style=for-the-badge&logo=dotnet&logoColor=white)
 ![Svelte 5](https://img.shields.io/badge/Svelte-5-ff3e00?style=for-the-badge&logo=svelte&logoColor=white)
 [![Total downloads](https://img.shields.io/github/downloads/tjklint/jellyfin-doomsday/total?style=for-the-badge&logo=github&label=Total%20downloads)](https://github.com/tjklint/jellyfin-doomsday/releases)
-[![Sponsor](https://img.shields.io/badge/Sponsor-tjklint-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/tjklint)
 
 </div>
 
@@ -84,10 +83,6 @@ dev/up.sh                                    # Jellyfin 12.4 on :8097 with place
 ## Contributing
 
 New franchises are one JSON file; see [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Sponsors
-
-[Sponsor me on GitHub](https://github.com/sponsors/tjklint) if Doomsday made your rewatch better. ❤️
 
 ## License
 
