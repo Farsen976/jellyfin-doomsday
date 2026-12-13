@@ -3,7 +3,6 @@ using System.Reflection;
 using Jellyfin.Plugin.Doomsday.Artwork;
 using Jellyfin.Plugin.Doomsday.Packs;
 using Jellyfin.Data;
-using Jellyfin.Database.Implementations.Enums;
 using Jellyfin.Plugin.Doomsday.Paths;
 using Jellyfin.Plugin.Doomsday.Seerr;
 using MediaBrowser.Common.Api;
@@ -521,7 +520,7 @@ public partial class DoomsdayController : ControllerBase
             : null;
     }
 
-    private Jellyfin.Database.Implementations.Entities.User? CurrentUser() =>
+    private JellyfinUser? CurrentUser() =>
         User.GetJellyfinUserId() is { } id ? _userManager.GetUserById(id) : null;
 
     /// <summary>Serves the web app. Unknown paths fall back to index.html for client-side routing.</summary>

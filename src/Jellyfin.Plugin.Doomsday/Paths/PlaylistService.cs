@@ -1,5 +1,4 @@
 using Jellyfin.Data.Enums;
-using Jellyfin.Database.Implementations.Entities;
 using Jellyfin.Plugin.Doomsday.Covers;
 using Jellyfin.Plugin.Doomsday.Packs;
 using MediaBrowser.Controller.Library;
@@ -54,7 +53,7 @@ public sealed class PlaylistService
     /// <param name="packId">Pack id.</param>
     /// <param name="routeId">Route id.</param>
     /// <returns>The result, or null if the pack or route doesn't exist.</returns>
-    public async Task<PlaylistSyncResult?> SyncAsync(User user, string packId, string routeId)
+    public async Task<PlaylistSyncResult?> SyncAsync(JellyfinUser user, string packId, string routeId)
     {
         ArgumentNullException.ThrowIfNull(user);
         var pack = _packs.Get(packId);
@@ -110,19 +109,16 @@ public sealed class PlaylistService
 }
 
 /// <summary>What a playlist or collection sync did.</summary>
-[System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<PlaylistSyncOutcome>))]
+[System.Text.Json.Serialization.JsonConverter(typeof(CamelCaseEnumConverter<PlaylistSyncOutcome>))]
 public enum PlaylistSyncOutcome
 {
     /// <summary>A new playlist or collection was made.</summary>
-    [System.Text.Json.Serialization.JsonStringEnumMemberName("created")]
     Created,
 
     /// <summary>The existing playlist's or collection's items were replaced.</summary>
-    [System.Text.Json.Serialization.JsonStringEnumMemberName("updated")]
     Updated,
 
     /// <summary>The user owns nothing on this route yet, so nothing was made.</summary>
-    [System.Text.Json.Serialization.JsonStringEnumMemberName("nothingOwned")]
     NothingOwned,
 }
 
@@ -131,4 +127,4 @@ public enum PlaylistSyncOutcome
 /// <param name="Name">Its name.</param>
 /// <param name="ItemCount">Items in it.</param>
 /// <param name="Outcome">What happened.</param>
-public sealed record PlaylistSyncResult(Guid? PlaylistId, string Name, int ItemCount, PlaylistSyncOutcome Outcome);
+public sealed record PlaylistSyncResult(Guid? PlaylistId, string Name, int ItemCount, [property: System.Text.Json.Serialization.JsonConverter(typeof(CamelCaseEnumConverter<PlaylistSyncOutcome>))] PlaylistSyncOutcome Outcome);

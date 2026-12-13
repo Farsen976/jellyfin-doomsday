@@ -167,7 +167,7 @@ def install_block(pack=None):
     what = f'{esc(pack["name"])} as a road map' if pack else "your franchises as road maps"
     return f"""<section class="install" id="install">
 <h2>Watch {what} in Jellyfin</h2>
-<p>Doomsday is a free, open-source plugin for Jellyfin 12.4 and newer.</p>
+<p>Doomsday is a free, open-source plugin for Jellyfin 10.10 and newer.</p>
 <ol class="steps">
 <li><b>Add the repository</b><span>In <em>Dashboard → Plugins → Repositories</em>, add:</span>
 <span class="copy"><code>{MANIFEST}</code><button type="button" data-copy="{MANIFEST}">Copy</button></span></li>
@@ -374,7 +374,7 @@ aria-label="Scrolling the Doomsday map: the hero, a countdown, a chapter, and po
     jsonld = [
         {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Doomsday",
          "description": description, "applicationCategory": "MultimediaApplication",
-         "applicationSubCategory": "Jellyfin plugin", "operatingSystem": "Jellyfin 12.4+",
+         "applicationSubCategory": "Jellyfin plugin", "operatingSystem": "Jellyfin 10.10+",
          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
          "url": f"{SITE}/", "downloadUrl": f"{REPO}/releases/latest", "codeRepository": REPO,
          "license": f"{REPO}/blob/main/LICENSE", "image": f"{SITE}/media/social-preview.png",
@@ -421,7 +421,7 @@ def stats_json(packs):
 
 def llms_txt(packs):
     lines = [f"# Doomsday", "",
-             f"> {TAGLINE}. Doomsday is a free, open-source Jellyfin plugin (Jellyfin 12.4+) that shows franchise "
+             f"> {TAGLINE}. Doomsday is a free, open-source Jellyfin plugin (Jellyfin 10.10+) that shows franchise "
              "watch orders as road maps, tracks what you've watched, and turns any watch order into a Jellyfin playlist.", "",
              f"Install: in Jellyfin, Dashboard → Plugins → Repositories, add {MANIFEST}, then install Doomsday from the catalog.",
              f"Source: {REPO}", "", "## Watch orders", ""]

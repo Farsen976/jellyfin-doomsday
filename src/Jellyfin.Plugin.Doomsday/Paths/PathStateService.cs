@@ -1,5 +1,4 @@
 using Jellyfin.Data.Enums;
-using Jellyfin.Database.Implementations.Entities;
 using Jellyfin.Plugin.Doomsday.Packs;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Entities.TV;
@@ -78,7 +77,7 @@ public sealed class PathStateService
     /// <summary>Counts, per pack, how many of its titles the user has in the library (for the franchise picker).</summary>
     /// <param name="user">The Jellyfin user; library access and parental controls apply.</param>
     /// <returns>Owned title counts by pack id.</returns>
-    public IReadOnlyDictionary<string, int> CountOwned(User user) =>
+    public IReadOnlyDictionary<string, int> CountOwned(JellyfinUser user) =>
         _packs.All.Where(p => IsVisible(p.Id)).ToDictionary(p => p.Id, p => FindOwned(user, p.Nodes).Count, StringComparer.Ordinal);
 
     /// <summary>Builds the user's state for one route, or null if the pack or route doesn't exist.</summary>
@@ -86,7 +85,7 @@ public sealed class PathStateService
     /// <param name="packId">Pack id.</param>
     /// <param name="routeId">Route id.</param>
     /// <returns>The route state.</returns>
-    public PathState? GetState(User user, string packId, string routeId)
+    public PathState? GetState(JellyfinUser user, string packId, string routeId)
     {
         var pack = _packs.Get(packId);
         if (pack is null || !IsVisible(pack.Id) || FindRoute(user.Id, pack, routeId) is not { } route)
@@ -100,7 +99,7 @@ public sealed class PathStateService
 
         // One batch read of watch data for every matched movie.
         var movies = owned.Values.Where(i => i is not Series).ToList();
-        var movieData = movies.Count > 0 ? _userDataManager.GetUserDataBatch(movies, user) : [];
+        var movieData = UserDataFor(movies, user);
 
         var states = new List<NodeState>(routeNodes.Count);
         foreach (var node in routeNodes)
@@ -155,7 +154,7 @@ public sealed class PathStateService
     /// <param name="packId">Pack id.</param>
     /// <param name="routeId">Route id.</param>
     /// <returns>Item ids in order, or null if the pack or route doesn't exist.</returns>
-    public IReadOnlyList<Guid>? GetPlayableItems(User user, string packId, string routeId) =>
+    public IReadOnlyList<Guid>? GetPlayableItems(JellyfinUser user, string packId, string routeId) =>
         GetRouteItems(user, packId, routeId, (node, series) => GetEpisodes(user, node, series)
             .OrderBy(e => e.ParentIndexNumber ?? 0)
             .ThenBy(e => e.IndexNumber ?? 0));
@@ -168,7 +167,7 @@ public sealed class PathStateService
     /// <param name="packId">Pack id.</param>
     /// <param name="routeId">Route id.</param>
     /// <returns>Item ids in order, or null if the pack or route doesn't exist.</returns>
-    public IReadOnlyList<Guid>? GetCollectionItems(User user, string packId, string routeId) =>
+    public IReadOnlyList<Guid>? GetCollectionItems(JellyfinUser user, string packId, string routeId) =>
         GetRouteItems(user, packId, routeId, (node, series) => node.Seasons is null
             ? [series]
             : _libraryManager.GetItemList(new InternalItemsQuery(user)
@@ -182,7 +181,7 @@ public sealed class PathStateService
                 .Where(season => season.IndexNumber is int n && node.Seasons.Contains(n))
                 .OrderBy(season => season.IndexNumber));
 
-    private List<Guid>? GetRouteItems(User user, string packId, string routeId, Func<PathNode, Series, IEnumerable<BaseItem>> expandSeries)
+    private List<Guid>? GetRouteItems(JellyfinUser user, string packId, string routeId, Func<PathNode, Series, IEnumerable<BaseItem>> expandSeries)
     {
         var pack = _packs.Get(packId);
         if (pack is null || !IsVisible(pack.Id) || FindRoute(user.Id, pack, routeId) is not { } route)
@@ -216,7 +215,7 @@ public sealed class PathStateService
         return ids.Distinct().ToList();
     }
 
-    private List<Episode> GetEpisodes(User user, PathNode node, Series series) =>
+    private List<Episode> GetEpisodes(JellyfinUser user, PathNode node, Series series) =>
         _libraryManager.GetItemList(new InternalItemsQuery(user)
         {
             AncestorIds = [series.Id],
@@ -228,11 +227,47 @@ public sealed class PathStateService
             .Where(e => node.Seasons is null || (e.ParentIndexNumber is int s && node.Seasons.Contains(s)))
             .ToList();
 
-    private Dictionary<(NodeType Type, int Tmdb), BaseItem> FindOwned(User user, IReadOnlyList<PathNode> nodes)
+    /// <summary>Reads the user's watch data for these items, keyed by item id.</summary>
+    private Dictionary<Guid, UserItemData> UserDataFor(IReadOnlyList<BaseItem> items, JellyfinUser user)
+    {
+        if (items.Count == 0)
+        {
+            return new Dictionary<Guid, UserItemData>();
+        }
+
+#if JELLYFIN_10
+        // Jellyfin 10.x has no batch read.
+        var data = new Dictionary<Guid, UserItemData>();
+        foreach (var item in items)
+        {
+            if (!data.ContainsKey(item.Id) && _userDataManager.GetUserData(user, item) is { } d)
+            {
+                data[item.Id] = d;
+            }
+        }
+
+        return data;
+#else
+        return _userDataManager.GetUserDataBatch(items, user);
+#endif
+    }
+
+    private Dictionary<(NodeType Type, int Tmdb), BaseItem> FindOwned(JellyfinUser user, IReadOnlyList<PathNode> nodes)
     {
         var matcher = new LibraryMatcher(nodes);
         var result = new Dictionary<(NodeType, int), BaseItem>();
 
+#if JELLYFIN_10
+        // Jellyfin 10.x can only filter by one id per provider, so match every movie and show here.
+        // That covers unidentified titles too.
+        AddMatches(_libraryManager.GetItemList(new InternalItemsQuery(user)
+        {
+            IncludeItemTypes = [BaseItemKind.Movie, BaseItemKind.Series],
+            Recursive = true,
+            IsVirtualItem = false,
+        }));
+        return result;
+#else
         // One query for everything identified by TMDB, IMDb or TVDB (the filter ORs them).
         var identified = _libraryManager.GetItemList(new InternalItemsQuery(user)
         {
@@ -259,6 +294,7 @@ public sealed class PathStateService
         }
 
         return result;
+#endif
 
         void AddMatches(IEnumerable<BaseItem> items)
         {
@@ -281,7 +317,7 @@ public sealed class PathStateService
         return ToState(node, status, item.Id, null);
     }
 
-    private NodeState SeriesState(User user, PathNode node, Series series)
+    private NodeState SeriesState(JellyfinUser user, PathNode node, Series series)
     {
         var episodes = GetEpisodes(user, node, series).ToList<BaseItem>();
         if (episodes.Count == 0)
@@ -291,7 +327,7 @@ public sealed class PathStateService
             return ToState(node, NodeStatus.Missing, null, null);
         }
 
-        var data = episodes.Count > 0 ? _userDataManager.GetUserDataBatch(episodes, user) : [];
+        var data = UserDataFor(episodes, user);
         var watched = 0;
         var resume = false;
         foreach (var ep in episodes)
