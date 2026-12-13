@@ -49,11 +49,11 @@ public sealed record NodeState(
     string Key,
     string Title,
     int Year,
-    NodeType Type,
+    [property: System.Text.Json.Serialization.JsonConverter(typeof(CamelCaseEnumConverter<NodeType>))] NodeType Type,
     string? Group,
     IReadOnlyList<int>? Seasons,
     int Tmdb,
-    NodeStatus Status,
+    [property: System.Text.Json.Serialization.JsonConverter(typeof(CamelCaseEnumConverter<NodeStatus>))] NodeStatus Status,
     Guid? ItemId,
     EpisodeProgress? Episodes)
 {

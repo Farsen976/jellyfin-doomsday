@@ -43,6 +43,7 @@ public sealed record PathNode
     /// <summary>Gets TheTVDB series id (TV only), for libraries that use the TVDB provider.</summary>
     public int? Tvdb { get; init; }
 
+    [JsonConverter(typeof(CamelCaseEnumConverter<NodeType>))]
     public required NodeType Type { get; init; }
 
     public IReadOnlyList<int>? Seasons { get; init; }
@@ -104,6 +105,7 @@ public sealed record PackFinale
 
     public int? Tmdb { get; init; }
 
+    [JsonConverter(typeof(CamelCaseEnumConverter<NodeType>))]
     public required NodeType Type { get; init; }
 
     public required DateOnly ReleaseDate { get; init; }
@@ -119,12 +121,10 @@ public sealed record PackFinale
 }
 
 /// <summary>Media kind, matching TMDB's and Seerr's "movie" / "tv".</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<NodeType>))]
+[JsonConverter(typeof(CamelCaseEnumConverter<NodeType>))]
 public enum NodeType
 {
-    [JsonStringEnumMemberName("movie")]
     Movie,
 
-    [JsonStringEnumMemberName("tv")]
     Tv,
 }

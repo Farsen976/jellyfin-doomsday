@@ -110,19 +110,16 @@ public sealed class PlaylistService
 }
 
 /// <summary>What a playlist or collection sync did.</summary>
-[System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<PlaylistSyncOutcome>))]
+[System.Text.Json.Serialization.JsonConverter(typeof(CamelCaseEnumConverter<PlaylistSyncOutcome>))]
 public enum PlaylistSyncOutcome
 {
     /// <summary>A new playlist or collection was made.</summary>
-    [System.Text.Json.Serialization.JsonStringEnumMemberName("created")]
     Created,
 
     /// <summary>The existing playlist's or collection's items were replaced.</summary>
-    [System.Text.Json.Serialization.JsonStringEnumMemberName("updated")]
     Updated,
 
     /// <summary>The user owns nothing on this route yet, so nothing was made.</summary>
-    [System.Text.Json.Serialization.JsonStringEnumMemberName("nothingOwned")]
     NothingOwned,
 }
 
@@ -131,4 +128,4 @@ public enum PlaylistSyncOutcome
 /// <param name="Name">Its name.</param>
 /// <param name="ItemCount">Items in it.</param>
 /// <param name="Outcome">What happened.</param>
-public sealed record PlaylistSyncResult(Guid? PlaylistId, string Name, int ItemCount, PlaylistSyncOutcome Outcome);
+public sealed record PlaylistSyncResult(Guid? PlaylistId, string Name, int ItemCount, [property: System.Text.Json.Serialization.JsonConverter(typeof(CamelCaseEnumConverter<PlaylistSyncOutcome>))] PlaylistSyncOutcome Outcome);

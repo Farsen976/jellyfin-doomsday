@@ -17,7 +17,7 @@ public sealed record FranchiseChoiceRequest(IReadOnlyList<string> Packs);
 public sealed record AdminPack(string Id, string Name, string ShortName, string Category);
 
 /// <summary>A title in a pack, for the order editor.</summary>
-public sealed record PackTitle(string Key, string Title, int Year, Jellyfin.Plugin.Doomsday.Packs.NodeType Type, int Tmdb, string? Group, IReadOnlyList<int>? Seasons);
+public sealed record PackTitle(string Key, string Title, int Year, [property: System.Text.Json.Serialization.JsonConverter(typeof(CamelCaseEnumConverter<Jellyfin.Plugin.Doomsday.Packs.NodeType>))] Jellyfin.Plugin.Doomsday.Packs.NodeType Type, int Tmdb, string? Group, IReadOnlyList<int>? Seasons);
 
 /// <summary>A pack's titles and the keys of each of its routes, for the order editor.</summary>
 /// <param name="Titles">Every title, in the pack's order.</param>
