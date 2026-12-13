@@ -1,5 +1,4 @@
 using Jellyfin.Data.Enums;
-using Jellyfin.Database.Implementations.Entities;
 using Jellyfin.Plugin.Doomsday.Covers;
 using Jellyfin.Plugin.Doomsday.Packs;
 using MediaBrowser.Controller.Library;
@@ -54,7 +53,7 @@ public sealed class PlaylistService
     /// <param name="packId">Pack id.</param>
     /// <param name="routeId">Route id.</param>
     /// <returns>The result, or null if the pack or route doesn't exist.</returns>
-    public async Task<PlaylistSyncResult?> SyncAsync(User user, string packId, string routeId)
+    public async Task<PlaylistSyncResult?> SyncAsync(JellyfinUser user, string packId, string routeId)
     {
         ArgumentNullException.ThrowIfNull(user);
         var pack = _packs.Get(packId);
