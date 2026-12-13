@@ -5,7 +5,7 @@
 **Franchise watch orders for Jellyfin.**<br>
 The MCU, Star Wars, Star Trek, Middle-earth, X-Men and more as road maps, with playlists in any order.
 
-[![Jellyfin 12.4+](https://img.shields.io/badge/Jellyfin-12.4%2B-00a4dc?style=for-the-badge&logo=jellyfin&logoColor=white)](#install)
+[![Jellyfin 10.10+](https://img.shields.io/badge/Jellyfin-10.10%2B-00a4dc?style=for-the-badge&logo=jellyfin&logoColor=white)](#install)
 [![Latest release](https://img.shields.io/github/v/release/tjklint/jellyfin-doomsday?style=for-the-badge&label=Release&color=e23636)](https://github.com/tjklint/jellyfin-doomsday/releases/latest)
 [![Total downloads](https://img.shields.io/github/downloads/tjklint/jellyfin-doomsday/total?style=for-the-badge&logo=github&label=Total%20downloads)](https://github.com/tjklint/jellyfin-doomsday/releases)
 [![GitHub stars](https://img.shields.io/github/stars/tjklint/jellyfin-doomsday?style=for-the-badge&logo=github&label=Stars&color=f5c518)](https://github.com/tjklint/jellyfin-doomsday/stargazers)
@@ -56,7 +56,7 @@ Marvel Cinematic Universe · Star Wars · Star Trek · Middle-earth · Harry Pot
 
 ## Install
 
-Needs **Jellyfin 12.4+**. In *Dashboard → Plugins → Repositories*, add:
+Works on **Jellyfin 10.10, 10.11 and 12.4+**; Jellyfin picks the right build for your server. In *Dashboard → Plugins → Repositories*, add:
 
 ```
 https://raw.githubusercontent.com/tjklint/jellyfin-doomsday/gh-pages/manifest.json
