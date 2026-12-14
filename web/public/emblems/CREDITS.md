@@ -20,3 +20,4 @@
 - `fluffy-swirl`: [fluffy-swirl](https://game-icons.net/1x1/lorc/fluffy-swirl.html) by Lorc, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 - `james-bond-aperture`: [james-bond-aperture](https://game-icons.net/1x1/lorc/james-bond-aperture.html) by Lorc, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 - `steering-wheel`: [steering-wheel](https://game-icons.net/1x1/delapouite/steering-wheel.html) by Delapouite, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+- `sitting-dog`: [sitting-dog](https://game-icons.net/1x1/delapouite/sitting-dog.html) by Delapouite, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
