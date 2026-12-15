@@ -118,7 +118,8 @@ def answer(pack, nodes):
         s += f' In story order, start with <em>{esc(node_label(nodes[chrono["keys"][0]]))}</em>.'
     extra = [r for k, r in routes.items() if k not in ("release", "chronological")]
     for r in extra:
-        s += f' Short on time? The <strong>{esc(r["name"])}</strong> is {plural(len(r["keys"]), "title")}.'
+        the = "" if r["name"].lower().startswith("the ") else "The "
+        s += f' Short on time? {the}<strong>{esc(r["name"])}</strong> is {plural(len(r["keys"]), "title")}.'
     return s
 
 
