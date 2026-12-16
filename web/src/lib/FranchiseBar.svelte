@@ -27,7 +27,7 @@
 <style>
   .franchises {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
     gap: 10px 16px;
     flex-wrap: wrap;
@@ -65,6 +65,7 @@
     background: color-mix(in srgb, var(--c) 14%, transparent);
   }
   .edit {
+    padding: 9px 0;
     border: 0;
     background: none;
     color: var(--muted);
