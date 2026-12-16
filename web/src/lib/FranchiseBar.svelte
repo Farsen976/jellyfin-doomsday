@@ -33,10 +33,11 @@
     flex-wrap: wrap;
   }
   .list {
+    flex: 1 1 0;
+    min-width: min(100%, 320px);
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
-    max-width: 100%;
-    overflow-x: auto;
   }
   .list button {
     flex: none;
